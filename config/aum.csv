@@ -1478,6 +1478,7 @@ QQQH,QQQH,NEOS Nasdaq-100 Hedged Equity Income ETF,388970688.0,2026-07-08,yfinan
 SLWS,SLWS,SLW Short Duration Income ETF,386371264.0,2026-10-07,yfinance,ok,2026-10-07T00:52:48Z,
 NUEM,NUEM,Nuveen ESG Emerging Markets Equity ETF,385069376.0,2026-07-08,yfinance,ok,2026-07-08T14:53:24Z,
 TBFG,TBFG,The Brinsmere Fund - Growth ETF,384858496.0,2026-07-08,yfinance,ok,2026-07-08T14:58:43Z,
+SIX,SIX,Global X Magnificent Six ETF,384499168.0,2026-12-04,yfinance,ok,2026-12-04T10:43:56Z,
 BCD,BCD,abrdn Bloomberg All Commodity Longer Dated Strategy K-1 Free ETF,383911552.0,2026-07-08,yfinance,ok,2026-07-08T14:39:47Z,
 ISMD,ISMD,Inspire Small/Mid Cap ETF,382016288.0,2026-07-08,yfinance,ok,2026-07-08T14:49:43Z,
 EWQ,EWQ,iShares MSCI France ETF,381436896.0,2026-07-08,yfinance,ok,2026-07-08T14:44:41Z,
@@ -1739,6 +1740,7 @@ ULVM,ULVM,VictoryShares US Value Momentum ETF,260180944.0,2026-07-08,yfinance,ok
 PSQO,PSQO,Palmer Square Credit Opportunities ETF,259136976.0,2026-07-08,yfinance,ok,2026-07-08T14:55:01Z,
 FMAG,FMAG,Fidelity Magellan ETF,258437952.0,2026-07-08,yfinance,ok,2026-07-08T14:45:54Z,
 GQI,GQI,Natixis Gateway Quality Income ETF,257513792.0,2026-07-08,yfinance,ok,2026-07-08T14:47:21Z,
+BBLX,BBLX,BondBloxx Core Plus ETF,256407200.0,2026-12-04,yfinance,ok,2026-12-04T10:43:18Z,
 ROCY,ROCY,JPMorgan Equity Premium Yield ETF,255837872.0,2026-07-08,yfinance,ok,2026-07-08T14:56:19Z,
 IFV,IFV,First Trust Dorsey Wright International Focus 5 ETF,255785568.0,2026-07-08,yfinance,ok,2026-07-08T14:49:05Z,
 ELCV,ELCV,Eventide High Dividend ETF,255702208.0,2026-07-08,yfinance,ok,2026-07-08T14:43:56Z,
@@ -2301,6 +2303,7 @@ KEAT,KEAT,Keating Active ETF,110522600.0,2026-07-08,yfinance,ok,2026-07-08T14:50
 GIAX,GIAX,Nicholas Global Equity and Income ETF,110440008.0,2026-07-08,yfinance,ok,2026-07-08T14:47:01Z,
 FCLD,FCLD,Fidelity Cloud Computing ETF,110402792.0,2026-07-08,yfinance,ok,2026-07-08T14:44:57Z,
 FDIF,FDIF,Fidelity Disruptors ETF,110212728.0,2026-07-08,yfinance,ok,2026-07-08T14:45:03Z,
+SIMI,SIMI,American Beacon Sim High Income ETF,109948224.0,2026-12-04,yfinance,ok,2026-12-04T10:43:56Z,
 HIPS,HIPS,GraniteShares HIPS US High Income ETF,109902112.0,2026-07-08,yfinance,ok,2026-07-08T14:48:04Z,
 IQDY,IQDY,FlexShares International Quality Dividend Dynamic Index Fund,109876552.0,2026-07-08,yfinance,ok,2026-07-08T14:49:37Z,
 GLL,GLL,ProShares UltraShort Gold,109851080.0,2026-07-08,yfinance,ok,2026-07-08T14:47:08Z,
@@ -3077,6 +3080,7 @@ CNQQ,CNQQ,Rayliant-ChinaAMC Transformative China Tech ETF,37930528.0,2026-07-08,
 PSFJ,PSFJ,Pacer Swan SOS Flex (July) ETF,37810048.0,2026-07-08,yfinance,ok,2026-07-08T14:54:56Z,
 VBCF,VBCF,Vanguard Target Maturity 2032 Corporate Bond ETF,37800000.0,2026-07-08,yfinance,ok,2026-07-08T15:31:00Z,
 HWGV,HWGV,Hotchkis & Wiley Global Value Fund,37705144.0,2026-09-01,yfinance,ok,2026-09-01T00:42:21Z,
+TFIX,TFIX,T. Rowe Price Capital Appreciation Fixed Income ETF,37654712.0,2026-12-04,yfinance,ok,2026-12-04T10:43:58Z,
 NOVZ,NOVZ,TrueShares Structured Outcome (November) ETF,37610580.0,2026-07-08,yfinance,ok,2026-07-08T14:53:18Z,
 VCHY,VCHY,Vanguard U.S. High-Yield Corporate Bond Index ETF,37590000.0,2026-07-08,yfinance,ok,2026-07-08T15:00:34Z,
 EQRR,EQRR,ProShares Equities for Rising Rates ETF,37566236.0,2026-07-08,yfinance,ok,2026-07-08T14:44:17Z,
@@ -3130,6 +3134,7 @@ INRO,INRO,iShares U.S. Industry Rotation Active ETF,35207344.0,2026-07-08,yfinan
 RAAA,RAAA,Reckoner Yield Enhanced AAA CLO ETF,35131300.0,2026-07-08,yfinance,ok,2026-07-08T14:55:50Z,
 TXXI,TXXI,BondBloxx IR+M Tax-Aware Intermediate Duration ETF,35052952.0,2026-07-08,yfinance,ok,2026-07-08T14:59:55Z,
 EVPF,EVPF,Eaton Vance Preferred Securities And Income ETF,35038936.0,2026-07-08,yfinance,ok,2026-07-08T14:44:33Z,
+VEMB,VEMB,Vanguard Emerging Markets Bond Active ETF,34922800.0,2026-12-04,yfinance,ok,2026-12-04T10:44:01Z,
 PSCC,PSCC,Invesco S&P SmallCap Consumer Staples ETF,34890332.0,2026-07-08,yfinance,ok,2026-07-08T14:54:50Z,
 EMET,EMET,VanEck Copper and Electrification Metals ETF,34839160.0,2026-10-08,yfinance,ok,2026-10-08T01:07:12Z,
 CPSN,CPSN,Calamos S&P 500 Structured Alt Protection ETF - November,34692400.0,2026-07-08,yfinance,ok,2026-07-08T14:42:06Z,
@@ -3244,6 +3249,7 @@ FEBZ,FEBZ,TrueShares Structured Outcome (February) ETF,30257580.0,2026-07-08,yfi
 ZTEN,ZTEN,F/M 10-Year Investment Grade Corporate Bond ETF,30249220.0,2026-07-08,yfinance,ok,2026-07-08T15:02:35Z,
 RFFC,RFFC,ALPS Active Equity Opportunity ETF,30161464.0,2026-07-08,yfinance,ok,2026-07-08T14:56:04Z,
 ESIM,ESIM,Eventide International ETF,30147928.0,2026-10-07,yfinance,ok,2026-10-07T00:51:57Z,
+CGBI,CGBI,Capital Group Multi-Asset Income Builder ETF Share Class,30087708.0,2026-12-04,yfinance,ok,2026-12-04T10:43:20Z,
 GENM,GENM,Genter Capital Municipal Quality Intermediate ETF,30023852.0,2026-07-08,yfinance,ok,2026-07-08T14:46:55Z,
 BDRY,BDRY,Breakwave Dry Bulk Shipping ETF,29999940.0,2026-07-08,yfinance,ok,2026-07-08T14:39:54Z,
 BTOT,BTOT,iShares Total USD Fixed Income Market ETF,29714980.0,2026-07-08,yfinance,ok,2026-07-08T16:00:11Z,
@@ -3253,6 +3259,7 @@ TRBF,TRBF,Angel Oak Total Return ETF,29600288.0,2026-07-08,yfinance,ok,2026-07-0
 AUGT,AUGT,AllianzIM U.S. Equity Buffer10 Aug ETF,29526278.0,2026-07-08,yfinance,ok,2026-07-08T14:39:15Z,
 UFIV,UFIV,F/m US Treasury 5 Year Note ETF,29430480.0,2026-07-08,yfinance,ok,2026-07-08T15:00:00Z,
 FMTL,FMTL,First Trust Indxx Critical Metals ETF,29428506.0,2026-10-07,yfinance,ok,2026-10-07T00:52:01Z,
+BWLB,BWLB,Brandywine Large Cap ETF,29407784.0,2026-12-04,yfinance,ok,2026-12-04T10:43:19Z,
 HEAL,HEAL,Global X HealthTech ETF,29364110.0,2026-07-08,yfinance,ok,2026-07-08T14:47:53Z,
 OGSP,OGSP,Obra High Grade Structured Products ETF,29213656.0,2026-07-08,yfinance,ok,2026-07-08T14:53:45Z,
 FPWR,FPWR,First Trust EIP Power Solutions ETF,29122060.0,2026-10-07,yfinance,ok,2026-10-07T00:52:02Z,
@@ -3329,6 +3336,7 @@ JELM,JELM,Janus Henderson Equity Linked Moderate Income ETF,26319072.0,2026-07-0
 LCOW,LCOW,Pacer S&P 500 Quality FCF Aristocrats ETF,26243560.0,2026-07-08,yfinance,ok,2026-07-08T14:51:18Z,
 XTOC,XTOC,Innovator U.S. Equity Accelerated Plus ETF - October,26218754.0,2026-07-08,yfinance,ok,2026-07-08T15:02:14Z,
 BRSM,BRSM,MFS Blended Research Small-Mid Cap ETF,26168248.0,2026-10-07,yfinance,ok,2026-10-07T00:51:47Z,
+CGMI,CGMI,Capital Group Multi-Asset Income ETF,26054740.0,2026-12-04,yfinance,ok,2026-12-04T10:43:21Z,
 EBIZ,EBIZ,Global X E-commerce ETF,26054692.0,2026-07-08,yfinance,ok,2026-07-08T14:43:37Z,
 NGHT,NGHT,Nicholas Bitcoin And Treasuries Afterdark ETF,25951316.0,2026-07-08,yfinance,ok,2026-07-08T14:53:11Z,
 BTA,BTA,Beacon Tactical Alternatives Risk ETF,25943200.0,2026-10-07,yfinance,ok,2026-10-07T00:51:47Z,
@@ -3350,6 +3358,7 @@ AAVM,AAVM,Alpha Architect Global Factor Equity ETF,25277144.0,2026-07-08,yfinanc
 RMIF,RMIF,LHA Risk-Managed Income ETF,25263180.0,2026-07-08,yfinance,ok,2026-07-08T14:56:15Z,
 MJSC,MJSC,MUFG Japan Small Cap Active ETF,25241680.0,2026-07-08,yfinance,ok,2026-07-08T15:30:04Z,
 AAAD,AAAD,PGIM AAA CLO Aggregate Duration ETF,25145388.0,2026-10-07,yfinance,ok,2026-10-07T00:51:36Z,
+NTCR,NTCR,Nuveen Technology & Infrastructure Credit ETF,25137348.0,2026-12-04,yfinance,ok,2026-12-04T10:43:48Z,
 GOLI,GOLI,Defiance Gold Enhanced Options Income ETF,25130544.0,2026-07-08,yfinance,ok,2026-07-08T15:29:41Z,
 SCIN,SCIN,Schwab International Bond ETF,25124912.0,2026-11-05,yfinance,ok,2026-11-05T01:33:01Z,
 BMSI,BMSI,BNY Mellon Muti-Sector Income E,25068512.0,2026-08-17,yfinance,ok,2026-08-17T21:46:44Z,
@@ -3465,6 +3474,7 @@ YLDY,YLDY,Horizon High Income ETF,20414086.0,2026-09-04,yfinance,ok,2026-09-04T2
 SUIS,SUIS,Canary Staked SUI ETF,20402070.0,2026-07-08,yfinance,ok,2026-07-08T14:58:30Z,
 TOCT,TOCT,Innovator Equity Defined Protection ETF - 2 Yr To October 2027,20291148.0,2026-07-08,yfinance,ok,2026-07-08T14:59:27Z,
 CGOV,CGOV,Corgi 0-3 Month T-Bill ETF,20279322.0,2026-07-08,yfinance,ok,2026-07-08T14:41:34Z,
+YLDS,YLDS,Harbor Arena Structured Income ETF,20244440.0,2026-12-04,yfinance,ok,2026-12-04T10:44:06Z,
 WDE,WDE,Principal Securitized Debt ETF,20221872.0,2026-07-08,yfinance,ok,2026-07-08T15:01:22Z,
 TPLS,TPLS,Thornburg Core Plus Bond ETF,20100658.0,2026-07-08,yfinance,ok,2026-07-08T14:59:34Z,
 BSJX,BSJX,Invesco Bulletshares 2033 High Yield Corporate Bond ETF,20092818.0,2026-07-08,yfinance,ok,2026-07-08T14:40:47Z,
@@ -3701,6 +3711,7 @@ EBIT,EBIT,Harbor AlphaEdge Small Cap Earners ETF,12011297.0,2026-07-08,yfinance,
 DEFI,DEFI,Hashdex Bitcoin ETF,11975003.0,2026-07-08,yfinance,ok,2026-07-08T14:42:39Z,
 BFIX,BFIX,Build Bond Innovation ETF,11906393.0,2026-07-08,yfinance,ok,2026-07-08T14:40:00Z,
 DWWN,DWWN,Principal Long Duration ETF,11839473.0,2026-07-08,yfinance,ok,2026-07-08T14:43:29Z,
+INJC,INJC,Canary Staked INJ ETF,11822043.0,2026-12-04,yfinance,ok,2026-12-04T10:43:38Z,
 ABCS,ABCS,Alpha Blue Capital US Small-Mid Cap Dynamic ETF,11732443.0,2026-07-08,yfinance,ok,2026-07-08T14:38:13Z,
 EDGQ,EDGQ,Global X Nasdaq-100 Income Edge ETF,11724349.0,2026-10-07,yfinance,ok,2026-10-07T00:51:55Z,
 DIVG,DIVG,Invesco S&P 500 High Dividend Growers ETF,11720514.0,2026-07-08,yfinance,ok,2026-07-08T14:43:04Z,
@@ -3742,6 +3753,7 @@ AGIQ,AGIQ,Sofi Agentic AI ETF,10840637.0,2026-07-08,yfinance,ok,2026-07-08T14:38
 MSFY,MSFY,Kurv Yield Premium Strategy Microsoft ETF,10827283.0,2026-07-08,yfinance,ok,2026-07-08T14:52:38Z,
 CBTY,CBTY,Calamos Bitcoin 80 Series Structured Alt Protection ETF - July,10754307.0,2026-07-08,yfinance,ok,2026-07-08T14:41:18Z,
 BULD,BULD,Pacer BlueStar Engineering the Future ETF,10672207.0,2026-07-08,yfinance,ok,2026-07-08T14:40:59Z,
+MAGP,MAGP,Roundhill Magnificent Seven Plus ETF,10649540.0,2026-12-04,yfinance,ok,2026-12-04T10:43:45Z,
 AINT,AINT,FINQ DOLLAR NEUTRAL U.S. Large Cap AI-Managed Equity ETF,10610188.0,2026-10-07,yfinance,ok,2026-10-07T00:51:43Z,
 TAPR,TAPR,Innovator Equity Defined Protection ETF - 2 Yr to April 2027,10591050.0,2026-07-08,yfinance,ok,2026-07-08T14:58:40Z,
 VBCG,VBCG,Vanguard Target Maturity 2033 Corporate Bond ETF,10558800.0,2026-07-08,yfinance,ok,2026-07-08T15:00:30Z,
@@ -3759,6 +3771,7 @@ RECI,RECI,Columbia Research Enhanced Core Premium Income ETF Shares,10236581.0,2
 JLCO,JLCO,JHancock Large Cap Opportunities ETF,10155537.0,2026-08-07,yfinance,ok,2026-08-07T04:45:01Z,
 PSWD,PSWD,Xtrackers Cybersecurity Select Equity ETF,10153109.0,2026-07-08,yfinance,ok,2026-07-08T14:55:03Z,
 IBMU,IBMU,iShares iBonds Dec 2032 Term Mu,10145199.0,2026-07-08,yfinance,ok,2026-07-08T14:48:43Z,
+BGRD,BGRD,BNY Mellon Power Ecosystem ETF,10096750.0,2026-12-04,yfinance,ok,2026-12-04T10:43:19Z,
 SPAQ,SPAQ,Horizon Kinetics SPAC Active ETF,10086584.0,2026-07-08,yfinance,ok,2026-07-08T14:57:54Z,
 YSAU,YSAU,Y'all Street Physical Gold ETF,10068053.0,2026-08-07,yfinance,ok,2026-08-07T04:45:57Z,
 BKLG,BKLG,Bny Mellon US Large Cap Equity Growth ETF,10048681.0,2026-07-08,yfinance,ok,2026-07-08T14:40:17Z,
@@ -3767,12 +3780,14 @@ MYMK,MYMK,State Street My2031 Municipal Bond ETF,10024244.0,2026-07-08,yfinance,
 THOR,THOR,Thornburg Premium Income Builder ETF,10000000.0,2026-07-08,yfinance,ok,2026-07-08T14:59:05Z,
 JPAN,JPAN,Matthews Japan Active ETF,9993955.0,2026-07-08,yfinance,ok,2026-07-08T14:50:38Z,
 BELT,BELT,iShares U.S. Select Equity Active ETF,9981512.0,2026-07-08,yfinance,ok,2026-07-08T14:39:56Z,
+TRLL,TRLL,Direxion Trillions ETF,9969432.0,2026-12-04,yfinance,ok,2026-12-04T10:44:00Z,
 BRAZ,BRAZ,Global X Brazil Active ETF,9942582.0,2026-07-08,yfinance,ok,2026-07-08T14:40:33Z,
 SSCP,SSCP,SMART Small Cap ETF,9939648.0,2026-10-07,yfinance,ok,2026-10-07T00:52:49Z,
 FIXP,FIXP,FolioBeyond Enhanced Fixed Income Premium ETF,9929188.0,2026-07-08,yfinance,ok,2026-07-08T14:45:35Z,
 CBXO,CBXO,Calamos Bitcoin 90 Series Structured Alt Protection ETF - October,9929169.0,2026-07-08,yfinance,ok,2026-07-08T14:41:20Z,
 XCNY,XCNY,State Street SPDR S&P Emerging Markets ex-China ETF,9918736.0,2026-07-08,yfinance,ok,2026-07-08T15:01:43Z,
 PCOV,PCOV,Principal Equity Premium Income ETF,9912280.0,2026-09-04,yfinance,ok,2026-09-04T23:08:04Z,
+PGRW,PGRW,Principal Growth ETF,9905594.0,2026-12-04,yfinance,ok,2026-12-04T10:43:51Z,
 MYMG,MYMG,State Street My2027 Municipal Bond ETF,9888455.0,2026-07-08,yfinance,ok,2026-07-08T14:52:57Z,
 TSNF,TSNF,Truth Social American Next Frontiers ETF,9884538.0,2026-07-08,yfinance,ok,2026-07-08T15:30:54Z,
 FPAS,FPAS,FPA Short Duration Government ETF,9871446.0,2026-07-08,yfinance,ok,2026-07-08T14:46:07Z,
@@ -3782,6 +3797,7 @@ MGIN,MGIN,Man Active Global Infrastructure ETF,9790079.0,2026-10-07,yfinance,ok,
 BCGD,BCGD,Baron Global Durable Advantage ETF,9773673.0,2026-07-08,yfinance,ok,2026-07-08T14:39:48Z,
 IBGB,IBGB,iShares iBonds Dec 2045 Term Treasury ETF,9747271.0,2026-07-08,yfinance,ok,2026-07-08T14:48:32Z,
 GEMQ,GEMQ,Goldman Sachs Data Enhanced Emerging Markets Equity ETF,9729959.0,2026-10-06,yfinance,ok,2026-10-06T01:49:27Z,
+XDLR,XDLR,Lazard Non-Dollar Active Income ETF,9718615.0,2026-12-04,yfinance,ok,2026-12-04T10:44:04Z,
 MOTO,MOTO,Guinness Atkinson Smart Transportation & Technology ETF,9717650.0,2026-07-08,yfinance,ok,2026-07-08T14:52:35Z,
 FPAA,FPAA,FPA Global Allocation ETF,9689781.0,2026-07-08,yfinance,ok,2026-07-08T14:46:06Z,
 ENHE,ENHE,iShares Enhanced Emerging Markets Active ETF,9654968.0,2026-10-06,yfinance,ok,2026-10-06T01:49:10Z,
@@ -3861,6 +3877,7 @@ FXP,FXP,ProShares UltraShort FTSE China 50,7578861.0,2026-07-08,yfinance,ok,2026
 ETFT,ETFT,Fundsmith Equity ETF,7576729.0,2026-10-07,yfinance,ok,2026-10-07T00:51:58Z,
 STHH,STHH,STMicroelectronics NV ADRhedged,7542148.0,2026-07-08,yfinance,ok,2026-07-08T14:58:24Z,
 ARMH,ARMH,Arm Holdings PLC ADRhedged,7541791.0,2026-07-08,yfinance,ok,2026-07-08T14:39:07Z,
+DFIT,DFIT,Davidson Intermediate Taxable ETF,7507587.0,2026-12-04,yfinance,ok,2026-12-04T10:43:25Z,
 CUST,CUST,Corgi 1-3 Year Treasury Bond ETF,7503359.0,2026-07-08,yfinance,ok,2026-07-08T14:42:19Z,
 SJCP,SJCP,SanJac Alpha Core Plus Bond ETF,7484792.0,2026-07-08,yfinance,ok,2026-07-08T14:57:29Z,
 ALRG,ALRG,Allspring LT Large Core ETF,7469614.0,2026-07-08,yfinance,ok,2026-07-08T14:38:47Z,
@@ -3969,6 +3986,7 @@ ACQQ,ACQQ,ProShares Nasdaq-100 Autocallable Income ETF,5774620.0,2026-09-07,yfin
 BEEZ,BEEZ,Honeytree U.S. Equity ETF,5759960.0,2026-07-08,yfinance,ok,2026-07-08T14:39:56Z,
 PCGG,PCGG,Polen Capital Global Growth ETF,5745933.0,2026-07-08,yfinance,ok,2026-07-08T14:54:10Z,
 RESM,RESM,Columbia Research Enhanced Small Cap ETF,5743831.0,2026-10-07,yfinance,ok,2026-10-07T00:52:42Z,
+ZDAY,ZDAY,Bitwise AI Cyber Defense ETF,5739641.0,2026-12-04,yfinance,ok,2026-12-04T10:44:07Z,
 REFA,REFA,Columbia Research Enhanced International Equity ETF,5738524.0,2026-10-07,yfinance,ok,2026-10-07T00:52:41Z,
 EFRA,EFRA,iShares Environmental Infrastructure and Industrials ETF,5721481.0,2026-07-08,yfinance,ok,2026-07-08T14:43:51Z,
 TINS,TINS,Templeton International Insights ETF,5705833.0,2026-10-07,yfinance,ok,2026-10-07T00:52:52Z,
@@ -4000,6 +4018,7 @@ YSAG,YSAG,Y'all Street Physical Silver ETF,5195321.0,2026-08-07,yfinance,ok,2026
 CBXL,CBXL,Calamos Laddered Bitcoin 80 Series Structured Alt Protection ETF,5191615.0,2026-07-08,yfinance,ok,2026-07-08T14:41:19Z,
 XEML,XEML,Xtrackers Europe Market Leaders ETF,5145838.0,2026-07-08,yfinance,ok,2026-07-08T15:01:46Z,
 BUYZ,BUYZ,Franklin Disruptive Commerce ETF,5107231.0,2026-07-08,yfinance,ok,2026-07-08T14:41:01Z,
+INK,INK,AB Equity Premium Income ETF,5099609.0,2026-12-04,yfinance,ok,2026-12-04T10:43:39Z,
 ACSP,ACSP,ProShares S&P 500 Autocallable Income ETF,5098575.0,2026-09-07,yfinance,ok,2026-09-07T23:37:31Z,
 WTMY,WTMY,Wisdomtree High Income Laddered Municipal Fund,5094598.0,2026-07-08,yfinance,ok,2026-07-08T15:01:36Z,
 ODHY,ODHY,Obra Defensive High Yield ETF,5078700.0,2026-07-08,yfinance,ok,2026-07-08T14:53:43Z,
@@ -4130,6 +4149,7 @@ BZQ,BZQ,ProShares UltraShort MSCI Brazil Capped,3219900.0,2026-07-08,yfinance,ok
 AZYY,AZYY,Graniteshares YieldBOOST AMZN ETF,3202825.0,2026-07-08,yfinance,ok,2026-07-08T14:39:30Z,
 LFBE,LFBE,LifeX 2065 Longevity Income ETF,3201998.0,2026-07-08,yfinance,ok,2026-07-08T14:51:26Z,
 KCAI,KCAI,KraneShares China Alpha Index ETF,3174146.0,2026-07-08,yfinance,ok,2026-07-08T14:50:56Z,
+PCHX,PCHX,State Street(R) SPDR(R) NASDAQ Mypaycheck ETF,3146158.0,2026-12-04,yfinance,ok,2026-12-04T10:43:50Z,
 UFOD,UFOD,Tuttle Capital UFO Disclosure ETF,3130823.0,2026-07-08,yfinance,ok,2026-07-08T15:00:01Z,
 ORO,ORO,Arrow Valtoro ETF,3118897.0,2026-07-08,yfinance,ok,2026-07-08T14:53:52Z,
 ACBH,ACBH,Pacer Metaurus High Income Autocallable ETF,3107747.0,2026-10-14,yfinance,ok,2026-10-14T23:59:32Z,
@@ -4143,6 +4163,7 @@ COMD,COMD,Global X Commodity Strategy ETF,3068470.0,2026-07-08,yfinance,ok,2026-
 QHDG,QHDG,Innovator Hedged Nasdaq-100 ETF,3025084.0,2026-07-08,yfinance,ok,2026-07-08T14:55:27Z,
 INDZ,INDZ,VanEck India Select ETF,3024851.0,2026-07-08,yfinance,ok,2026-07-08T14:49:28Z,
 FGSI,FGSI,FT Vest Growth Strength & Target Income ETF,3020780.0,2026-07-08,yfinance,ok,2026-07-08T14:45:27Z,
+IBLY,IBLY,FT Vest Equity Target Income Plus 0-3 Month Treasury ETF,3015690.0,2026-12-04,yfinance,ok,2026-12-04T10:43:38Z,
 CIEI,CIEI,Corgi 3-7 Year Treasury Bond ETF,3008338.0,2026-07-08,yfinance,ok,2026-07-08T14:41:40Z,
 EMTY,EMTY,ProShares Decline of the Retail Store ETF,2986487.0,2026-07-08,yfinance,ok,2026-07-08T14:44:07Z,
 BEDZ,BEDZ,AdvisorShares Hotel ETF,2981664.0,2026-07-08,yfinance,ok,2026-07-08T14:39:55Z,
@@ -4195,6 +4216,7 @@ TSRS,TSRS,Truth Social American Red State REITs ETF,2471864.0,2026-10-07,yfinanc
 XSPC,XSPC,VegaShares SpaceX & Beyond Earth ETF,2468470.0,2026-07-08,yfinance,ok,2026-07-08T15:31:14Z,
 MMAY,MMAY,Pacer Swan SOS Moderate (May) ETF,2450331.0,2026-07-08,yfinance,ok,2026-07-08T14:52:25Z,
 BCOR,BCOR,Grayscale Bitcoin Adopters ETF,2444673.0,2026-07-08,yfinance,ok,2026-07-08T14:39:51Z,
+IQQI,IQQI,Incomeq NASDAQ-100 Premium Income ETF,2437831.0,2026-12-04,yfinance,ok,2026-12-04T10:43:41Z,
 XXSP,XXSP,Subversive S&P 500 Redacted ETF,2431031.0,2026-11-05,yfinance,ok,2026-11-05T01:33:16Z,
 BCKT,BCKT,LifeX 2030 Income Bucket ETF,2427066.0,2026-07-08,yfinance,ok,2026-07-08T14:39:50Z,
 LIMI,LIMI,Themes Lithium & Battery Metal Miners ETF,2414950.0,2026-07-08,yfinance,ok,2026-07-08T14:51:31Z,
@@ -4278,6 +4300,7 @@ FTN,FTN,Corgi FTSE 5–10 Year IG Corporate Bond ETF,1761559.0,2026-11-05,yfinan
 BPH,BPH,BP p.l.c. ADRhedged,1753295.0,2026-07-08,yfinance,ok,2026-07-08T14:40:32Z,
 NICO,NICO,Hexis Active Nicotine Engagement ETF,1735789.0,2026-10-07,yfinance,ok,2026-10-07T00:52:30Z,
 NRAM,NRAM,Yorkville America Next Generation Memory ETF,1726982.0,2026-10-07,yfinance,ok,2026-10-07T00:52:31Z,
+THCR,THCR,Thor Conservative Risk Dynamic ETF,1712101.0,2026-12-04,yfinance,ok,2026-12-04T10:43:58Z,
 GNMX,GNMX,Corgi Genomics & Precision Medicine ETF,1708987.0,2026-07-08,yfinance,ok,2026-07-08T14:47:14Z,
 XSHP,XSHP,Kurv SpaceX Enhanced Income ETF,1697505.0,2026-07-08,yfinance,ok,2026-07-08T15:02:08Z,
 XQBT,XQBT,Amplify Top 10 Quantum ETF,1697272.0,2026-10-07,yfinance,ok,2026-10-07T00:53:08Z,
@@ -4327,8 +4350,10 @@ XVGL,XVGL,FT Vest GOOG & Target Income ET,1463220.0,2026-10-06,yfinance,ok,2026-
 KYC,KYC,Corgi Digital Banking & Fintech Infrastructure ETF,1460896.0,2026-07-08,yfinance,ok,2026-07-08T14:51:14Z,
 XVAZ,XVAZ,FT Vest AMZN & Target Income ET,1459676.0,2026-10-06,yfinance,ok,2026-10-06T01:51:16Z,
 CLIM,CLIM,Climate Resilient US REIT Index ETF,1459343.0,2026-10-07,yfinance,ok,2026-10-07T00:51:49Z,
+CWPG,CWPG,CWP Premium Growth ETF,1459001.0,2026-12-04,yfinance,ok,2026-12-04T10:43:23Z,
 SMRZ,SMRZ,Global X Small Modular Reactor ETF,1457268.0,2026-11-05,yfinance,ok,2026-11-05T01:33:04Z,
 PTNT,PTNT,Corgi IP Licensing & Royalties ETF,1451596.0,2026-07-08,yfinance,ok,2026-07-08T14:55:06Z,
+CCHP,CCHP,Global X China Semiconductor ETF,1450126.0,2026-12-04,yfinance,ok,2026-12-04T10:43:20Z,
 AV,AV,Corgi Aerospace & Commercial Aviation ETF,1448481.0,2026-07-08,yfinance,ok,2026-07-08T14:39:17Z,
 CGPT,CGPT,Vegashares AI Inference ETF,1433344.0,2026-09-07,yfinance,ok,2026-09-07T23:37:43Z,
 ABLS,ABLS,Abacus FCF Small Cap Leaders ETF,1420872.0,2026-07-08,yfinance,ok,2026-07-08T14:38:16Z,
@@ -4352,8 +4377,11 @@ ACJL,ACJL,Buffered Bulldog ETF,1233776.0,2026-11-21,yfinance,ok,2026-11-21T02:37
 SDD,SDD,ProShares UltraShort SmallCap600,1233691.0,2026-07-08,yfinance,ok,2026-07-08T14:57:00Z,
 EFU,EFU,ProShares UltraShort MSCI EAFE,1230365.0,2026-07-08,yfinance,ok,2026-07-08T14:43:51Z,
 VEGX,VEGX,International Vegan Climate ETF,1228558.0,2026-10-06,yfinance,ok,2026-10-06T01:51:05Z,
+DLAY,DLAY,Tuttle Capital AI Bottleneck ETF,1217557.0,2026-12-04,yfinance,ok,2026-12-04T10:43:25Z,
 YYYM,YYYM,Amplify Municipal CEF High Income ETF,1214805.0,2026-07-08,yfinance,ok,2026-07-08T15:02:23Z,
 ACRT,ACRT,ProShares Russell 2000 Autocallable Income ETF,1204198.0,2026-09-07,yfinance,ok,2026-09-07T23:37:30Z,
+VTVX,VTVX,XFUNDS Value Income ETF,1203219.0,2026-12-04,yfinance,ok,2026-12-04T10:44:02Z,
+PIVT,PIVT,Vaneck Pivotal Trends ETF,1196368.0,2026-12-04,yfinance,ok,2026-12-04T10:43:52Z,
 QQDN,QQDN,ProShares UltraShort QQQ Mega,1192412.0,2026-07-08,yfinance,ok,2026-07-08T14:55:34Z,
 PIEL,PIEL,Pacer International Export Leaders ETF,1189212.0,2026-07-08,yfinance,ok,2026-07-08T14:54:29Z,
 ODDZ,ODDZ,Corgi Sports Betting & Gambling,1181276.0,2026-07-08,yfinance,ok,2026-07-08T14:53:43Z,
@@ -4393,6 +4421,7 @@ MMF,MMF,Corgi Money Market ETF,1000644.0,2026-11-05,yfinance,ok,2026-11-05T01:32
 TMYY,TMYY,GraniteShares YieldBOOST TSM ETF,1000329.0,2026-07-08,yfinance,ok,2026-07-08T15:30:48Z,
 VOOB,VOOB,Vistashares Shieldtm S&P 500 Enhanced Protection ETF,1000226.0,2026-10-15,yfinance,ok,2026-10-15T00:00:01Z,
 QQQB,QQQB,Vistashares Shieldtm NASDAQ 100 Enhanced Protection ETF,1000035.0,2026-10-06,yfinance,ok,2026-10-06T01:50:26Z,
+YO,YO,Amplify S&P 500 Buffered Autocallable Yield Opportunity ETF,999737.0,2026-12-04,yfinance,ok,2026-12-04T10:44:06Z,
 TTOP,TTOP,21Shares FTSE Crypto 10 Index ETF,999379.0,2026-10-07,yfinance,ok,2026-10-07T00:52:59Z,
 SLVY,SLVY,FT Vest Silver Strategy & Target Income ETF,998997.0,2026-08-07,yfinance,ok,2026-08-07T04:45:34Z,
 ANG,ANG,Corgi FTSE Fallen Angels Bond ETF,997802.0,2026-11-05,yfinance,ok,2026-11-05T01:32:39Z,
@@ -4430,6 +4459,7 @@ SMNG,SMNG,Xetfs Samsung Group ETF,760767.0,2026-11-05,yfinance,ok,2026-11-05T01:
 FINY,FINY,Graniteshares YieldBOOST Financials ETF,756973.0,2026-07-08,yfinance,ok,2026-07-08T14:45:33Z,
 KSMH,KSMH,xETFs Korea AI Semiconductor ETF,754177.0,2026-09-04,yfinance,ok,2026-09-04T23:07:48Z,
 AAAB,AAAB,Corgi FTSE Aaa–A Intermediate Corporate Bond ETF,752999.0,2026-11-05,yfinance,ok,2026-11-05T01:32:34Z,
+SDC,SDC,KICK Space Data Center and Infastructure Index ETF,752121.0,2026-12-04,yfinance,ok,2026-12-04T10:43:54Z,
 BNAV,BNAV,Amplify Fairlead Tactical Bitcoin ETF,742664.0,2026-08-10,yfinance,ok,2026-08-10T22:04:18Z,
 ICOM,ICOM,Tema Commodity Income ETF,741790.0,2026-11-05,yfinance,ok,2026-11-05T01:32:52Z,
 HYGM,HYGM,Amplify Hyg High Yield 10% Target Income ETF,739125.0,2026-07-08,yfinance,ok,2026-07-08T14:48:18Z,
@@ -4460,6 +4490,7 @@ GCB,GCB,Corgi FTSE Intermediate Government/Credit Bond ETF,502510.0,2026-11-05,y
 BBBB,BBBB,Corgi FTSE BBB Rated Corporate Bond ETF,501447.0,2026-11-05,yfinance,ok,2026-11-05T01:32:40Z,
 DBAR,DBAR,Imgp Dbi Absolute Return ETF,501137.0,2026-10-23,yfinance,ok,2026-10-23T23:53:50Z,
 XLYM,XLYM,State Street S&P 500 Consumer Discretionary Market Sector SPDR ETF,500917.0,2026-11-05,yfinance,ok,2026-11-05T01:33:14Z,
+MEA,MEA,Graniteshares Autocallable Meta ETF,500502.0,2026-12-04,yfinance,ok,2026-12-04T10:43:46Z,
 AMEM,AMEM,Amana Developing World ETF,499088.0,2026-07-08,yfinance,ok,2026-07-08T14:38:49Z,
 EMAG,EMAG,Emerging Markets AI MAG 3 ETF,494165.0,2026-11-05,yfinance,ok,2026-11-05T01:32:43Z,
 XXX,XXX,Cyber Hornet S&P 500And Xrp 75/25 Strategy ETF,492789.0,2026-07-08,yfinance,ok,2026-07-08T15:02:18Z,
@@ -4471,6 +4502,7 @@ HOID,HOID,Rareview Humanoid Robotics ETF,486983.0,2026-11-05,yfinance,ok,2026-11
 CRAM,CRAM,Defiance China Memory ETF,473685.0,2026-10-06,yfinance,ok,2026-10-06T01:48:59Z,
 BWOW,BWOW,Bitwise Dogecoin ETF,473607.0,2026-07-08,yfinance,ok,2026-07-08T14:41:02Z,
 LPSV,LPSV,Lone Peak SMID Value ETF,473533.0,2026-10-07,yfinance,ok,2026-10-07T00:52:20Z,
+DAU,DAU,Graniteshares Autocallable AMD ETF,472861.0,2026-12-04,yfinance,ok,2026-12-04T10:43:24Z,
 AINF,AINF,Defiance Inference AI Chip ETF,463998.0,2026-09-07,yfinance,ok,2026-09-07T23:37:35Z,
 XLKM,XLKM,State Street S&P 500 Technology Market Sector SPDR ETF,463858.0,2026-11-05,yfinance,ok,2026-11-05T01:33:14Z,
 MGOL,MGOL,Leverage Shares MANGOS ETF,439757.0,2026-11-05,yfinance,ok,2026-11-05T01:32:55Z,
@@ -4492,10 +4524,14 @@ SVTN,SVTN,Corgi FTSE 7-10 Year U.S. Treasury Bond ETF,253152.0,2026-11-05,yfinan
 TTTT,TTTT,Corgi FTSE U.S. TIPS Bond ETF,252430.0,2026-11-05,yfinance,ok,2026-11-05T01:33:09Z,
 UB,UB,Corgi FTSE U.S. Treasury Bond ETF,252025.0,2026-11-05,yfinance,ok,2026-11-05T01:33:10Z,
 TRUO,TRUO,Vaneck Consumer Staples TruSector ETF,251206.0,2026-07-08,yfinance,ok,2026-07-08T14:59:42Z,
+ISMH,ISMH,xETFs International Semiconductor ETF,251018.0,2026-12-04,yfinance,ok,2026-12-04T10:43:42Z,
 WBMO,WBMO,Vaneck Wealth Builder ETF,249332.0,2026-11-05,yfinance,ok,2026-11-05T01:33:12Z,
 PRAM,PRAM,Defiance Memory & Photonics ETF,248886.0,2026-09-04,yfinance,ok,2026-09-04T23:08:08Z,
+DRAC,DRAC,GraniteShares Autocallable DRAM ETF,248605.0,2026-12-04,yfinance,ok,2026-12-04T10:43:26Z,
 NECK,NECK,xETFs AI Bottlenecks ETF,246192.0,2026-10-07,yfinance,ok,2026-10-07T00:52:29Z,
+VEN,VEN,Teucrium Venezuela Future Opportunities ETF,245788.0,2026-12-04,yfinance,ok,2026-12-04T10:44:02Z,
 TRUM,TRUM,Vaneck Materials TruSector ETF,245727.0,2026-08-07,yfinance,ok,2026-08-07T04:45:44Z,
+YASX,YASX,Yorkville America Space Index ETF,244643.0,2026-12-04,yfinance,ok,2026-12-04T10:44:05Z,
 TRUU,TRUU,Vaneck Utilities TruSector ETF,242411.0,2026-08-07,yfinance,ok,2026-08-07T04:45:45Z,
 TKNS,TKNS,21Shares Active Crypto ETF,203138.0,2026-07-08,yfinance,ok,2026-07-08T14:59:15Z,
 MWHS,MWHS,Skylar Electricity Futures ETF,196544.0,2026-07-08,yfinance,ok,2026-07-08T14:52:50Z,
@@ -4505,186 +4541,154 @@ TRIL,TRIL,Vegashares Trillions ETF,25.0,2026-10-06,yfinance,ok,2026-10-06T01:50:
 ISRL,ISRL,Defiance KSM Israel 120 ETF,24.0,2026-09-04,yfinance,ok,2026-09-04T23:07:45Z,
 XX,XX,"Roundhill S&P 500 Target 10,000 2030 ETF",24.0,2026-10-06,yfinance,ok,2026-10-06T01:51:18Z,
 AIBE,AIBE,Finq Core U.S. Large Cap AI-Managed Equity ETF,23.0,2026-11-21,yfinance,ok,2026-11-21T02:37:03Z,
-AAUD,AAUD,Alpha Architect US Equity 5 ETF,,,yfinance,failed,2026-12-03T21:02:34Z,missing_totalAssets
-ABLD,ABLD,Abacus FCF ETF Trust - Abacus FCF Real Assets Leaders ETF,,,yfinance,failed,2026-12-03T21:02:35Z,missing_totalAssets
-ABLG,ABLG,Abacus FCF ETF Trust - Abacus FCF International Leaders ETF,,,yfinance,failed,2026-12-03T21:02:35Z,missing_totalAssets
-ABOT,ABOT,Abacus FCF ETF Trust - Abacus FCF Innovation Leaders ETF,,,yfinance,failed,2026-12-03T21:02:35Z,missing_totalAssets
-ABXB,ABXB,Abacus FCF ETF Trust - Abacus Flexible Bond Leaders ETF,,,yfinance,failed,2026-12-03T21:02:36Z,missing_totalAssets
-ACEM,ACEM,American Century Emerging Mkts InsgtsETF,,,yfinance,failed,2026-12-03T21:02:36Z,missing_totalAssets
-ACGR,ACGR,American Century ETF Trust - American Century Large Cap Growth ETF,,,yfinance,failed,2026-12-03T21:02:36Z,missing_totalAssets
-ACLC,ACLC,American Century ETF Trust - American Century Large Cap Equity ETF,,,yfinance,failed,2026-12-03T21:02:37Z,missing_totalAssets
-ACMG,ACMG,American Century ETF Trust - American Century Mid Cap Growth Insights ETF,,,yfinance,failed,2026-12-03T21:02:37Z,missing_totalAssets
-ACVU,ACVU,Hartford Funds Exchange-Traded Trust - Hartford Alpha Capture Value ETF,,,yfinance,failed,2026-12-03T21:02:37Z,missing_totalAssets
-AECO,AECO,EQUITY,,,yfinance,failed,2026-12-03T21:02:38Z,missing_totalAssets
-AFLR,AFLR,Aligned Pathway Flourishing ETF,,,yfinance,failed,2026-12-03T21:02:39Z,missing_totalAssets
-AGII,AGII,REX AI Growth & Income ETF,,,yfinance,failed,2026-12-03T21:02:39Z,missing_totalAssets
+AAUD,AAUD,Alpha Architect US Equity 5 ETF,,,yfinance,failed,2026-12-04T10:43:12Z,missing_totalAssets
+ABLD,ABLD,Abacus FCF ETF Trust - Abacus FCF Real Assets Leaders ETF,,,yfinance,failed,2026-12-04T10:43:12Z,missing_totalAssets
+ABLG,ABLG,Abacus FCF ETF Trust - Abacus FCF International Leaders ETF,,,yfinance,failed,2026-12-04T10:43:13Z,missing_totalAssets
+ABOT,ABOT,Abacus FCF ETF Trust - Abacus FCF Innovation Leaders ETF,,,yfinance,failed,2026-12-04T10:43:13Z,missing_totalAssets
+ABXB,ABXB,Abacus FCF ETF Trust - Abacus Flexible Bond Leaders ETF,,,yfinance,failed,2026-12-04T10:43:13Z,missing_totalAssets
+ACEM,ACEM,American Century Emerging Mkts InsgtsETF,,,yfinance,failed,2026-12-04T10:43:14Z,missing_totalAssets
+ACGR,ACGR,American Century ETF Trust - American Century Large Cap Growth ETF,,,yfinance,failed,2026-12-04T10:43:14Z,missing_totalAssets
+ACLC,ACLC,American Century ETF Trust - American Century Large Cap Equity ETF,,,yfinance,failed,2026-12-04T10:43:15Z,missing_totalAssets
+ACMG,ACMG,American Century ETF Trust - American Century Mid Cap Growth Insights ETF,,,yfinance,failed,2026-12-04T10:43:15Z,missing_totalAssets
+ACVU,ACVU,Hartford Funds Exchange-Traded Trust - Hartford Alpha Capture Value ETF,,,yfinance,failed,2026-12-04T10:43:15Z,missing_totalAssets
+AECO,AECO,EQUITY,,,yfinance,failed,2026-12-04T10:43:16Z,missing_totalAssets
+AFLR,AFLR,Aligned Pathway Flourishing ETF,,,yfinance,failed,2026-12-04T10:43:16Z,missing_totalAssets
+AGII,AGII,REX AI Growth & Income ETF,,,yfinance,failed,2026-12-04T10:43:17Z,missing_totalAssets
 AIQD,AIQD,,,,,,,
-AIQU,AIQU,"MicroSectors - MicroSectors 3× Long Artificial Intelligence (AI) ETNs due May 30, 2046",,,yfinance,failed,2026-12-03T21:02:39Z,missing_totalAssets
-AMHI,AMHI,American Beacon Aberdeen Municipal High Income ETF,,,yfinance,failed,2026-12-03T21:02:40Z,missing_totalAssets
-ANTY,ANTY,ProShares UltraShort Anthropic,,,yfinance,failed,2026-12-03T21:02:40Z,missing_totalAssets
+AIQU,AIQU,"MicroSectors - MicroSectors 3× Long Artificial Intelligence (AI) ETNs due May 30, 2046",,,yfinance,failed,2026-12-04T10:43:17Z,missing_totalAssets
+AMHI,AMHI,American Beacon Aberdeen Municipal High Income ETF,,,yfinance,failed,2026-12-04T10:43:17Z,missing_totalAssets
+ANTY,ANTY,ProShares UltraShort Anthropic,,,yfinance,failed,2026-12-04T10:43:18Z,missing_totalAssets
 AOTS,AOTS,AOT Software Platform ETF,,,yfinance,failed,2026-08-18T21:44:29Z,missing_totalAssets
-BBLX,BBLX,BondBloxx Core Plus ETF,,,yfinance,failed,2026-12-03T21:02:40Z,missing_totalAssets
-BGRD,BGRD,BNY Mellon Power Ecosystem ETF,,,yfinance,failed,2026-12-03T21:02:41Z,missing_totalAssets
-BTCI,BTCI,NEOS ETF Trust - NEOS Bitcoin High Income ETF,,,yfinance,failed,2026-12-03T21:02:41Z,missing_totalAssets
+BTCI,BTCI,NEOS ETF Trust - NEOS Bitcoin High Income ETF,,,yfinance,failed,2026-12-04T10:43:19Z,missing_totalAssets
 BUCK,BUCK,,,,,,,
 BUXX,BUXX,,,,,,,
-BWLB,BWLB,Brandywine Large Cap ETF,,,yfinance,failed,2026-12-03T21:02:41Z,missing_totalAssets
-CCHP,CCHP,Global X China Semiconductor ETF,,,yfinance,failed,2026-12-03T21:02:42Z,missing_totalAssets
-CEF,CEF,Sprott Physical Gold and Silver Trust,,,yfinance,failed,2026-12-03T21:02:42Z,missing_totalAssets
-CGBI,CGBI,Capital Group Multi-Asset Income Builder ETF Share Class,,,yfinance,failed,2026-12-03T21:02:42Z,missing_totalAssets
-CGII,CGII,REX Crypto Growth & Income ETF,,,yfinance,failed,2026-12-03T21:02:43Z,missing_totalAssets
-CGMI,CGMI,Capital Group Multi-Asset Income ETF,,,yfinance,failed,2026-12-03T21:02:43Z,missing_totalAssets
+CEF,CEF,Sprott Physical Gold and Silver Trust,,,yfinance,failed,2026-12-04T10:43:20Z,missing_totalAssets
+CGII,CGII,REX Crypto Growth & Income ETF,,,yfinance,failed,2026-12-04T10:43:21Z,missing_totalAssets
 CLIX,CLIX,,,,,,,
 CLSE,CLSE,,,,,,,
-CPQI,CPQI,Counterpoint Quantitative International Equity ETF,,,yfinance,failed,2026-12-03T21:02:43Z,missing_totalAssets
-CPQL,CPQL,Counterpoint Quantitative Large Equity ETF,,,yfinance,failed,2026-12-03T21:02:44Z,missing_totalAssets
-CWPD,CWPD,CWP Premium Dividend ETF,,,yfinance,failed,2026-12-03T21:02:44Z,missing_totalAssets
-CWPG,CWPG,CWP Premium Growth ETF,,,yfinance,failed,2026-12-03T21:02:44Z,missing_totalAssets
-DAU,DAU,Graniteshares Autocallable AMD ETF,,,yfinance,failed,2026-12-03T21:02:45Z,missing_totalAssets
-DDRX,DDRX,Themes Memory ETF,,,yfinance,failed,2026-12-03T21:02:45Z,missing_totalAssets
-DDX,DDX,EA Series Trust - Defined Duration 10 ETF,,,yfinance,failed,2026-12-03T21:02:45Z,missing_totalAssets
-DFIT,DFIT,Davidson Intermediate Taxable ETF,,,yfinance,failed,2026-12-03T21:02:46Z,missing_totalAssets
+CPMN,CPMN,WisdomTree Efficient Copper Plus Copper Miners Fund,,,yfinance,failed,2026-12-04T10:43:22Z,missing_totalAssets
+CPQI,CPQI,Counterpoint Quantitative International Equity ETF,,,yfinance,failed,2026-12-04T10:43:22Z,missing_totalAssets
+CPQL,CPQL,Counterpoint Quantitative Large Equity ETF,,,yfinance,failed,2026-12-04T10:43:22Z,missing_totalAssets
+CWPD,CWPD,CWP Premium Dividend ETF,,,yfinance,failed,2026-12-04T10:43:23Z,missing_totalAssets
+DDRX,DDRX,Themes Memory ETF,,,yfinance,failed,2026-12-04T10:43:24Z,missing_totalAssets
+DDX,DDX,EA Series Trust - Defined Duration 10 ETF,,,yfinance,failed,2026-12-04T10:43:24Z,missing_totalAssets
 DFSD,DFSD,,,,,,,
-DINK,DINK,Roundhill S&P 500 Defensive Income ETF,,,yfinance,failed,2026-12-03T21:02:46Z,missing_totalAssets
-DLAY,DLAY,Tuttle Capital AI Bottleneck ETF,,,yfinance,failed,2026-12-03T21:02:46Z,missing_totalAssets
-DOJE,DOJE,REX-Osprey™ DOGE ETF,,,yfinance,failed,2026-12-03T21:02:47Z,missing_totalAssets
-DRAC,DRAC,GraniteShares Autocallable DRAM ETF,,,yfinance,failed,2026-12-03T21:02:47Z,missing_totalAssets
+DINK,DINK,Roundhill S&P 500 Defensive Income ETF,,,yfinance,failed,2026-12-04T10:43:25Z,missing_totalAssets
+DOJE,DOJE,REX-Osprey™ DOGE ETF,,,yfinance,failed,2026-12-04T10:43:26Z,missing_totalAssets
 DWSH,DWSH,,,,,,,
 EFZ,EFZ,,,,,,,
 EHLS,EHLS,,,,,,,
-ELCF,ELCF,Eventide Large Cap Focus ETF,,,yfinance,failed,2026-12-03T21:02:47Z,missing_totalAssets
-EMDI,EMDI,Principal Finisterre Emerging Markets Diversified Income ETF,,,yfinance,failed,2026-12-03T21:02:48Z,missing_totalAssets
-EMIL,EMIL,VanEck EM Focus Inflation Bond ETF,,,yfinance,failed,2026-12-03T21:02:48Z,missing_totalAssets
+ELCF,ELCF,Eventide Large Cap Focus ETF,,,yfinance,failed,2026-12-04T10:43:27Z,missing_totalAssets
+EMDI,EMDI,Principal Finisterre Emerging Markets Diversified Income ETF,,,yfinance,failed,2026-12-04T10:43:27Z,missing_totalAssets
+EMIL,EMIL,VanEck EM Focus Inflation Bond ETF,,,yfinance,failed,2026-12-04T10:43:27Z,missing_totalAssets
 EMNT,EMNT,,,,,,,
-ENHV,ENHV,iShares Enhanced Large Cap Value Active ETF,,,yfinance,failed,2026-12-03T21:02:48Z,missing_totalAssets
-ETDG,ETDG,Eventide Dividend Growth ETF,,,yfinance,failed,2026-12-03T21:02:49Z,missing_totalAssets
+ENHV,ENHV,iShares Enhanced Large Cap Value Active ETF,,,yfinance,failed,2026-12-04T10:43:28Z,missing_totalAssets
+ETDG,ETDG,Eventide Dividend Growth ETF,,,yfinance,failed,2026-12-04T10:43:28Z,missing_totalAssets
 ETTY,ETTY,,,,,,,
-EUHY,EUHY,"iShares, Inc. - iShares Euro High Yield Corporate Bond USD Hedged ETF",,,yfinance,failed,2026-12-03T21:02:49Z,missing_totalAssets
+EUHY,EUHY,"iShares, Inc. - iShares Euro High Yield Corporate Bond USD Hedged ETF",,,yfinance,failed,2026-12-04T10:43:29Z,missing_totalAssets
 EUM,EUM,,,,,,,
-FFLC,FFLC,Fidelity Covington Trust - Fidelity Fundamental Large Cap Core ETF,,,yfinance,failed,2026-12-03T21:02:50Z,missing_totalAssets
-FFLG,FFLG,Fidelity Covington Trust - Fidelity Fundamental Large Cap Growth ETF,,,yfinance,failed,2026-12-03T21:02:50Z,missing_totalAssets
+FFLC,FFLC,Fidelity Covington Trust - Fidelity Fundamental Large Cap Core ETF,,,yfinance,failed,2026-12-04T10:43:29Z,missing_totalAssets
+FFLG,FFLG,Fidelity Covington Trust - Fidelity Fundamental Large Cap Growth ETF,,,yfinance,failed,2026-12-04T10:43:29Z,missing_totalAssets
 FFLS,FFLS,,,,,,,
-FFSM,FFSM,Fidelity Covington Trust - Fidelity Fundamental Small-Mid Cap ETF,,,yfinance,failed,2026-12-03T21:02:50Z,missing_totalAssets
-FII,FII,REX FANG & Innovation Growth & Income ETF,,,yfinance,failed,2026-12-03T21:02:50Z,missing_totalAssets
-FMIG,FMIG,FMI Global Equity ETF,,,yfinance,failed,2026-12-03T21:02:51Z,missing_totalAssets
+FFSM,FFSM,Fidelity Covington Trust - Fidelity Fundamental Small-Mid Cap ETF,,,yfinance,failed,2026-12-04T10:43:30Z,missing_totalAssets
+FII,FII,REX FANG & Innovation Growth & Income ETF,,,yfinance,failed,2026-12-04T10:43:30Z,missing_totalAssets
+FMIG,FMIG,FMI Global Equity ETF,,,yfinance,failed,2026-12-04T10:43:30Z,missing_totalAssets
 FTLS,FTLS,,,,,,,
-FTPA,FTPA,Franklin Pennsylvania Municipal Income ETF,,,yfinance,failed,2026-12-03T21:02:51Z,missing_totalAssets
+FTPA,FTPA,Franklin Pennsylvania Municipal Income ETF,,,yfinance,failed,2026-12-04T10:43:31Z,missing_totalAssets
 FTSM,FTSM,,,,,,,
-GARP,GARP,iShares Trust - iShares MSCI USA Quality GARP ETF,,,yfinance,failed,2026-12-03T21:02:52Z,missing_totalAssets
-GMIX,GMIX,iShares Macro AlphaBeta Active ETF,,,yfinance,failed,2026-12-03T21:02:52Z,missing_totalAssets
-GOLY,GOLY,Strategy Shares - Strategy Shares Gold Enhanced Yield ETF,,,yfinance,failed,2026-12-03T21:02:53Z,missing_totalAssets
-GQGG,GQGG,Gqg Global Equity ETF,,,yfinance,failed,2026-12-03T21:02:53Z,missing_totalAssets
-GSCZ,GSCZ,Goldman Sachs Securitized Income ETF,,,yfinance,failed,2026-12-03T21:02:54Z,missing_totalAssets
-GSEF,GSEF,GuideStone Funds Equity Index ETF,,,yfinance,failed,2026-12-03T21:02:54Z,missing_totalAssets
-GSGF,GSGF,GuideStone Funds Growth Equity Index ETF,,,yfinance,failed,2026-12-03T21:02:54Z,missing_totalAssets
-GSVF,GSVF,GuideStone Funds Value Equity Index ETF,,,yfinance,failed,2026-12-03T21:02:55Z,missing_totalAssets
-GSWO,GSWO,Goldman Sachs ETF Trust - Goldman Sachs ActiveBeta World Equity ETF,,,yfinance,failed,2026-12-03T21:02:55Z,missing_totalAssets
-GSXF,GSXF,GuideStone Funds International Equity Index ETF,,,yfinance,failed,2026-12-03T21:02:55Z,missing_totalAssets
-GTOH,GTOH,Invesco Actively Managed Exchange-Traded Fund Trust - Invesco Short Duration High Yield ETF,,,yfinance,failed,2026-12-03T21:02:56Z,missing_totalAssets
-GTOS,GTOS,Invesco Actively Managed Exchange-Traded Fund Trust - Invesco Short Duration Total Return Bond ETF,,,yfinance,failed,2026-12-03T21:02:56Z,missing_totalAssets
-HF,HF,DGA Core Plus Absolute Return ETF,,,yfinance,failed,2026-12-03T21:02:57Z,missing_totalAssets
+GARP,GARP,iShares Trust - iShares MSCI USA Quality GARP ETF,,,yfinance,failed,2026-12-04T10:43:31Z,missing_totalAssets
+GMIX,GMIX,iShares Macro AlphaBeta Active ETF,,,yfinance,failed,2026-12-04T10:43:32Z,missing_totalAssets
+GOLY,GOLY,Strategy Shares - Strategy Shares Gold Enhanced Yield ETF,,,yfinance,failed,2026-12-04T10:43:32Z,missing_totalAssets
+GQGG,GQGG,Gqg Global Equity ETF,,,yfinance,failed,2026-12-04T10:43:32Z,missing_totalAssets
+GSCZ,GSCZ,Goldman Sachs Securitized Income ETF,,,yfinance,failed,2026-12-04T10:43:33Z,missing_totalAssets
+GSEF,GSEF,GuideStone Funds Equity Index ETF,,,yfinance,failed,2026-12-04T10:43:33Z,missing_totalAssets
+GSGF,GSGF,GuideStone Funds Growth Equity Index ETF,,,yfinance,failed,2026-12-04T10:43:33Z,missing_totalAssets
+GSVF,GSVF,GuideStone Funds Value Equity Index ETF,,,yfinance,failed,2026-12-04T10:43:34Z,missing_totalAssets
+GSWO,GSWO,Goldman Sachs ETF Trust - Goldman Sachs ActiveBeta World Equity ETF,,,yfinance,failed,2026-12-04T10:43:34Z,missing_totalAssets
+GSXF,GSXF,GuideStone Funds International Equity Index ETF,,,yfinance,failed,2026-12-04T10:43:35Z,missing_totalAssets
+GTOH,GTOH,Invesco Actively Managed Exchange-Traded Fund Trust - Invesco Short Duration High Yield ETF,,,yfinance,failed,2026-12-04T10:43:35Z,missing_totalAssets
+GTOS,GTOS,Invesco Actively Managed Exchange-Traded Fund Trust - Invesco Short Duration Total Return Bond ETF,,,yfinance,failed,2026-12-04T10:43:35Z,missing_totalAssets
+HF,HF,DGA Core Plus Absolute Return ETF,,,yfinance,failed,2026-12-04T10:43:36Z,missing_totalAssets
 HFEQ,HFEQ,,,,,,,
-HFSI,HFSI,Hartford Funds Exchange-Traded Trust - Hartford Strategic Income ETF,,,yfinance,failed,2026-12-03T21:02:57Z,missing_totalAssets
-HSBH,HSBH,HSBC Holdings PLC ADRhedged,,,yfinance,failed,2026-12-03T21:02:57Z,missing_totalAssets
-HYB,HYB,Lazard Active Etf Trust - Us High Yield Etf,,,yfinance,failed,2026-12-03T21:02:58Z,missing_totalAssets
-HYFY,HYFY,Lazard Hybrid Financial Income ETF,,,yfinance,failed,2026-12-03T21:02:58Z,missing_totalAssets
-IBLY,IBLY,FT Vest Equity Target Income Plus 0-3 Month Treasury ETF,,,yfinance,failed,2026-12-03T21:02:58Z,missing_totalAssets
-INJC,INJC,Canary Staked INJ ETF,,,yfinance,failed,2026-12-03T21:02:59Z,missing_totalAssets
-INK,INK,AB Equity Premium Income ETF,,,yfinance,failed,2026-12-03T21:02:59Z,missing_totalAssets
-IPB,IPB,Merrill Lynch Depositor Inc.,,,yfinance,failed,2026-12-03T21:02:59Z,missing_totalAssets
-IQEE,IQEE,Invesco Emerging Markets Enhanced ETF,,,yfinance,failed,2026-12-03T21:03:00Z,missing_totalAssets
-IQEI,IQEI,Invesco International Developed Enhanced ETF,,,yfinance,failed,2026-12-03T21:03:00Z,missing_totalAssets
-IQEL,IQEL,Invesco U.S. Large Cap Enhanced ETF,,,yfinance,failed,2026-12-03T21:03:00Z,missing_totalAssets
-IQES,IQES,Invesco U.S. Small Cap Enhanced ETF,,,yfinance,failed,2026-12-03T21:03:01Z,missing_totalAssets
-IQQI,IQQI,Incomeq NASDAQ-100 Premium Income ETF,,,yfinance,failed,2026-12-03T21:03:01Z,missing_totalAssets
-IROC,IROC,Invesco Actively Managed Exchange-Traded Fund Trust - Invesco Rochester High Yield Municipal ETF,,,yfinance,failed,2026-12-03T21:03:02Z,missing_totalAssets
-ISMH,ISMH,xETFs International Semiconductor ETF,,,yfinance,failed,2026-12-03T21:03:02Z,missing_totalAssets
-IVEA,IVEA,Dan Ives Wedbush AI Autocallable Income ETF,,,yfinance,failed,2026-12-03T21:03:02Z,missing_totalAssets
-JALL,JALL,Jpmorgan ALL Country Research Enhanced Equity ETF,,,yfinance,failed,2026-12-03T21:03:03Z,missing_totalAssets
-JIDG,JIDG,John Hancock Exchange-Traded Fund Trust - John Hancock International Dynamic Growth Select ETF,,,yfinance,failed,2026-12-03T21:03:03Z,missing_totalAssets
-KBTY,KBTY,Guinness Atkinson K-Beauty ETF,,,yfinance,failed,2026-12-03T21:03:03Z,missing_totalAssets
+HFSI,HFSI,Hartford Funds Exchange-Traded Trust - Hartford Strategic Income ETF,,,yfinance,failed,2026-12-04T10:43:36Z,missing_totalAssets
+HSBH,HSBH,HSBC Holdings PLC ADRhedged,,,yfinance,failed,2026-12-04T10:43:36Z,missing_totalAssets
+HYB,HYB,Lazard Active Etf Trust - Us High Yield Etf,,,yfinance,failed,2026-12-04T10:43:37Z,missing_totalAssets
+HYFY,HYFY,Lazard Hybrid Financial Income ETF,,,yfinance,failed,2026-12-04T10:43:37Z,missing_totalAssets
+HYUG,HYUG,Leverage Shares Hyundai Group ETF,,,yfinance,failed,2026-12-04T10:43:38Z,missing_totalAssets
+IPB,IPB,Merrill Lynch Depositor Inc.,,,yfinance,failed,2026-12-04T10:43:39Z,missing_totalAssets
+IQEE,IQEE,Invesco Emerging Markets Enhanced ETF,,,yfinance,failed,2026-12-04T10:43:40Z,missing_totalAssets
+IQEI,IQEI,Invesco International Developed Enhanced ETF,,,yfinance,failed,2026-12-04T10:43:40Z,missing_totalAssets
+IQEL,IQEL,Invesco U.S. Large Cap Enhanced ETF,,,yfinance,failed,2026-12-04T10:43:40Z,missing_totalAssets
+IQES,IQES,Invesco U.S. Small Cap Enhanced ETF,,,yfinance,failed,2026-12-04T10:43:41Z,missing_totalAssets
+IROC,IROC,Invesco Actively Managed Exchange-Traded Fund Trust - Invesco Rochester High Yield Municipal ETF,,,yfinance,failed,2026-12-04T10:43:42Z,missing_totalAssets
+IVEA,IVEA,Dan Ives Wedbush AI Autocallable Income ETF,,,yfinance,failed,2026-12-04T10:43:42Z,missing_totalAssets
+JALL,JALL,Jpmorgan ALL Country Research Enhanced Equity ETF,,,yfinance,failed,2026-12-04T10:43:43Z,missing_totalAssets
+JIDG,JIDG,JHancock International Dynamic Growth Select ETF,,,yfinance,failed,2026-12-04T10:43:43Z,missing_totalAssets
+KBTY,KBTY,Guinness Atkinson K-Beauty ETF,,,yfinance,failed,2026-12-04T10:43:44Z,missing_totalAssets
 LBAY,LBAY,,,,,,,
 LQID,LQID,,,,,,,
 LSEQ,LSEQ,,,,,,,
-LTEQ,LTEQ,Equity Partners ETF,,,yfinance,failed,2026-12-03T21:03:04Z,missing_totalAssets
-LYR,LYR,Lyrical U.S. Value Equity ETF,,,yfinance,failed,2026-12-03T21:03:04Z,missing_totalAssets
-LYRI,LYRI,Lyrical International Value Equ,,,yfinance,failed,2026-12-03T21:03:04Z,missing_totalAssets
-MAGC,MAGC,Roundhill ETF Trust - Roundhill China Magnificent Seven ETF,,,yfinance,failed,2026-12-03T21:03:05Z,missing_totalAssets
-MAGP,MAGP,Roundhill Magnificent Seven Plus ETF,,,yfinance,failed,2026-12-03T21:03:05Z,missing_totalAssets
-MBCE,MBCE,Northern Lights Fund Trust IV - Monarch Blue Chips Elite Index ETF,,,yfinance,failed,2026-12-03T21:03:05Z,missing_totalAssets
-MEA,MEA,Graniteshares Autocallable Meta ETF,,,yfinance,failed,2026-12-03T21:03:06Z,missing_totalAssets
+LTEQ,LTEQ,Equity Partners ETF,,,yfinance,failed,2026-12-04T10:43:44Z,missing_totalAssets
+LYR,LYR,Lyrical U.S. Value Equity ETF,,,yfinance,failed,2026-12-04T10:43:44Z,missing_totalAssets
+LYRI,LYRI,Lyrical International Value Equ,,,yfinance,failed,2026-12-04T10:43:45Z,missing_totalAssets
+MAGC,MAGC,Roundhill ETF Trust - Roundhill China Magnificent Seven ETF,,,yfinance,failed,2026-12-04T10:43:45Z,missing_totalAssets
+MBCE,MBCE,Northern Lights Fund Trust IV - Monarch Blue Chips Elite Index ETF,,,yfinance,failed,2026-12-04T10:43:46Z,missing_totalAssets
 MEAR,MEAR,,,,,,,
 MINT,MINT,,,,,,,
-MLRX,MLRX,Ishares MSCI USA Select Screened ETF,,,yfinance,failed,2026-12-03T21:03:06Z,missing_totalAssets
-NDII,NDII,REX Nasdaq-100 Growth & Income ETF,,,yfinance,failed,2026-12-03T21:03:07Z,missing_totalAssets
-NJPN,NJPN,Nomura Japan Equity ETF,,,yfinance,failed,2026-12-03T21:03:07Z,missing_totalAssets
+MLRX,MLRX,Ishares MSCI USA Select Screened ETF,,,yfinance,failed,2026-12-04T10:43:47Z,missing_totalAssets
+NDII,NDII,REX Nasdaq-100 Growth & Income ETF,,,yfinance,failed,2026-12-04T10:43:47Z,missing_totalAssets
+NJPN,NJPN,Nomura Japan Equity ETF,,,yfinance,failed,2026-12-04T10:43:47Z,missing_totalAssets
 NLSI,NLSI,,,,,,,
-NTCR,NTCR,Nuveen Technology & Infrastructure Credit ETF,,,yfinance,failed,2026-12-03T21:03:07Z,missing_totalAssets
-NVDW,NVDW,Roundhill ETF Trust - Roundhill NVDA WeeklyPay ETF,,,yfinance,failed,2026-12-03T21:03:08Z,missing_totalAssets
-OAKB,OAKB,EQUITY,,,yfinance,failed,2026-12-03T21:03:08Z,missing_totalAssets
-OAKL,OAKL,Harris Oakmark ETF Trust - Oakmark U.S. Concentrated ETF,,,yfinance,failed,2026-12-03T21:03:09Z,missing_totalAssets
-OPTC,OPTC,Themes Optical ETF,,,yfinance,failed,2026-12-03T21:03:09Z,missing_totalAssets
+NVDW,NVDW,Roundhill ETF Trust - Roundhill NVDA WeeklyPay ETF,,,yfinance,failed,2026-12-04T10:43:48Z,missing_totalAssets
+OAKB,OAKB,EQUITY,,,yfinance,failed,2026-12-04T10:43:49Z,missing_totalAssets
+OAKL,OAKL,Harris Oakmark ETF Trust - Oakmark U.S. Concentrated ETF,,,yfinance,failed,2026-12-04T10:43:49Z,missing_totalAssets
+OPTC,OPTC,Themes Optical ETF,,,yfinance,failed,2026-12-04T10:43:49Z,missing_totalAssets
 ORR,ORR,,,,,,,
-PCHX,PCHX,State Street(R) SPDR(R) NASDAQ Mypaycheck ETF,,,yfinance,failed,2026-12-03T21:03:10Z,missing_totalAssets
-PFDM,PFDM,Pathfinder Disciplined Midcap Equity ETF,,,yfinance,failed,2026-12-03T21:03:10Z,missing_totalAssets
-PFRX,PFRX,Putnam ETF Trust - Putnam Focused U.S. Research ETF,,,yfinance,failed,2026-12-03T21:03:10Z,missing_totalAssets
-PGRW,PGRW,Principal Growth ETF,,,yfinance,failed,2026-12-03T21:03:11Z,missing_totalAssets
-PHYS,PHYS,Sprott Physical Gold Trust,,,yfinance,failed,2026-12-03T21:03:11Z,missing_totalAssets
-PIVT,PIVT,Vaneck Pivotal Trends ETF,,,yfinance,failed,2026-12-03T21:03:12Z,missing_totalAssets
+PFDM,PFDM,Pathfinder Disciplined Midcap Equity ETF,,,yfinance,failed,2026-12-04T10:43:50Z,missing_totalAssets
+PFRX,PFRX,Putnam ETF Trust - Putnam Focused U.S. Research ETF,,,yfinance,failed,2026-12-04T10:43:50Z,missing_totalAssets
+PHYS,PHYS,Sprott Physical Gold Trust,,,yfinance,failed,2026-12-04T10:43:51Z,missing_totalAssets
 PRVT,PRVT,Tema ETF Trust - Tema Listed Private Managers ETF,,,yfinance,failed,2026-09-02T23:27:21Z,missing_totalAssets
-PSLV,PSLV,Sprott Physical Silver Trust,,,yfinance,failed,2026-12-03T21:03:12Z,missing_totalAssets
-PSOX,PSOX,Tema ETF Trust - Tema MLCC & PowerSemi ETF,,,yfinance,failed,2026-12-03T21:03:12Z,missing_totalAssets
+PSLV,PSLV,Sprott Physical Silver Trust,,,yfinance,failed,2026-12-04T10:43:52Z,missing_totalAssets
+PSOX,PSOX,Tema ETF Trust - Tema MLCC & PowerSemi ETF,,,yfinance,failed,2026-12-04T10:43:52Z,missing_totalAssets
 REK,REK,,,,,,,
-RNMN,RNMN,Elevation Series Trust - RiverNorth Market Neutral ETF,,,yfinance,failed,2026-12-03T21:03:13Z,missing_totalAssets
+RNMN,RNMN,Elevation Series Trust - RiverNorth Market Neutral ETF,,,yfinance,failed,2026-12-04T10:43:53Z,missing_totalAssets
+SAMU,SAMU,Leverage Shares Samsung Group ETF,,,yfinance,failed,2026-12-04T10:43:53Z,missing_totalAssets
 SARK,SARK,,,,,,,
-SCOP,SCOP,Sprott Physical Copper Trust,,,yfinance,failed,2026-12-03T21:03:13Z,missing_totalAssets
-SDC,SDC,KICK Space Data Center and Infastructure Index ETF,,,yfinance,failed,2026-12-03T21:03:13Z,missing_totalAssets
+SCOP,SCOP,Sprott Physical Copper Trust,,,yfinance,failed,2026-12-04T10:43:54Z,missing_totalAssets
 SEF,SEF,,,,,,,
 SETH,SETH,,,,,,,
-SHEH,SHEH,Shell PLC ADRhedged,,,yfinance,failed,2026-12-03T21:03:14Z,missing_totalAssets
-SHLA,SHLA,Global X Asia Defense Tech ETF,,,yfinance,failed,2026-12-03T21:03:14Z,missing_totalAssets
+SHEH,SHEH,Shell PLC ADRhedged,,,yfinance,failed,2026-12-04T10:43:54Z,missing_totalAssets
+SHLA,SHLA,Global X Asia Defense Tech ETF,,,yfinance,failed,2026-12-04T10:43:55Z,missing_totalAssets
 SHRT,SHRT,,,,,,,
 SHYD,SHYD,,,,,,,
-SHYM,SHYM,BlackRock ETF Trust II - iShares Short Duration High Yield Muni Active ETF,,,yfinance,failed,2026-12-03T21:03:14Z,missing_totalAssets
+SHYM,SHYM,BlackRock ETF Trust II - iShares Short Duration High Yield Muni Active ETF,,,yfinance,failed,2026-12-04T10:43:55Z,missing_totalAssets
 SIC,SIC,Tema Power Semiconductor ETF,,,yfinance,failed,2026-08-25T21:52:32Z,missing_totalAssets
-SIMI,SIMI,American Beacon Sim High Income ETF,,,yfinance,failed,2026-12-03T21:03:15Z,missing_totalAssets
-SIX,SIX,Global X Magnificent Six ETF,,,yfinance,failed,2026-12-03T21:03:15Z,missing_totalAssets
 SJB,SJB,,,,,,,
+SKHH,SKHH,Leverage Shares SK Group ETF,,,yfinance,failed,2026-12-04T10:43:56Z,missing_totalAssets
 SOLM,SOLM,,,,,,,
-SPPP,SPPP,Sprott Physical Platinum & Palladium Tr,,,yfinance,failed,2026-12-03T21:03:16Z,missing_totalAssets
-SSK,SSK,REX-Osprey SOL + Staking ETF,,,yfinance,failed,2026-12-03T21:03:16Z,missing_totalAssets
+SPPP,SPPP,Sprott Physical Platinum & Palladium Tr,,,yfinance,failed,2026-12-04T10:43:57Z,missing_totalAssets
+SSK,SSK,REX-Osprey SOL + Staking ETF,,,yfinance,failed,2026-12-04T10:43:57Z,missing_totalAssets
 TBF,TBF,,,,,,,
 TBX,TBX,,,,,,,
-TETH,TETH,21Shares Ethereum ETF,,,yfinance,failed,2026-12-03T21:03:16Z,missing_totalAssets
-TFIX,TFIX,T. Rowe Price Capital Appreciation Fixed Income ETF,,,yfinance,failed,2026-12-03T21:03:17Z,missing_totalAssets
-THCR,THCR,Thor Conservative Risk Dynamic ETF,,,yfinance,failed,2026-12-03T21:03:17Z,missing_totalAssets
-TIPG,TIPG,EQUITY,,,yfinance,failed,2026-12-03T21:03:17Z,missing_totalAssets
+TETH,TETH,21Shares Ethereum ETF,,,yfinance,failed,2026-12-04T10:43:58Z,missing_totalAssets
+TIPG,TIPG,EQUITY,,,yfinance,failed,2026-12-04T10:43:59Z,missing_totalAssets
 TLTP,TLTP,,,,,,,
 TOAK,TOAK,,,,,,,
-TOPW,TOPW,Roundhill ETF Trust - Roundhill Top WeeklyPay ETF,,,yfinance,failed,2026-12-03T21:03:18Z,missing_totalAssets
-TPAY,TPAY,Roundhill ETF Trust - Roundhill S&P 500 Target 10 Managed Distribution ETF,,,yfinance,failed,2026-12-03T21:03:18Z,missing_totalAssets
-TRLL,TRLL,Direxion Trillions ETF,,,yfinance,failed,2026-12-03T21:03:19Z,missing_totalAssets
-TRPA,TRPA,Hartford Funds Exchange-Traded Trust - Hartford AAA CLO ETF,,,yfinance,failed,2026-12-03T21:03:19Z,missing_totalAssets
-TSLW,TSLW,Roundhill ETF Trust - Roundhill TSLA WeeklyPay ETF,,,yfinance,failed,2026-12-03T21:03:19Z,missing_totalAssets
-UPSD,UPSD,ETF Series Solutions - Aptus Large Cap Upside ETF,,,yfinance,failed,2026-12-03T21:03:20Z,missing_totalAssets
+TOPW,TOPW,Roundhill ETF Trust - Roundhill Top WeeklyPay ETF,,,yfinance,failed,2026-12-04T10:43:59Z,missing_totalAssets
+TPAY,TPAY,Roundhill ETF Trust - Roundhill S&P 500 Target 10 Managed Distribution ETF,,,yfinance,failed,2026-12-04T10:43:59Z,missing_totalAssets
+TRPA,TRPA,Hartford Funds Exchange-Traded Trust - Hartford AAA CLO ETF,,,yfinance,failed,2026-12-04T10:44:00Z,missing_totalAssets
+TSLW,TSLW,Roundhill ETF Trust - Roundhill TSLA WeeklyPay ETF,,,yfinance,failed,2026-12-04T10:44:01Z,missing_totalAssets
+UPSD,UPSD,ETF Series Solutions - Aptus Large Cap Upside ETF,,,yfinance,failed,2026-12-04T10:44:01Z,missing_totalAssets
 USFI,USFI,Brandywineglobal-U.S. Fixed Income ETF,,,yfinance,failed,2026-10-28T00:36:28Z,missing_totalAssets
-VEMB,VEMB,Vanguard Emerging Markets Bond Active ETF,,,yfinance,failed,2026-12-03T21:03:20Z,missing_totalAssets
-VEN,VEN,Teucrium Venezuela Future Opportunities ETF,,,yfinance,failed,2026-12-03T21:03:20Z,missing_totalAssets
-VOXP,VOXP,Advisors Series Trust - Vox Populi ETF,,,yfinance,failed,2026-12-03T21:03:21Z,missing_totalAssets
-VTVX,VTVX,XFUNDS Value Income ETF,,,yfinance,failed,2026-12-03T21:03:21Z,missing_totalAssets
-VVPL,VVPL,Elevation Series Trust - Vulcan Value Partners ETF,,,yfinance,failed,2026-12-03T21:03:21Z,missing_totalAssets
+VOXP,VOXP,Advisors Series Trust - Vox Populi ETF,,,yfinance,failed,2026-12-04T10:44:02Z,missing_totalAssets
+VVPL,VVPL,Elevation Series Trust - Vulcan Value Partners ETF,,,yfinance,failed,2026-12-04T10:44:03Z,missing_totalAssets
 WEEL,WEEL,,,,,,,
-WSML,WSML,iShares MSCI World Small-Cap ETF,,,yfinance,failed,2026-12-03T21:03:22Z,missing_totalAssets
+WSML,WSML,iShares MSCI World Small-Cap ETF,,,yfinance,failed,2026-12-04T10:44:03Z,missing_totalAssets
 WTLS,WTLS,,,,,,,
-XDLR,XDLR,Lazard Non-Dollar Active Income ETF,,,yfinance,failed,2026-12-03T21:03:22Z,missing_totalAssets
-XOEX,XOEX,DBX ETF Trust - Xtrackers S&P 100 Ex Top 20 ETF,,,yfinance,failed,2026-12-03T21:03:23Z,missing_totalAssets
-XPU,XPU,KICK CPU ETF,,,yfinance,failed,2026-12-03T21:03:23Z,missing_totalAssets
+XOEX,XOEX,DBX ETF Trust - Xtrackers S&P 100 Ex Top 20 ETF,,,yfinance,failed,2026-12-04T10:44:04Z,missing_totalAssets
+XPU,XPU,KICK CPU Index ETF,,,yfinance,failed,2026-12-04T10:44:04Z,missing_totalAssets
 XRPM,XRPM,,,,,,,
-XRPR,XRPR,REX-Osprey™ XRP ETF,,,yfinance,failed,2026-12-03T21:03:23Z,missing_totalAssets
-XVAI,XVAI,NONE,,,yfinance,failed,2026-12-03T21:03:24Z,missing_totalAssets
-YASX,YASX,Yorkville America Space Index ETF,,,yfinance,failed,2026-12-03T21:03:24Z,missing_totalAssets
+XRPR,XRPR,REX-Osprey™ XRP ETF,,,yfinance,failed,2026-12-04T10:44:05Z,missing_totalAssets
+XVAI,XVAI,NONE,,,yfinance,failed,2026-12-04T10:44:05Z,missing_totalAssets
 YBMN,YBMN,,,,,,,
-YLDS,YLDS,Harbor Arena Structured Income ETF,,,yfinance,failed,2026-12-03T21:03:24Z,missing_totalAssets
-YO,YO,Amplify S&P 500 Buffered Autocallable Yield Opportunity ETF,,,yfinance,failed,2026-12-03T21:03:25Z,missing_totalAssets
 YXI,YXI,,,,,,,
-ZDAY,ZDAY,Bitwise AI Cyber Defense ETF,,,yfinance,failed,2026-12-03T21:03:26Z,missing_totalAssets
