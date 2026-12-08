@@ -4417,12 +4417,13 @@ YASX,Yorkville America Space Index ETF,P,True,False,False,False,False,False,Fals
 TRUU,VanEck Utilities TruSector ETF,Q,True,False,False,False,False,False,False,False,False,,False,,,242411.0,Sector,unknown,4416.0,False,,False,False,Sector,Sector,Sector,Sector,Sector
 TKNS,21Shares Active Crypto ETF,Q,True,False,False,False,False,False,False,False,False,,False,,,203138.0,Crypto,unknown,4417.0,False,,False,False,Crypto,Crypto,Crypto,Crypto,Crypto
 MWHS,Skylar Electricity Futures ETF,P,True,False,False,False,False,False,False,False,False,,False,,,196544.0,Other,unknown,4418.0,False,,False,False,Other,Other,Other,Other,Other
-KMEM,Kurv Memory Select ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,25.0,Other,unknown,4419.0,False,,False,False,Other,Other,Other,Other,Other
-LLMA,Global X LLM ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,25.0,Global Equity,unknown,4420.0,False,,False,False,Global Equity,Global Equity,Global Equity,Global Equity,Global Equity
-TRIL,VegaShares Trillions ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,25.0,Other,unknown,4421.0,False,,False,False,Other,Other,Other,Other,Other
-ISRL,Defiance KSM Israel 120 ETF,Q,True,False,False,False,False,False,False,False,False,,False,,,24.0,Other,unknown,4422.0,False,,False,False,Other,Other,Other,Other,Other
-XX,"Roundhill S&P 500 Target 10,000 2030 ETF",Z,True,False,False,False,False,False,False,False,False,,False,,,24.0,US Equity,unknown,4423.0,False,,False,False,US Equity,US Equity,US Equity,US Equity,US Equity
-AIBE,FINQ CORE U.S. Large Cap AI-Managed Equity ETF,P,True,False,False,False,False,False,False,False,False,,False,,,23.0,Factor / Style,unknown,4424.0,False,,False,False,Factor / Style,Factor / Style,Factor / Style,Factor / Style,Factor / Style
+DINK,Roundhill S&P 500 Defensive Income ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,25.0,Bond,unknown,4419.0,False,,False,False,Bond,Bond,Bond,Bond,Bond
+KMEM,Kurv Memory Select ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,25.0,Other,unknown,4420.0,False,,False,False,Other,Other,Other,Other,Other
+LLMA,Global X LLM ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,25.0,Global Equity,unknown,4421.0,False,,False,False,Global Equity,Global Equity,Global Equity,Global Equity,Global Equity
+TRIL,VegaShares Trillions ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,25.0,Other,unknown,4422.0,False,,False,False,Other,Other,Other,Other,Other
+ISRL,Defiance KSM Israel 120 ETF,Q,True,False,False,False,False,False,False,False,False,,False,,,24.0,Other,unknown,4423.0,False,,False,False,Other,Other,Other,Other,Other
+XX,"Roundhill S&P 500 Target 10,000 2030 ETF",Z,True,False,False,False,False,False,False,False,False,,False,,,24.0,US Equity,unknown,4424.0,False,,False,False,US Equity,US Equity,US Equity,US Equity,US Equity
+AIBE,FINQ CORE U.S. Large Cap AI-Managed Equity ETF,P,True,False,False,False,False,False,False,False,False,,False,,,23.0,Factor / Style,unknown,4425.0,False,,False,False,Factor / Style,Factor / Style,Factor / Style,Factor / Style,Factor / Style
 AAUD,Alpha Architect US Equity 5 ETF,Q,True,False,False,False,False,False,False,False,False,,False,,,,US Equity,unknown,,False,,False,False,US Equity,US Equity,US Equity,US Equity,US Equity
 ABLD,Abacus FCF Real Assets Leaders ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
 ABLG,Abacus FCF International Leaders ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Global Equity,unknown,,False,,False,False,Global Equity,Global Equity,Global Equity,Global Equity,Global Equity
@@ -4453,7 +4454,6 @@ CWPD,CWP Premium Dividend ETF,Q,True,False,False,False,False,False,False,False,F
 DDRX,Themes Memory ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
 DDX,Defined Duration 10 ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Bond,unknown,,False,,False,False,Bond,Bond,Bond,Bond,Bond
 DFSD,Dimensional Short-Duration Fixed Income ETF,P,True,False,False,False,False,False,False,False,False,,False,,,,Bond,unknown,,False,,False,False,Bond,Bond,Bond,Bond,Bond
-DINK,Roundhill S&P 500 Defensive Income ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Bond,unknown,,False,,False,False,Bond,Bond,Bond,Bond,Bond
 DOJE,REX-Osprey DOGE ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
 DWSH,AdvisorShares Dorsey Wright Short ETF,Q,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
 EFZ,ProShares Short MSCI EAFE,P,True,False,False,False,False,False,False,False,False,,False,,,,Country / Region,unknown,,False,,False,False,Country / Region,Country / Region,Country / Region,Country / Region,Country / Region
@@ -4489,6 +4489,7 @@ GSXF,GuideStone Funds International Equity Index ETF,P,True,False,False,False,Fa
 GTOH,Invesco Short Duration High Yield ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Bond,unknown,,False,,False,False,Bond,Bond,Bond,Bond,Bond
 GTOS,Invesco Short Duration Total Return Bond ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Bond,unknown,,False,,False,False,Bond,Bond,Bond,Bond,Bond
 HF,DGA Core Plus Absolute Return ETF,N,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
+HFA,NAA Allocation ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
 HFEQ,Unlimited HFEQ Equity Long/Short ETF,N,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
 HFSI,Hartford Strategic Income ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Bond,unknown,,False,,False,False,Bond,Bond,Bond,Bond,Bond
 HSBH,HSBC Holdings plc ADRhedged,P,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
@@ -4533,7 +4534,11 @@ REK,ProShares Short Real Estate,P,True,False,False,False,False,False,False,False
 RNMN,RiverNorth Market Neutral ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
 SAMU,Leverage Shares Samsung Group ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
 SARK,Tradr 1X Short Innovation Daily ETF,Q,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
+SCFL,Sterling Capital Large Cap Value Focused Factor ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Factor / Style,unknown,,False,,False,False,Factor / Style,Factor / Style,Factor / Style,Factor / Style,Factor / Style
+SCNC,Sterling Capital North Carolina Intermediate Tax-Free ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
 SCOP,Sprott Physical Copper Trust Units,P,True,False,False,False,False,False,False,False,False,,False,,,,Commodity,unknown,,False,,False,False,Commodity,Commodity,Commodity,Commodity,Commodity
+SCSV,Sterling Capital Small Cap Value ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Factor / Style,unknown,,False,,False,False,Factor / Style,Factor / Style,Factor / Style,Factor / Style,Factor / Style
+SCVA,Sterling Capital Virginia Intermediate Tax-Free ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
 SEF,ProShares Short Financials,P,True,False,False,False,False,False,False,False,False,,False,,,,Sector,unknown,,False,,False,False,Sector,Sector,Sector,Sector,Sector
 SETH,ProShares Short Ether ETF,P,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
 SHEH,Shell plc ADRhedged,P,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
