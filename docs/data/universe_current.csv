@@ -4467,6 +4467,8 @@ ETDG,Eventide Dividend Growth ETF,P,True,False,False,False,False,False,False,Fal
 ETTY,Amplify Ethereum 3% Monthly Option Income ETF,Z,True,False,False,False,False,False,False,False,False,,True,covered_call_option_income,option income,,Crypto,unknown,,False,,True,False,Crypto,Crypto,Crypto,Crypto,Crypto
 EUHY,iShares Euro High Yield Corporate Bond USD Hedged ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Bond,unknown,,False,,False,False,Bond,Bond,Bond,Bond,Bond
 EUM,ProShares Short MSCI Emerging Markets,P,True,False,False,False,False,False,False,False,False,,False,,,,Country / Region,unknown,,False,,False,False,Country / Region,Country / Region,Country / Region,Country / Region,Country / Region
+EZAI,AlphaDroid NextGen Defensive Momentum ETF,Q,True,False,False,False,False,False,False,False,False,,False,,,,Factor / Style,unknown,,False,,False,False,Factor / Style,Factor / Style,Factor / Style,Factor / Style,Factor / Style
+EZSX,AlphaDroid Sweet 16 Stocks & Defensive Asset Rotation ETF,Q,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
 FFLC,Fidelity Fundamental Large Cap Core ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Factor / Style,unknown,,False,,False,False,Factor / Style,Factor / Style,Factor / Style,Factor / Style,Factor / Style
 FFLG,Fidelity Fundamental Large Cap Growth ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Factor / Style,unknown,,False,,False,False,Factor / Style,Factor / Style,Factor / Style,Factor / Style,Factor / Style
 FFLS,The Future Fund Long/Short ETF,P,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
@@ -4477,6 +4479,7 @@ FTLS,First Trust Long/Short Equity,P,True,False,False,False,False,False,False,Fa
 FTPA,Franklin Pennsylvania Municipal Income ETF,P,True,False,False,False,False,False,False,False,False,,False,,,,Bond,unknown,,False,,False,False,Bond,Bond,Bond,Bond,Bond
 FTSM,First Trust Enhanced Short Maturity ETF,Q,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
 GARP,iShares MSCI USA Quality GARP ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Country / Region,unknown,,False,,False,False,Country / Region,Country / Region,Country / Region,Country / Region,Country / Region
+GICP,Guggenheim Core Plus Bond ETF,P,True,False,False,False,False,False,False,False,False,,False,,,,Bond,unknown,,False,,False,False,Bond,Bond,Bond,Bond,Bond
 GMIX,iShares Macro AlphaBeta Active ETF,P,True,False,False,False,False,False,False,False,False,,False,,,,Other,unknown,,False,,False,False,Other,Other,Other,Other,Other
 GOLY,Strategy Shares Gold Enhanced Yield ETF,Z,True,False,False,False,False,False,False,False,False,,False,,,,Commodity,unknown,,False,,False,False,Commodity,Commodity,Commodity,Commodity,Commodity
 GQGG,GQG Global Equity ETF,P,True,False,False,False,False,False,False,False,False,,False,,,,Global Equity,unknown,,False,,False,False,Global Equity,Global Equity,Global Equity,Global Equity,Global Equity
