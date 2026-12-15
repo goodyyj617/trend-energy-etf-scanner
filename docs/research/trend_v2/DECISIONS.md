@@ -1611,6 +1611,21 @@ and run on the lab computer via Google Drive. Review: docs/research/lab/2026-10-
     search) is a new decision for the user. Holdout closed, no DSR / PSR, trials +0 (74,174). Table
     workers 4 (about 22 GB each), not 6. Record: docs/research/lab/2026-11-11_stage_u_results.md.
 
+102. Redesign round 1, H-D (user approval 2026-12-16 03:39 KST, "진행"): the trend lab's goal is restated by the
+    user as extra return in individual stocks not explained by market exposure or costs; canned timing rules
+    are comparators only. First hypothesis H-D: within the top 20% by residual momentum (36 monthly returns on
+    the equal-weight market and the point-in-time 2-digit SIC industry), the top 25% by D (t-like mean of the
+    daily residual on the 20% weakest industry days, window t-251..t-21) against 1,000 matched random accounts
+    drawn from the rest of the pool (industry, momentum, idiosyncratic volatility, beta, size, dollar volume).
+    Monthly, equal weight, Stage T cost table x1 / x1.5 / x2, 1994-01..2023-12, raw-price universe. One grade
+    in a fixed order (no verdict / more risk / no pass / pass / weak evidence), thresholds fixed before the
+    run: match >= 70%, median net CAGR difference >= 2.0 pp and > 0 at cost x1.5, >= 950 of 1,000 paths above
+    zero and both halves above zero; pre-return overlap gate |Spearman| <= 0.70 against six older features.
+    Specified with ChatGPT's review (Drive folder, G1-G29) and frozen in
+    docs/research/lab/2026-12-16_hd_design.md before any return was computed; one main run, no variants
+    after a failure. Code lab/hd_core.py, lab/hd_study.py; run in Colab (colab/hd_study.ipynb). Not counted
+    in the trial log (outside the app). Result: pending.
+
 ## Open decisions
 
 - final trend-filter definition;

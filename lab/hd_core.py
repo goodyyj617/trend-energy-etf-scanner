@@ -182,26 +182,34 @@ def candidates(picks: np.ndarray, rest: np.ndarray, feat: dict[str, np.ndarray],
     return out
 
 
+def prepare(cands: list) -> list:
+    """Candidate lists as (lists, sets) so that many paths can reuse one month's candidates."""
+    return [(tuple(l.tolist() for l in lv), tuple(set(l.tolist()) for l in lv)) for lv in cands]
+
+
 def assign(picks: np.ndarray, cands: list, prev: dict[int, int], rng: np.random.Generator):
     """One path, one month. prev: last month's pick → match. Returns ({pick: match}, {pick: level}).
     Keep first (the old match is still a level-2 candidate), then the rest in order of fewest level-0 candidates
-    (ties: lower column), each drawing uniformly from the unused candidates of the lowest level that has one."""
+    (ties: lower column), each drawing uniformly from the unused candidates of the lowest level that has one.
+    cands: the output of `candidates` or of `prepare` (same result)."""
+    if cands and not isinstance(cands[0][1], tuple):
+        cands = prepare(cands)
     match: dict[int, int] = {}
     level: dict[int, int] = {}
     used: set[int] = set()
     todo = []
-    for h, (l0, l1, l2) in zip(picks.tolist(), cands):
+    for h, (lists, sets) in zip(picks.tolist(), cands):
         m = prev.get(h)
-        if m is not None and m not in used and m in set(l2.tolist()):
+        if m is not None and m not in used and m in sets[2]:
             match[h] = m
             used.add(m)
-            level[h] = 0 if m in set(l0.tolist()) else (1 if m in set(l1.tolist()) else 2)
+            level[h] = 0 if m in sets[0] else (1 if m in sets[1] else 2)
         else:
-            todo.append((len(l0), h, (l0, l1, l2)))
+            todo.append((len(lists[0]), h, lists))
     todo.sort(key=lambda z: (z[0], z[1]))
     for _, h, lv in todo:
         for li, l in enumerate(lv):
-            avail = [c for c in l.tolist() if c not in used]
+            avail = [c for c in l if c not in used]
             if avail:
                 m = avail[int(rng.integers(len(avail)))]
                 match[h] = m
@@ -220,7 +228,8 @@ def simulate(sel: list[np.ndarray], cols: list[np.ndarray], n_slots: list[int], 
     n_slots[k]: the planned slots (each selected stock gets value / n_slots[k], the rest is cash);
     trade_rows[k]: the row where month k's trades happen at the open; the last month ends at `end_row` (exclusive).
     A selected stock without an open on the trade day is not bought (cash); a stock to be sold without an open is
-    kept and sold at the first later open. Returns daily values (P × rows from trade_rows[0] to end_row), the gross
+    kept and sold at the first later open. A holding whose price series has ended (delisted: its last bar carries
+    the delisting return) becomes cash on the next day and waits there for the next rebalance. Returns daily values (P × rows from trade_rows[0] to end_row), the gross
     traded and cost paid per path, and the count of delayed sales."""
     P = sel[0].shape[0]
     r0 = int(trade_rows[0])
@@ -232,6 +241,8 @@ def simulate(sel: list[np.ndarray], cols: list[np.ndarray], n_slots: list[int], 
     paid = np.zeros(P)
     delayed = 0
     legacy = np.zeros((P, 0), bool)
+    fin = np.isfinite(close)
+    last_bar = np.where(fin.any(0), close.shape[0] - 1 - np.argmax(fin[::-1], axis=0), -1)
     for k, b in enumerate(trade_rows):
         b = int(b)
         e = int(trade_rows[k + 1]) if k + 1 < len(trade_rows) else end_row
@@ -242,6 +253,11 @@ def simulate(sel: list[np.ndarray], cols: list[np.ndarray], n_slots: list[int], 
         want[:, np.searchsorted(new_cols, cols[k])] = sel[k]
         H, hc = Hn, new_cols
         for d in range(b, e):
+            gone = last_bar[hc] < d
+            if gone.any():
+                cash = cash + H[:, gone].sum(1)
+                H = np.where(gone[None, :], 0.0, H)
+                legacy = legacy & ~gone[None, :]
             cash = cash * (1.0 + cash_ret[d])
             op, cl, pc = open_[d, hc].astype(float), close[d, hc].astype(float), close[d - 1, hc].astype(float)
             has_op = np.isfinite(op)

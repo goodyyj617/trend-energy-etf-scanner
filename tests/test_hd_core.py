@@ -172,6 +172,20 @@ def test_simulate_equal_weight_cash_slot_costs_and_delayed_sale():
     cst = np.full((T, 3), 0.01)
     Vc, g, p, _ = H.simulate([sel[0]], [cols[0]], [2], np.array([1]), T, open_, np.ones((T, 3)), cst, cash)
     assert abs(Vc[0, -1] - (1 - p[0])) < 1e-12 and abs(p[0] - 0.01 * g[0]) < 1e-12 and 0.0098 < p[0] < 0.01
+    # delisting: stock 0's last bar is day 2 (−50 % on that bar); from day 3 its 0.25 is cash earning the cash rate,
+    # and at the next rebalance (day 4) the whole account is invested again
+    cd = np.ones((T, 3))
+    cd[2, 0] = 0.5
+    cd[3:, 0] = np.nan
+    od = np.ones((T, 3))
+    od[3:, 0] = np.nan
+    cr = np.full(T, 0.01)
+    Vx, _, _, dl = H.simulate(sel, cols, [2, 2], np.array([1, 4]), T, od, cd, cost, cr)
+    # day 1: cash 1.01 → 0.505 each; day 2: 0.2525 + 0.505; day 3: the 0.2525 is cash (× 1.01); day 4: cash × 1.01
+    # again, then everything is put into stocks 1 and 2 (so day 5's cash rate has nothing to work on)
+    assert dl == 0 and abs(Vx[0, 0] - 1.01) < 1e-12 and abs(Vx[0, 1] - 0.7575) < 1e-12
+    assert abs(Vx[0, 2] - (0.505 + 0.2525 * 1.01)) < 1e-12
+    assert abs(Vx[0, 3] - (0.505 + 0.2525 * 1.01 * 1.01)) < 1e-12 and abs(Vx[0, 4] - Vx[0, 3]) < 1e-12
 
 
 def test_grade_gives_one_answer_in_order():
