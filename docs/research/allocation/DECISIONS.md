@@ -786,3 +786,17 @@ A45. After-tax final table of the recommended allocations, and whether the volat
     traded in December). The exposure fell below 1 on 7 % of days and deeply only once (2008-10 – 2009-08, k 0.3),
     not in 2022: the layer's edge rests on one episode. Per the fixed reading, the summary gets after-tax columns,
     recommendation ③ stays with that caveat, (가)'s 경계 is reported, not removed.
+
+A47. The user's actual portfolio in two real accounts (redesign round 1, 2026-12-16; design: Drive 'Claude 설계안 R6' B,
+    approved by the user 2026-12-16 03:39 KST with ISA 서민형 and no transfers between accounts; code `lab/aa_a47.py`,
+    run `scripts/aa_a47_rebalance.py`, memo `2026-12-16_a47_rebalance.md`). Why: the 2026-12-15 redesign starts the
+    allocation side from "does the proxy price change the result" and "replay the real account rules" before any new
+    search. Fixed before the run: weights 30/15/10/10/25/10 (last confirmed), opening balance 5,000만 원 (ISA 4,500 + KRX
+    gold account 500), no deposits, gold always sellable, nothing moves between accounts (gold sale proceeds stay as
+    0 % cash in the gold account), quarter-end decision and next-close trade, three modes (every quarter / 5 %p band /
+    none), 16 start dates, reading rule (≥ 12 of 16 with higher Sharpe AND shallower MDD = helps, ≤ 4 = does not).
+    Result: 'not clear' (8 of 16); quarterly rebalancing was shallower in MDD 16 times (median 2.4 %p) and lower in
+    CAGR 13 times (median −0.77 %p); quarterly ≈ band. The no-transfer rule leaves 4–8 % of the portfolio idle in the
+    gold account for early starts and gold underweight for 2011–2012 starts. Real vs proxy: all six products are real
+    only from 2025-08-25 (1.3 years); hedged US treasuries real − proxy = +4.0…+4.6 %p a year over 1.3–2.5 years
+    (cause unknown), EM(H) −2.0 %p over 8.7 years. Descriptive, nothing selected. `aa_accounts` untouched.
