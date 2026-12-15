@@ -35,7 +35,7 @@ concurrency:
 
 env:
   SCRIPT: ${{ inputs.script || 'aa_a42_stage3' }}
-  ARGS: ${{ inputs.args || '--quick --workers 4' }}
+  ARGS: ${{ inputs.args || '--quick --overflow --workers 4' }}
   OUT: ${{ inputs.out || 'ci_check' }}
   RESUME: ${{ inputs.resume_run }}
 
