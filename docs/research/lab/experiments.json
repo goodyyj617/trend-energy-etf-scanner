@@ -656,6 +656,28 @@
       ]
     },
     {
+      "id": "index_check_combos",
+      "title": "Stage B 지수 근사 점검: 통과 결과는 얼마나 SPY인가",
+      "date": "2026-10-26",
+      "status": "완료",
+      "decision": "80",
+      "memo": "docs/research/lab/2026-10-26_index_check.md",
+      "results_dir": "",
+      "kind": "",
+      "why": "Stage B에서 통과가 넓게 나온 조합은 모두 크고 유동성 높은 종목을 고른다. 그래서 결과가 SPY를 거의 그대로 들고 낙폭만 조금 줄인 것인지, 초과 수익이 초대형주 강세 구간(2017–2023)에서 나왔는지를 저장된 자산 곡선만으로 확인했다(새 백테스트 없음).",
+      "results": [
+        "SPY 복제는 아니었다. 두 표본 통과 73점의 중앙값은 베타 0.74–0.85, 일간 상관 0.75–0.81, 추적오차 연 13%이고, 하락장 포착률(0.66–0.73)이 상승장 포착률(0.85–0.90)보다 낮았다.",
+        "초과 수익은 초대형주 구간에서 나오지 않았다. 1993–2023 표본의 누적 초과는 1999–2003(중앙 +25%)과 2004–2016(+19%)에 쌓였고, 2017–2023의 몫은 거의 0이었다.",
+        "결과의 핵심은 큰 하락장에서 트레일링 손절로 빠져나온 효과로 보인다. 그래서 1999–2003 같은 드문 사건에 크게 기댄다.",
+        "SPY 대비 단순 초과는 작아서 정보비율은 0.08–0.14였다. 베타를 감안한 CAPM 알파(연 3.5–3.9%)는 베타가 낮아서 커진 숫자다."
+      ],
+      "figures": [
+        {"path": "docs/research/lab/figures/index_check/beta_vs_excess.png", "caption": "베타와 SPY 대비 초과 CAGR (두 표본 통과 점 강조)"},
+        {"path": "docs/research/lab/figures/index_check/rolling_beta_corr.png", "caption": "대표 점의 1년 롤링 베타·상관"},
+        {"path": "docs/research/lab/figures/index_check/cumulative_excess.png", "caption": "대표 점의 SPY 대비 누적 초과 (로그)"}
+      ]
+    },
+    {
       "id": "combos_top3000",
       "title": "Stage B: 상위 선별 점수 조합 × 매매층 Sobol",
       "date": "2026-10-26",
