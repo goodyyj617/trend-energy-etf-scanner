@@ -4,6 +4,8 @@ name: Research run
 # (Actions 탭 → Research run → Run workflow). 결과는 새 브랜치 research-run/<실행 번호>와 첨부 파일로 남고 main은 바꾸지 않는다.
 # 저장소가 공개라 CRSP 자료는 여기서 쓰지 않는다 (lab/*_study.py는 Colab에서). A42 봉인 구간 자료도 여기에는 없다.
 on:
+  push:
+    branches: [claude/project-thread-sn2ugs]
   workflow_dispatch:
     inputs:
       script:
@@ -28,13 +30,13 @@ permissions:
   actions: read
 
 concurrency:
-  group: research-${{ inputs.out }}
+  group: research-${{ inputs.out || 'ci_check' }}
   cancel-in-progress: false
 
 env:
-  SCRIPT: ${{ inputs.script }}
-  ARGS: ${{ inputs.args }}
-  OUT: ${{ inputs.out }}
+  SCRIPT: ${{ inputs.script || 'aa_a42_stage3' }}
+  ARGS: ${{ inputs.args || '--quick --workers 4' }}
+  OUT: ${{ inputs.out || 'ci_check' }}
   RESUME: ${{ inputs.resume_run }}
 
 jobs:
@@ -65,7 +67,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: research-output
-          path: docs/research/allocation/${{ inputs.out }}
+          path: docs/research/allocation/${{ inputs.out || 'ci_check' }}
           run-id: ${{ inputs.resume_run }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Run the study
@@ -78,11 +80,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: research-output
-          path: docs/research/allocation/${{ inputs.out }}
+          path: docs/research/allocation/${{ inputs.out || 'ci_check' }}
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 30
       - name: Push results to their own branch
+        if: github.event_name == 'workflow_dispatch'
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
