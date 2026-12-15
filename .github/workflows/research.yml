@@ -1,0 +1,94 @@
+name: Research run
+
+# 노트북이 꺼져 있어도 자산배분 연구 스크립트(scripts/aa_*.py)를 GitHub에서 돌린다. 손으로 시작할 때만 실행된다
+# (Actions 탭 → Research run → Run workflow). 결과는 새 브랜치 research-run/<실행 번호>와 첨부 파일로 남고 main은 바꾸지 않는다.
+# 저장소가 공개라 CRSP 자료는 여기서 쓰지 않는다 (lab/*_study.py는 Colab에서). A42 봉인 구간 자료도 여기에는 없다.
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "scripts/ 안의 연구 스크립트 이름 (예: aa_a45_aftertax)"
+        type: string
+        required: true
+      args:
+        description: "추가 옵션 (예: --quick --workers 4). --out은 자동으로 붙는다"
+        type: string
+        default: "--quick"
+      out:
+        description: "결과 폴더 이름 (docs/research/allocation/ 아래, 예: 2026-12-20_a47_run)"
+        type: string
+        required: true
+      resume_run:
+        description: "이어서 돌릴 이전 실행의 번호(주소의 runs/ 뒤 숫자). 처음이면 비워 둔다"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: research-${{ inputs.out }}
+  cancel-in-progress: false
+
+env:
+  SCRIPT: ${{ inputs.script }}
+  ARGS: ${{ inputs.args }}
+  OUT: ${{ inputs.out }}
+  RESUME: ${{ inputs.resume_run }}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355      # GitHub 한도는 작업당 6시간
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check inputs
+        run: |
+          [[ "$SCRIPT" =~ ^aa_[a-z0-9_]+$ && -f "scripts/$SCRIPT.py" ]] || { echo "::error::scripts/$SCRIPT.py 가 없습니다"; exit 1; }
+          [[ "$OUT" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "::error::결과 폴더 이름은 영문, 숫자, _, - 만 쓸 수 있습니다"; exit 1; }
+          [[ "$RESUME" =~ ^[0-9]*$ ]] || { echo "::error::이전 실행 번호는 숫자만 쓸 수 있습니다"; exit 1; }
+          [[ "$ARGS" != *--unseal* && "$ARGS" != *--out* ]] || { echo "::error::--unseal…, --out 은 여기서 쓸 수 없습니다"; exit 1; }
+          if [[ -z "$RESUME" && -e "docs/research/allocation/$OUT" ]]; then echo "::error::이미 있는 결과 폴더입니다. 다른 이름을 쓰세요"; exit 1; fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-nanum
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-lab.txt
+      - name: Download real Korean prices
+        run: python -m lab.aa_real fetch
+      - name: Restore checkpoints
+        if: inputs.resume_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: research-output
+          path: docs/research/allocation/${{ inputs.out }}
+          run-id: ${{ inputs.resume_run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Run the study
+        timeout-minutes: 325    # 남은 시간에 중간 저장을 올린다
+        run: |
+          read -ra extra <<< "$ARGS"
+          python "scripts/$SCRIPT.py" --out "docs/research/allocation/$OUT" "${extra[@]}"
+      - name: Keep output and checkpoints (30 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-output
+          path: docs/research/allocation/${{ inputs.out }}
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Push results to their own branch
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git switch -c "research-run/$GITHUB_RUN_ID"
+          git add docs/research ":(exclude,glob)**/_work/**"
+          if git diff --cached --quiet; then echo "바뀐 결과 파일이 없습니다."; exit 0; fi
+          git commit -m "Research run: $SCRIPT ($OUT)"
+          git push origin "HEAD:refs/heads/research-run/$GITHUB_RUN_ID"
+          echo "결과 브랜치: research-run/$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
