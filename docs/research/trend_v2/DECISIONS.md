@@ -1636,6 +1636,16 @@ and run on the lab computer via Google Drive. Review: docs/research/lab/2026-10-
     count, sensitivities and the 2024 line not run. No variants are chosen from this result. Record:
     docs/research/lab/2026-12-16_hd_results.md.
 
+    Audit 2026-12-17 (`lab/hd_audit.py`, memo `docs/research/lab/2026-12-17_hd_audit.md`): ChatGPT's review found three
+    defects in `hd_core.simulate` (return over a price gap dropped, series end judged from the array, cash overspent)
+    and three panel issues; all confirmed in code. Recomputed with an independent share ledger on the same selections
+    and seeds, thresholds unchanged: grade stays '통과' (median gap +3.61 pp vs +3.63 published; +3.63 without trades on
+    no-volume days; +3.67 with last year's cost table; 1,000/1,000 each). Account levels fall by about 0.2 pp (H-D full
+    10.99 → 10.74 %) because three dates without any price made the registered simulator zero every holding's return
+    on the next day. The same dates switch the 21-day dollar-volume hygiene filter off for 21 trading days in
+    `eligible_daily` (shared by Stages C–U; not fixed here). The published record is kept; `hd_core.simulate` is not
+    changed so that it still reproduces it. Open: which calculation to quote, whether to rebuild the eligible list.
+
 ## Open decisions
 
 - final trend-filter definition;
