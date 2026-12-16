@@ -1624,7 +1624,17 @@ and run on the lab computer via Google Drive. Review: docs/research/lab/2026-10-
     Specified with ChatGPT's review (Drive folder, G1-G29) and frozen in
     docs/research/lab/2026-12-16_hd_design.md before any return was computed; one main run, no variants
     after a failure. Code lab/hd_core.py, lab/hd_study.py; run in Colab (colab/hd_study.ipynb). Not counted
-    in the trial log (outside the app). Result: pending.
+    in the trial log (outside the app). Result (one main run in Colab, 2026-12-16; a first attempt stopped on a
+    shape error before any return was computed, fixed in f483614 with spec and thresholds unchanged): grade
+    "pass". Overlap gate max |Spearman| 0.055; match 87.4%; median net CAGR difference +3.63 pp (before costs
+    +3.13, x1.5 +3.86, x2 +4.08; the control turns over 18% more, so the cost check is weak here); 1,000 of
+    1,000 paths above zero; halves +3.63 / +3.68 pp; volatility ratio 1.00, MDD 4.6 pp shallower, beta
+    difference -0.02; bootstrap 5-95% +1.8..+4.9 pp, monthly t 3.7, ahead in 23 of 30 years. Not a
+    market-beating account: H-D full account net 11.0% / MDD -57% (gross 15.8%) vs SPY 10.0% and the
+    equal-weight universe 11.8% (both without costs); 2009-2023 H-D(p) 9.1% vs SPY 13.9%. Caveats: in-sample
+    1994-2023, no independent check yet, three months with an unexplained jump in the eligible-with-scores
+    count, sensitivities and the 2024 line not run. No variants are chosen from this result. Record:
+    docs/research/lab/2026-12-16_hd_results.md.
 
 ## Open decisions
 
