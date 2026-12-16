@@ -60,7 +60,7 @@ def log(msg: str) -> None:
 
 
 # --------------------------------------------------------------------------- inputs
-def dry_inputs(seed: int = 7, n: int = 330, years: int = 7) -> dict:
+def dry_inputs(seed: int = 7, n: int = 330, years: int = 7, endings: bool = True) -> dict:
     """A small synthetic panel: 11 industries of 30 stocks, a market and an industry factor, a few gaps."""
     rng = np.random.default_rng(seed)
     dates = pd.bdate_range("1991-01-02", periods=252 * years)
@@ -78,6 +78,19 @@ def dry_inputs(seed: int = 7, n: int = 330, years: int = 7) -> dict:
     elig = np.ones((T, n), bool)
     elig[:200] = False
     elig[:, :5] &= (np.arange(T) % 500 < 400)[:, None]
+    me = np.flatnonzero(dates.month[1:] != dates.month[:-1])
+    for j in range(8, n if endings else 0, 23):  # delistings (some on a month's last day) and late listings
+        end = int(rng.integers(700, T - 1))
+        if j % 2:
+            end = int(me[(end // 21) % len(me)])
+        close[end + 1:, j] = np.nan
+        open_[end + 1:, j] = np.nan
+        elig[end + 1:, j] = False
+    for j in range(15, n if endings else 0, 31):
+        start = int(rng.integers(100, 900))
+        close[:start, j] = np.nan
+        open_[:start, j] = np.nan
+        elig[:start + 200, j] = False
     spy = 100.0 * np.cumprod(1.0 + mkt)
     cap = close * rng.uniform(50, 500, n)[None, :]
     return {"dates": dates, "permno": np.arange(10001, 10001 + n), "open": open_.astype(np.float32),

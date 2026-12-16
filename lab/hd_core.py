@@ -251,7 +251,9 @@ def simulate(sel: list[np.ndarray], cols: list[np.ndarray], n_slots: list[int], 
         Hn[:, np.searchsorted(new_cols, hc)] = H
         want = np.zeros((P, len(new_cols)), bool)
         want[:, np.searchsorted(new_cols, cols[k])] = sel[k]
-        H, hc = Hn, new_cols
+        Ln = np.zeros((P, len(new_cols)), bool)
+        Ln[:, np.searchsorted(new_cols, hc)] = legacy
+        H, hc, legacy = Hn, new_cols, Ln
         for d in range(b, e):
             gone = last_bar[hc] < d
             if gone.any():

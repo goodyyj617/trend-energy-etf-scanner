@@ -34,7 +34,7 @@ def test_dry_pipeline_and_chunks(tmp_path):
 
 
 def test_factors_against_brute_force():
-    X = S.dry_inputs(n=110, years=2)
+    X = S.dry_inputs(n=110, years=2, endings=False)
     ret, mkt, peer = S.daily_factors(X)
     d, i = 300, 17
     r = X["close"][d].astype(float) / X["close"][d - 1].astype(float) - 1.0
@@ -44,7 +44,7 @@ def test_factors_against_brute_force():
     same = el & (X["sic2"][d] == X["sic2"][d, i])
     same[i] = False
     assert same.sum() == 9 and np.isnan(peer[d, i])  # 10 per industry: nine others are not enough
-    X = S.dry_inputs(n=330, years=2)
+    X = S.dry_inputs(n=330, years=2, endings=False)
     ret, mkt, peer = S.daily_factors(X)
     r = X["close"][d].astype(float) / X["close"][d - 1].astype(float) - 1.0
     same = X["elig"][d] & (X["sic2"][d] == X["sic2"][d, i])

@@ -186,7 +186,17 @@ def test_simulate_equal_weight_cash_slot_costs_and_delayed_sale():
     assert dl == 0 and abs(Vx[0, 0] - 1.01) < 1e-12 and abs(Vx[0, 1] - 0.7575) < 1e-12
     assert abs(Vx[0, 2] - (0.505 + 0.2525 * 1.01)) < 1e-12
     assert abs(Vx[0, 3] - (0.505 + 0.2525 * 1.01 * 1.01)) < 1e-12 and abs(Vx[0, 4] - Vx[0, 3]) < 1e-12
-
+    # a holding whose last bar is the last day of the month, while the next month brings other columns: on the
+    # trade day its value is cash before the new slots are sized (and a new pick that has already ended is not bought)
+    c4, o4 = np.ones((T, 4)), np.ones((T, 4))
+    c4[3, 0] = 0.5
+    c4[4:, 0] = np.nan
+    o4[4:, 0] = np.nan
+    c4[4:, 3] = np.nan
+    o4[4:, 3] = np.nan
+    V4, _, _, dl = H.simulate([np.array([[True, True]]), np.array([[True, True]])], [np.array([0, 1]), np.array([2, 3])], [2, 2],
+                              np.array([1, 4]), T, o4, c4, np.zeros((T, 4)), np.zeros(T))
+    assert dl == 0 and np.allclose(V4[0], [1, 1, 0.75, 0.75, 0.75, 0.75, 0.75])
 
 def test_grade_gives_one_answer_in_order():
     base = dict(match=0.9, undefined=0.0, vol_ratio=1.0, mdd_diff=0.0, d1=0.03, d15=0.01, wins=960, n_paths=1000, h1=0.01, h2=0.01)
