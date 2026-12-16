@@ -20,6 +20,7 @@ HEMI,Hartford Equity Premium Income ETF,premium income,covered_call_option_incom
 HYGW,iShares HYG Premium Income+ ETF,premium income,covered_call_option_income,unknown
 INK,AB Equity Premium Income ETF,premium income,covered_call_option_income,unknown
 IQQI,IncomeQ Nasdaq-100 Premium Income ETF,premium income,covered_call_option_income,unknown
+ISEM,IncomeQ Semiconductor Premium Income ETF,premium income,covered_call_option_income,unknown
 IVVW,iShares IVV Premium Income+ ETF,premium income,covered_call_option_income,unknown
 IWMW,iShares IWM Premium Income+ ETF,premium income,covered_call_option_income,unknown
 JANH,Innovator Premium Income 20 Barrier ETF - January,premium income,covered_call_option_income,unknown
@@ -88,6 +89,7 @@ DGRO,iShares Core Dividend Growth ETF,dividend growth,dividend_equity_income,unk
 DGRS,WisdomTree U.S. SmallCap Quality Dividend Growth Fund,dividend growth,dividend_equity_income,unknown
 DGRW,WisdomTree U.S. Quality Dividend Growth Fund,dividend growth,dividend_equity_income,unknown
 DHS,WisdomTree U.S. High Dividend Fund,high dividend,dividend_equity_income,unknown
+DI,Corgi Bloomberg 500 Dividend ETF,dividend,dividend_equity_income,unknown
 DIEM,Franklin Emerging Market Core Dividend Tilt Index ETF,dividend,dividend_equity_income,unknown
 DIM,WisdomTree International MidCap Dividend Fund,dividend,dividend_equity_income,unknown
 DIV,Global X Super Dividend ETF,dividend,dividend_equity_income,unknown
