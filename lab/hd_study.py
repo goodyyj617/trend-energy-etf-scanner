@@ -411,7 +411,7 @@ def build_plan(a, X: dict) -> dict:
         ew_d[i:i + ok.shape[0]] = np.where(ok, x, 0.0).sum(1) / np.maximum(ok.sum(1), 1)
     return {"months": months, "open": open_, "close": close, "cost": cost, "cash": cash, "month_end": month_end,
             "cash_m": cash_m, "bench_m": spy_me[1:] / spy_me[:-1] - 1.0, "end_row": end_row - off, "dates": d,
-            "spy": spy, "ew_d": ew_d, "n_used": len(used)}
+            "spy": spy, "ew_d": ew_d, "n_used": len(used), "used": used, "off": off}
 
 
 def _sim(P: dict, sel, cols, mult: float):
