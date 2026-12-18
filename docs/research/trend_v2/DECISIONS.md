@@ -1657,3 +1657,21 @@ and run on the lab computer via Google Drive. Review: docs/research/lab/2026-10-
 - result-retention limits and external artifact storage;
 - position-sizing and concentration-control design;
 - point-in-time universe remediation.
+
+103. H-D follow-up (user go-ahead 2026-12-18 16:06 KST, slot decision 16:11 KST): does the H-D result hold at the
+    user's order size (1 to 10 million won per stock) and under other trading filters? Same 1994-2023 sample, so
+    a condition check and not new validation evidence; signals, calipers, seeds and grade thresholds are the
+    registered ones. Spec agreed with ChatGPT's review (G54-G89) and frozen in
+    docs/research/lab/2026-12-18_hd_followup_design.md before any return was computed. Steps: F0-0 reproduces the
+    audit ledger's +3.6116 pp from the stored list (else stop); F0-1 repairs the eligible list (a date without
+    prices no longer switches the 21-day dollar-volume filter off; fewer than 15 priced days fail) and must keep
+    grade "pass" within 0.5 pp (else stop); F0-2..F0-4 move to a fixed-slot ledger (L dollars per stock, whole
+    shares at the raw price, fills capped at p x ADV21, fees on top, external flows, time-weighted return;
+    lab/hd_ledger.py); F1 lowers only the price floor ($3, $1); F2 replaces only the $1M floor by order / ADV21
+    <= p (L 690 / 6,900 dollars x p 0.5% / 1.0%), each with the market and industry means fixed (stage 1) and
+    recomputed (stage 2). Two matchings, the registered one (R) and "keep the pair" (K); a cell passes only if
+    both pass. Every account has as many slots as there are H-D picks before matching and an unmatched slot is
+    L of cash on both sides (user decision). Feasibility: unfilled order value U1 <= 5% on each side and a gap
+    <= 2 pp, else the grade is withheld. Filter effect: more than 1.0 pp against F0-4 with the same sign in both
+    halves. No best-cell picking, no variants from the result, 2024 holdout closed. Runner lab/hd_follow.py,
+    Colab colab/hd_follow.ipynb, results on Drive lab_crsp/hd_follow. Not counted in the trial log.
