@@ -43,6 +43,7 @@ MIN_VALID, WINDOW = 15, 21
 HYG = {"h_history": 12, "h_illiquid": 20, "h_liquidity": 1}
 PRICE_FLOORS = (5.0, 3.0, 1.0)
 RECOMPUTE_MAX = 1e-4  # share of the stored list's cells the registered screen code may differ by (P1)
+CHECK_END = 2023  # last year of the stored eligible list; the comparison ends there and 2024 stays on hold
 U_MAX, U_GAP, E_MIN = 0.05, 0.02, 0.01
 ACCOUNTS = ("HR", "CR", "HK", "CK", "H", "XR", "XK")  # XR / XK: the R and the K control of the common slots
 log = S.log
@@ -206,10 +207,15 @@ def crsp_parts(a, X: dict) -> dict:
 # --------------------------------------------------------------------------- stage: universe
 def stage_universe(a, X: dict) -> None:
     out = Path(a.out) / "universe"
-    if (out / "cells.npz").exists():
-        return
-    out.mkdir(parents=True, exist_ok=True)
     pub = Path(a.out) / "publish"
+    first = None
+    if (out / "cells.npz").exists():
+        prev = json.loads((pub / "universe.json").read_text(encoding="utf-8")) if (pub / "universe.json").exists() else {}
+        if "check_range" in prev:
+            return
+        # a run made before the check was limited to the stored list's years (2026-12-18): keep what it found, check again
+        first = {k: prev.get(k) for k in ("recompute_ok", "recomputed_differs", "recomputed_differs_share", "recomputed_differs_by_year")}
+    out.mkdir(parents=True, exist_ok=True)
     pub.mkdir(parents=True, exist_ok=True)
     dates = X["dates"]
     years = dates.year.to_numpy()
@@ -225,17 +231,29 @@ def stage_universe(a, X: dict) -> None:
     log(f"P1: 가격 없는 날짜 {len(res['no_price_dates'])}개, 고친 규칙으로 빠지는 종목 · 일 {res['removed_by_repair']:,} / {res['stored_cells']:,}")
     pt = X["parts"] if a.dry else crsp_parts(a, X)
     re_old = old_list(pt)
-    diff = re_old != stored
-    res.update(recomputed_differs=int(diff.sum()), recomputed_differs_share=float(diff.sum() / max(stored.sum(), 1)),
-               recomputed_differs_by_year=by_year(diff))
+    # The stored list covers the panel's start to CHECK_END (its file ends there). Inside that range every difference counts,
+    # in both directions, so a date or a stock the recomputed list lacks is a difference; later years stay on hold.
+    cover = (years <= CHECK_END)[:, None]
+    diff_all = re_old != stored
+    diff = diff_all & cover
+    lost, extra = stored & ~re_old & cover, re_old & ~stored & cover
+    res.update(check_range=[str(dates[0].date()), str(dates[years <= CHECK_END][-1].date())],
+               recomputed_differs=int(diff.sum()), recomputed_differs_share=float(diff.sum() / max(stored.sum(), 1)),
+               recomputed_differs_by_year=by_year(diff),
+               recomputed_missing=int(lost.sum()), recomputed_extra=int(extra.sum()),
+               recomputed_missing_dates=int((stored.any(1) & ~re_old.any(1) & cover[:, 0]).sum()),
+               recomputed_missing_stocks=int(((stored & cover).any(0) & ~(re_old & cover).any(0)).sum()),
+               differs_after_check_range=int((diff_all & ~cover).sum()))
+    if first is not None:
+        res["first_check"] = {**first, "why": "저장된 목록은 2023-12에 끝나는데 2024년까지 비교했습니다. 차이는 모두 2024년 칸이었습니다."}
     res["recompute_ok"] = res["recomputed_differs_share"] <= RECOMPUTE_MAX
     log(f"P1: 등록 코드로 다시 만든 예전 목록과 저장된 목록의 차이 {res['recomputed_differs']:,}칸 ({res['recomputed_differs_share']:.4%})"
         + ("" if res["recompute_ok"] else " → F1 · F2를 돌리지 않습니다"))
     base = pt["member"] & ~pt["h_history"] & ~pt["h_illiquid"]
     for name, (price, floor) in cells().items():
         if name != "F0":
-            lists[name] = base & ~pt[f"lt{price:g}"] & passes(adv, cnt, valid, floor)
-    res["f0_vs_recomputed"] = int((lists["F0"] != (base & ~pt["lt5"] & fix1m)).sum())
+            lists[name] = base & ~pt[f"lt{price:g}"] & passes(adv, cnt, valid, floor) & cover  # nothing after CHECK_END, like the stored list
+    res["f0_vs_recomputed"] = int(((lists["F0"] != (base & ~pt["lt5"] & fix1m)) & cover).sum())
     res["mean_names"] = {k: float(v.sum(1)[years >= 1994].mean()) for k, v in lists.items()}
     res["mean_names_by_year"] = {k: {int(y): float(v[years == y].sum(1).mean()) for y in np.unique(years)} for k, v in lists.items()}
     res["p2"] = cost_coverage(a)

@@ -98,3 +98,23 @@ def test_dry_run(tmp_path):
     before = (out / "publish" / "rows.csv").read_bytes()
     F.main(args)
     assert (out / "publish" / "rows.csv").read_bytes() == before
+
+
+def test_list_check_is_redone_when_the_old_file_has_no_range(tmp_path):
+    """2026-12-18: the first run compared 2024 too. A result without `check_range` is checked again and keeps what it found."""
+    out = tmp_path / "out"
+    args = ["--dry", "--round1", str(tmp_path / "r1"), "--out", str(out), "--stage", "universe"]
+    F.main(args)
+    f = out / "publish" / "universe.json"
+    u = json.loads(f.read_text(encoding="utf-8"))
+    assert u["recompute_ok"] and u["recomputed_differs"] == 0 and u["recomputed_missing_dates"] == 0 and u["differs_after_check_range"] == 0
+    assert "first_check" not in u
+    old = {k: v for k, v in u.items() if k != "check_range"}
+    old.update(recompute_ok=False, recomputed_differs=7)
+    f.write_text(json.dumps(old), encoding="utf-8")
+    F.main(args)
+    u2 = json.loads(f.read_text(encoding="utf-8"))
+    assert u2["recompute_ok"] and u2["first_check"]["recomputed_differs"] == 7 and u2["first_check"]["recompute_ok"] is False
+    before = f.read_bytes()
+    F.main(args)
+    assert f.read_bytes() == before
