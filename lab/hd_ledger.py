@@ -36,6 +36,24 @@ def new_stats() -> dict:
     return {k: 0.0 for k in keys}
 
 
+def _n0(x, nan: float = 0.0) -> np.ndarray:
+    """np.nan_to_num for a float array, value for value and in the same dtype (NaN → `nan`, ±inf → ±the dtype's
+    largest number), without its overhead."""
+    x = np.asarray(x)
+    if x.dtype.kind != "f":
+        return np.nan_to_num(x, nan=nan)
+    big = np.finfo(x.dtype).max
+    return np.clip(np.where(x != x, x.dtype.type(nan), x), -big, big)
+
+
+def _in_sorted(x: np.ndarray, s: np.ndarray) -> np.ndarray:
+    """np.isin(x, s) for an ascending `s` without repeats."""
+    if len(s) == 0:
+        return np.zeros(len(x), bool)
+    i = np.minimum(np.searchsorted(s, x), len(s) - 1)
+    return s[i] == x
+
+
 def l_account(hold: list[np.ndarray], n_slots: list[int], trade: np.ndarray, end_row: int, A: dict, L: float,
               p: float | None = None, whole: bool = True) -> dict:
     """One account. hold[k]: the columns that have a slot in month k (ascending); n_slots[k]: the month's slots
@@ -73,7 +91,7 @@ def l_account(hold: list[np.ndarray], n_slots: list[int], trade: np.ndarray, end
         if p is None:
             return np.full(len(cols), np.inf)
         with np.errstate(all="ignore"):
-            c = np.floor(p * np.nan_to_num(adv[d - 1, cols].astype(float)) / raw_price + 1e-9)
+            c = np.floor(p * _n0(adv[d - 1, cols].astype(float)) / raw_price + 1e-9)
         return np.where(np.isfinite(c), c, 0.0)
 
     def value(d: int) -> None:
@@ -100,14 +118,14 @@ def l_account(hold: list[np.ndarray], n_slots: list[int], trade: np.ndarray, end
         pos = np.searchsorted(nu, u)
         z = lambda x, dt=float: (lambda o: (o.__setitem__(pos, x), o)[1])(np.zeros(len(nu), dt))  # noqa: E731
         u, sh, rem, oW, oQ = nu, z(sh), z(rem, bool), z(oW), z(oQ)
-        w = np.isin(u, hk)
+        w = _in_sorted(u, hk)
         op = opn[b, u].astype(float)
         okp = np.isfinite(op) & (op > 0)
-        pv = np.nan_to_num(np.where(okp, op, ffc[b - 1, u]))  # valuation and sizing price (adjusted)
-        fr = np.nan_to_num(np.where(okp, f[b, u], f[b - 1, u]).astype(float), nan=1.0)
+        pv = _n0(np.where(okp, op, ffc[b - 1, u]))  # valuation and sizing price (adjusted)
+        fr = _n0(np.where(okp, f[b, u], f[b - 1, u]).astype(float), nan=1.0)
         fr = np.where(fr > 0, fr, 1.0)
         rp = pv * fr  # raw price: the open, or the signal day's close when there is no open
-        p0 = np.nan_to_num(ffc[b - 1, u] * np.where(np.nan_to_num(f[b - 1, u]) > 0, np.nan_to_num(f[b - 1, u]), 1.0))
+        p0 = _n0(ffc[b - 1, u] * np.where(_n0(f[b - 1, u]) > 0, _n0(f[b - 1, u]), 1.0))
         hv = sh * pv
         ppre = float(hv.sum()) + cash
         has = okp & trd[b, u]
@@ -126,7 +144,7 @@ def l_account(hold: list[np.ndarray], n_slots: list[int], trade: np.ndarray, end
         full = ext & (fill >= order) & (order > 0)
         sh_before = sh
         sh = np.where(full, 0.0, np.maximum(sh + np.where(buy, units, -units), 0.0))
-        fee = np.vstack([dollars * np.nan_to_num(cost[b, u].astype(float)), dollars * np.nan_to_num(lag[b, u].astype(float))])
+        fee = np.vstack([dollars * _n0(cost[b, u].astype(float)), dollars * _n0(lag[b, u].astype(float))])
         # orders of this month-end (a remainder that was not picked again keeps its old order)
         newo = (bt & (order > 0)) | (ext & ~rem)
         W = order * p0
@@ -144,7 +162,7 @@ def l_account(hold: list[np.ndarray], n_slots: list[int], trade: np.ndarray, end
         st["whole"] += float((n_raw * rp)[bt].sum())
         oW = np.where(ext & ~rem, W, 0.0)  # every older order is past its deadline now
         oQ = np.where(ext & ~rem, sh_before, 0.0)
-        was = np.isin(u, prev_slot)
+        was = _in_sorted(u, prev_slot)
         for name, m in (("exit", ext), ("catchup", buy & was), ("entry", buy & ~was), ("trim", trim)):
             st[f"fee_{name}"] += float(fee[0][m].sum())
             st[f"val_{name}"] += float(dollars[m].sum())
@@ -195,11 +213,11 @@ def l_account(hold: list[np.ndarray], n_slots: list[int], trade: np.ndarray, end
             if s.any():
                 od = opn[d, u].astype(float)
                 okd = np.isfinite(od) & (od > 0)
-                pd_ = np.nan_to_num(np.where(okd, od, ffc[d - 1, u]))
+                pd_ = _n0(np.where(okd, od, ffc[d - 1, u]))
                 can = s & okd & trd[d, u]
                 if can.any():
                     ppre = float((sh * pd_).sum()) + cash
-                    fd = np.nan_to_num(f[d, u].astype(float), nan=1.0)
+                    fd = _n0(f[d, u].astype(float), nan=1.0)
                     rpd = pd_ * np.where(fd > 0, fd, 1.0)
                     with np.errstate(all="ignore"):
                         q = np.where(can, sh * pd_ / np.where(rpd > 0, rpd, 1.0), 0.0)
@@ -212,8 +230,8 @@ def l_account(hold: list[np.ndarray], n_slots: list[int], trade: np.ndarray, end
                         st["W1"] += float((oW * un_ / np.where(live, oQ, 1.0))[live].sum())
                     st["late"] += float(dl[~live].sum())
                     sh = np.where(done, 0.0, np.maximum(sh - un_, 0.0))
-                    fe = np.array([float((dl * np.nan_to_num(cost[d, u].astype(float))).sum()),
-                                   float((dl * np.nan_to_num(lag[d, u].astype(float))).sum())])
+                    fe = np.array([float((dl * _n0(cost[d, u].astype(float))).sum()),
+                                   float((dl * _n0(lag[d, u].astype(float))).sum())])
                     st["fee_exit"] += fe[0]
                     st["val_exit"] += float(dl.sum())
                     S = float(dl.sum())

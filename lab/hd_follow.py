@@ -928,7 +928,7 @@ def main(argv: list[str]) -> None:
     ap.add_argument("--stage", default="universe,f00,f01,signals,ledger,report")
     ap.add_argument("--paths", type=int, default=H.N_PATHS)
     ap.add_argument("--chunk", type=int, default=10)
-    ap.add_argument("--workers", type=int, default=max(1, min(8, (mp.cpu_count() or 2) - 1)))
+    ap.add_argument("--workers", type=int, default=max(1, min(8, mp.cpu_count() or 1)))
     ap.add_argument("--only", help="이 신호 묶음만 (쉼표로, 예: F0,P3@1). 기본: 전부")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args(argv)
