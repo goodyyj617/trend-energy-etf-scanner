@@ -698,6 +698,8 @@ def stage_ledger(a, X: dict) -> None:
         f.with_suffix(".tmp").replace(f)
         shutil.rmtree(pdir, ignore_errors=True)
         _G.clear()
+        if _RAM is not None:
+            _RAM.note(a.out, f"ledger {s}")
 
 
 # --------------------------------------------------------------------------- stage: report
@@ -919,6 +921,45 @@ def figures_(pub: Path, df: pd.DataFrame) -> None:
     figures._save(fig, pub / "fig_unfilled.png")
 
 
+def _meminfo() -> tuple[float, float]:
+    """(total, in use) system memory in GB from /proc/meminfo; (0, 0) where that file does not exist."""
+    try:
+        kv = dict(line.split(":", 1) for line in Path("/proc/meminfo").read_text().splitlines() if ":" in line)
+        total, avail = (float(kv[k].split()[0]) / 2**20 for k in ("MemTotal", "MemAvailable"))
+        return total, total - avail
+    except Exception:
+        return 0.0, 0.0
+
+
+class _Ram:
+    """Peak system memory in use while the run is alive (1 s samples). Not part of any result: it only tells
+    which machine the run fits on."""
+
+    def __init__(self) -> None:
+        import threading
+        self.total, self.peak = _meminfo()
+        if self.total:
+            threading.Thread(target=self._loop, daemon=True).start()
+
+    def _loop(self) -> None:
+        while True:
+            self.peak = max(self.peak, _meminfo()[1])
+            time.sleep(1.0)
+
+    def note(self, out: str, what: str) -> None:
+        if not self.total:
+            return
+        log(f"자원: 코어 {os.cpu_count()}개, 메모리 최대 {self.peak:.1f} / {self.total:.1f} GB ({what})")
+        f = Path(out) / "resources.json"
+        prev = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+        prev.append({"what": what, "cpu_count": os.cpu_count(), "ram_peak_gb": round(self.peak, 2), "ram_total_gb": round(self.total, 2),
+                     "at": time.strftime("%Y-%m-%d %H:%M:%S")})
+        f.write_text(json.dumps(prev, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+_RAM: _Ram | None = None
+
+
 def main(argv: list[str]) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for k in ("panel", "eligible", "cost"):
@@ -935,9 +976,12 @@ def main(argv: list[str]) -> None:
     Path(a.out).mkdir(parents=True, exist_ok=True)
     stages = [s.strip() for s in a.stage.split(",") if s.strip()]
     X = inputs(a) if any(s in stages for s in ("universe", "f00", "f01", "signals", "ledger")) else None
+    global _RAM
+    ram = _RAM = _Ram()
     for name, fn in (("universe", stage_universe), ("f00", stage_f00), ("f01", stage_f01), ("signals", stage_signals), ("ledger", stage_ledger)):
         if name in stages:
             fn(a, X)
+            ram.note(a.out, name)
     if "report" in stages:
         stage_report(a)
 
