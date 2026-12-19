@@ -118,3 +118,29 @@ def test_list_check_is_redone_when_the_old_file_has_no_range(tmp_path):
     before = f.read_bytes()
     F.main(args)
     assert f.read_bytes() == before
+
+
+def test_ledger_continues_from_saved_chunks(tmp_path, monkeypatch):
+    """A run cut off in the middle of a set gives the same table as one that was not."""
+    base = ["--dry", "--paths", "4", "--chunk", "2", "--workers", "1", "--only", "F0"]
+    a1 = base + ["--round1", str(tmp_path / "r1"), "--out", str(tmp_path / "one")]
+    a2 = base + ["--round1", str(tmp_path / "r2"), "--out", str(tmp_path / "two")]
+    F.main(a1)
+    real, calls = F._chunk_l, []
+
+    def cut(job):
+        if calls:
+            raise KeyboardInterrupt
+        calls.append(job)
+        return real(job)
+
+    monkeypatch.setattr(F, "_chunk_l", cut)
+    with pytest.raises(KeyboardInterrupt):
+        F.main(a2)
+    parts = tmp_path / "two" / "ledger" / "_parts" / "F0"
+    assert len(list(parts.glob("*.pkl"))) == 1 and not (tmp_path / "two" / "ledger" / "F0.pkl").exists()
+    monkeypatch.setattr(F, "_chunk_l", real)
+    F.main(a2)
+    assert not parts.exists()
+    one, two = (pd.read_csv(tmp_path / d / "publish" / "rows.csv") for d in ("one", "two"))
+    pd.testing.assert_frame_equal(one, two)

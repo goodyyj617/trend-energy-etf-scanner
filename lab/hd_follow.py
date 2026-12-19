@@ -20,8 +20,11 @@ from __future__ import annotations
 import argparse
 import json
 import multiprocessing as mp
+import os
 import pickle
+import shutil
 import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -597,6 +600,52 @@ def _chunk_l(job: tuple[int, int]) -> dict:
     return res
 
 
+def _chunk_l_saved(job: tuple[int, int]) -> dict:
+    """`_chunk_l` with one file per chunk, so a run that is cut off continues from the chunks it finished."""
+    d = _G.get("parts_dir")
+    if d is None:
+        return _chunk_l(job)
+    f = Path(d) / f"{job[0]:05d}_{job[1]:05d}.pkl"
+    if f.exists():
+        try:
+            with open(f, "rb") as fh:
+                return pickle.load(fh)
+        except Exception:  # a file cut off while it was written: compute it again
+            pass
+    res = _chunk_l(job)
+    tmp = f.with_suffix(f".{os.getpid()}.tmp")
+    with open(tmp, "wb") as fh:
+        pickle.dump(res, fh)
+    tmp.replace(f)
+    return res
+
+
+def _pool_l(jobs: list, workers: int, what: str, done: int) -> list:
+    """Like `_pool`, in any order, with a line per finished chunk (pace and time left)."""
+    parts, t0 = [], time.time()
+    n_new = 0
+
+    def note(r):
+        nonlocal n_new
+        parts.append(r)
+        n_new += 1
+        if n_new > done:  # the first `done` results are only read back
+            k = n_new - done
+            el = time.time() - t0
+            left = el / k * (len(jobs) - n_new)
+            log(f"  {what}: {n_new}/{len(jobs)} 조각, 이번 실행 {el / 60:.0f}분, 남은 시간 약 {left / 60:.0f}분")
+
+    if workers > 1 and "fork" in mp.get_all_start_methods():
+        with mp.get_context("fork").Pool(workers) as pool:
+            for r in pool.imap_unordered(_chunk_l_saved, jobs):
+                note(r)
+    else:
+        for j in jobs:
+            note(_chunk_l_saved(j))
+    parts.sort(key=lambda r: r["p0"])
+    return parts
+
+
 def _stack(rows: list[dict]) -> dict:
     out = {}
     for k in rows[0]:
@@ -624,7 +673,15 @@ def stage_ledger(a, X: dict) -> None:
         _G.update(plan=P, AL=AL, cfgs=cfgs)
         log(f"장부 {s}: 설정 {len(cfgs)}개 × 계좌 {len(ACCOUNTS)}개 × 경로 {a.paths}, 종목 {P['n_used']:,}, 월 {len(P['months'])}")
         jobs = [(p, min(p + a.chunk, a.paths)) for p in range(0, a.paths, a.chunk)]
-        parts = _pool(_chunk_l, jobs, a.workers, s)
+        pdir = root / "_parts" / s
+        pdir.mkdir(parents=True, exist_ok=True)
+        have = {q.name for q in pdir.glob("*.pkl")}
+        done = sum(f"{lo:05d}_{hi:05d}.pkl" in have for lo, hi in jobs)
+        jobs.sort(key=lambda j: f"{j[0]:05d}_{j[1]:05d}.pkl" not in have)  # saved chunks first
+        if done:
+            log(f"  {s}: 저장된 조각 {done}/{len(jobs)}개에서 이어갑니다")
+        _G["parts_dir"] = str(pdir)
+        parts = _pool_l(jobs, a.workers, s, done)
         res = {"share": {m: np.array(sum((r["share"][m] for r in parts), [])) for m in "RK"},
                "cnt": {m: {k: np.array([c[m][k] for r in parts for c in r["cnt"]], float) for k in parts[0]["cnt"][0][m]} for m in "RK"},
                "acc": {c["id"]: {k: _stack(sum((r["acc"][c["id"]][k] for r in parts), [])) for k in ACCOUNTS} for c in cfgs},
@@ -639,6 +696,7 @@ def stage_ledger(a, X: dict) -> None:
         with open(f.with_suffix(".tmp"), "wb") as fh:
             pickle.dump(res, fh)
         f.with_suffix(".tmp").replace(f)
+        shutil.rmtree(pdir, ignore_errors=True)
         _G.clear()
 
 
