@@ -52,6 +52,8 @@ A44_DIR = ALLOC / "2026-11-11_a44_satellite"  # A44: decision date, cost and mix
 A44_MEMO = ALLOC / "2026-11-11_a44_satellite.md"
 A45_DIR = ALLOC / "2026-11-11_a45_aftertax"  # A45: after-tax table of the recommended allocations, vol layer after tax
 A45_MEMO = ALLOC / "2026-11-11_a45_aftertax.md"
+A47_DIR = ALLOC / "2026-12-16_a47_rebalance"  # A47: the user's portfolio in two real accounts, quarterly rebalancing
+A47_MEMO = ALLOC / "2026-12-16_a47_rebalance.md"
 
 
 # the charts lab/aa_app.py knows how to draw (its EXPERIMENT_CHARTS has exactly these keys; a test checks)
@@ -65,7 +67,8 @@ CHART_KEYS = ("frontier_model", "frontier_compare", "stage2_model", "stage2_real
               "a42_0_sets", "a42_0_hedge", "a42_1_scenarios", "a42_1_check",
               "a42_2_walk", "a42_2_rebalance", "a42_3_declared", "a42_3_axes", "a42_3_overflow",
               "a42_4_tradeoff", "a42_4_checks", "a42_5_final", "a42_5_sealed",
-              "a43_transfer", "a43_windows", "a44_offsets", "a44_alone", "a45_table", "a45_layer")
+              "a43_transfer", "a43_windows", "a44_offsets", "a44_alone", "a45_table", "a45_layer",
+              "a47_modes", "a47_gap")
 
 
 @dataclass(frozen=True)
@@ -423,6 +426,22 @@ EXPERIMENTS: tuple[Experiment, ...] = (
          "한계: 대표 가격 세트 하나, 3b의 단순한 세금 규칙, R6 계열은 2003-11부터(닷컴 없음). 원화·대용 자료·표본 내 연구입니다."),
         ("a45_table", "a45_layer"), A45_MEMO,
         "PNG 그림은 docs/research/allocation/figures/a45_aftertax/. 추천 표의 세후 열은 ‘한눈에 보는 결론’"),
+    Experiment(
+        "a47", "2026-12-16", "A47", "A47: 내 포트폴리오를 실제 두 계좌로, 5,000만 원 · 추가 적립 없음 · 분기 리밸런싱",
+        "2026-12-15 재설계에서 자산배분은 '대용 가격이 결과를 바꾸는가'와 '실제 계좌 규칙으로 재현'부터 하기로 했습니다. "
+        "기준은 사용자의 실제 목표 비중(S&P500 30 · 선진국 15 · 신흥국(H) 10 · 미국30년채(H) 10 · 미국10년채(H) 25 · 금 10)이고, "
+        "ISA 4,500만 원과 KRX 금현물 계좌 500만 원으로 시작해 추가 입금 없이 굴립니다. 금은 언제든 팔 수 있고, 두 계좌 사이로 돈을 옮기지 않습니다. "
+        "A47-1은 같은 비중에서 실제 가격과 대용 가격을 비교하고, A47-2는 같은 포트폴리오에서 리밸런싱 방식만 바꿉니다(매 분기 / 5%p 벗어날 때만 / 없음). "
+        "읽는 법(시작일 16개 중 12개 이상에서 Sharpe가 높고 MDD가 얕으면 '도움')은 실행 전에 고정했습니다.",
+        ("A47-2 한 줄 답: '뚜렷하지 않음'(16개 시작일 중 8개). 분기 리밸런싱은 무리밸런싱보다 MDD가 16번 모두 얕았지만(중앙값 2.4%p) CAGR은 13번 낮았습니다(중앙값 −0.77%p).",
+         "2000-09 시작: 매 분기 7.79% / −17.1%, 5%p 밴드 8.02% / −16.7%, 없음 7.74% / −18.1%. 무리밸런싱은 끝에 S&P500 비중이 39–58%로 커져 다른 포트폴리오가 됩니다.",
+         "매 분기와 5%p 밴드는 거의 같습니다(CAGR 중앙값 차이 0.12%p, 매매 횟수는 105번 대 14번).",
+         "계좌 사이로 돈을 옮기지 않는 규칙의 비용이 보였습니다. 금이 오른 시작일에서는 판 돈이 금 계좌에 이자 없이 쌓여 끝에 합산의 4–8%가 됐고, 금이 떨어진 시작일(2011–2012)에서는 금을 다시 채우지 못해 12–25%의 기간 동안 목표에서 5%p 넘게 벗어나 있었습니다.",
+         "A47-1: 여섯 상품이 모두 실제 가격인 구간은 2025-08-25 이후 1.3년뿐입니다. 그 구간에서 실제 6.1% / −12.7%, 대용 3.6% / −15.2%였습니다.",
+         "상품별로는 환헤지 미국채의 실제 가격이 대용보다 연 4.0–4.6%p 높았고(1.3–2.5년), 신흥국(H)은 연 2.0%p 낮았습니다(8.7년). S&P500 · 선진국 · 금은 ±0.7%p 안입니다.",
+         "한계: 2000-09 이후 대부분은 대용 가격이고 예전 연구가 이미 본 구간입니다. 금 계좌 현금 이자 0%, 상품별 비용, ISA 서민형 · 종료 시점 한 번 과세는 가정입니다. 시작일 16개는 서로 겹치는 구간이라 독립이 아닙니다."),
+        ("a47_modes", "a47_gap"), A47_MEMO,
+        "PNG 그림은 docs/research/allocation/figures/a47_rebalance/"),
 )
 
 
@@ -976,6 +995,23 @@ def a44_table(folder: Path | str = A44_DIR) -> pd.DataFrame:
     r["cagr"] = r["cagr"] * 100
     r["mdd"] = r["mdd"] * 100
     return r.reset_index(drop=True)
+
+
+def a47_modes(folder: Path | str = A47_DIR) -> pd.DataFrame:
+    """A47-2: one row per start date × rebalancing mode, % units."""
+    t = pd.read_csv(Path(folder) / "a47_2_runs.csv")
+    for c in ("CAGR", "MDD", "변동성", "5%p 이탈 기간"):
+        t[c] = t[c] * 100
+    t["방식 이름"] = t["방식"].map({"full": "① 매 분기", "band": "② 5%p 밴드", "none": "③ 없음"})
+    return t
+
+
+def a47_gap(folder: Path | str = A47_DIR) -> pd.DataFrame:
+    """A47-1: real vs proxy per product over the product's own real window, % units."""
+    t = pd.read_csv(Path(folder) / "a47_1_products.csv")
+    for c in ("실제 CAGR", "대용 CAGR", "실제 MDD", "대용 MDD", "추적오차(연)"):
+        t[c] = t[c] * 100
+    return t
 
 
 def a45_table(folder: Path | str = A45_DIR) -> pd.DataFrame:

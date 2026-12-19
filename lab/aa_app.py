@@ -3091,6 +3091,34 @@ def chart_a45_table() -> go.Figure:
     return fig
 
 
+def chart_a47_modes() -> go.Figure:
+    from plotly.subplots import make_subplots
+    t = exps.a47_modes()
+    fig = make_subplots(rows=1, cols=3, subplot_titles=("CAGR (%)", "MDD (%)", "Sharpe"))
+    for k, name in enumerate(("① 매 분기", "② 5%p 밴드", "③ 없음")):
+        g = t[t["방식 이름"] == name]
+        for col, c in enumerate(("CAGR", "MDD", "Sharpe"), start=1):
+            fig.add_trace(go.Bar(x=g["시작"].str[:4], y=g[c], name=name, marker_color=PALETTE[k], showlegend=col == 1,
+                                 legendgroup=name, hovertemplate="%{x} 시작: %{y:.2f}<extra>" + name + "</extra>"), row=1, col=col)
+    fig.update_layout(height=450, margin=dict(l=10, r=10, t=90, b=10), barmode="group", legend=dict(orientation="h", y=-0.2),
+                      title=dict(text="같은 포트폴리오에서 리밸런싱 방식만 바꿨을 때 (시작일 16개)<br>"
+                                      "<sup>5,000만 원, 추가 적립 없음, ISA + 금현물 계좌, 계좌 간 이동 없음. 상장 후 실제 · 상장 전 대용 가격</sup>"))
+    return fig
+
+
+def chart_a47_gap() -> go.Figure:
+    t = exps.a47_gap()
+    lab = t["상품"] + "<br>" + t["년"].astype(str) + "년"
+    fig = go.Figure()
+    fig.add_trace(go.Bar(x=lab, y=t["실제 CAGR"], name="실제 가격", marker_color=PALETTE[0], hovertemplate="%{y:.2f}%<extra>실제</extra>"))
+    fig.add_trace(go.Bar(x=lab, y=t["대용 CAGR"], name="대용 가격", marker_color=PALETTE[1], hovertemplate="%{y:.2f}%<extra>대용</extra>"))
+    fig.update_layout(height=430, margin=dict(l=10, r=10, t=80, b=10), barmode="group", legend=dict(orientation="h", y=-0.25),
+                      yaxis_title="겹치는 구간 CAGR (%)",
+                      title=dict(text="상품별 실제 가격 대 대용 가격 (각 상품의 상장일 이후)<br>"
+                                      "<sup>막대 아래 숫자 = 겹치는 햇수. 짧은 구간의 차이는 장기 차이로 읽지 않습니다</sup>"))
+    return fig
+
+
 def chart_a45_layer() -> go.Figure:
     from plotly.subplots import make_subplots
     lay, k = exps.a45_layer()
@@ -3174,6 +3202,8 @@ EXPERIMENT_CHARTS = {
     "a44_alone": chart_a44_alone,
     "a45_table": chart_a45_table,
     "a45_layer": chart_a45_layer,
+    "a47_modes": chart_a47_modes,
+    "a47_gap": chart_a47_gap,
 }
 
 

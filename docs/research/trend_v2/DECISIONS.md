@@ -1611,6 +1611,41 @@ and run on the lab computer via Google Drive. Review: docs/research/lab/2026-10-
     search) is a new decision for the user. Holdout closed, no DSR / PSR, trials +0 (74,174). Table
     workers 4 (about 22 GB each), not 6. Record: docs/research/lab/2026-11-11_stage_u_results.md.
 
+102. Redesign round 1, H-D (user approval 2026-12-16 03:39 KST, "진행"): the trend lab's goal is restated by the
+    user as extra return in individual stocks not explained by market exposure or costs; canned timing rules
+    are comparators only. First hypothesis H-D: within the top 20% by residual momentum (36 monthly returns on
+    the equal-weight market and the point-in-time 2-digit SIC industry), the top 25% by D (t-like mean of the
+    daily residual on the 20% weakest industry days, window t-251..t-21) against 1,000 matched random accounts
+    drawn from the rest of the pool (industry, momentum, idiosyncratic volatility, beta, size, dollar volume).
+    Monthly, equal weight, Stage T cost table x1 / x1.5 / x2, 1994-01..2023-12, raw-price universe. One grade
+    in a fixed order (no verdict / more risk / no pass / pass / weak evidence), thresholds fixed before the
+    run: match >= 70%, median net CAGR difference >= 2.0 pp and > 0 at cost x1.5, >= 950 of 1,000 paths above
+    zero and both halves above zero; pre-return overlap gate |Spearman| <= 0.70 against six older features.
+    Specified with ChatGPT's review (Drive folder, G1-G29) and frozen in
+    docs/research/lab/2026-12-16_hd_design.md before any return was computed; one main run, no variants
+    after a failure. Code lab/hd_core.py, lab/hd_study.py; run in Colab (colab/hd_study.ipynb). Not counted
+    in the trial log (outside the app). Result (one main run in Colab, 2026-12-16; a first attempt stopped on a
+    shape error before any return was computed, fixed in f483614 with spec and thresholds unchanged): grade
+    "pass". Overlap gate max |Spearman| 0.055; match 87.4%; median net CAGR difference +3.63 pp (before costs
+    +3.13, x1.5 +3.86, x2 +4.08; the control turns over 18% more, so the cost check is weak here); 1,000 of
+    1,000 paths above zero; halves +3.63 / +3.68 pp; volatility ratio 1.00, MDD 4.6 pp shallower, beta
+    difference -0.02; bootstrap 5-95% +1.8..+4.9 pp, monthly t 3.7, ahead in 23 of 30 years. Not a
+    market-beating account: H-D full account net 11.0% / MDD -57% (gross 15.8%) vs SPY 10.0% and the
+    equal-weight universe 11.8% (both without costs); 2009-2023 H-D(p) 9.1% vs SPY 13.9%. Caveats: in-sample
+    1994-2023, no independent check yet, three months with an unexplained jump in the eligible-with-scores
+    count, sensitivities and the 2024 line not run. No variants are chosen from this result. Record:
+    docs/research/lab/2026-12-16_hd_results.md.
+
+    Audit 2026-12-17 (`lab/hd_audit.py`, memo `docs/research/lab/2026-12-17_hd_audit.md`): ChatGPT's review found three
+    defects in `hd_core.simulate` (return over a price gap dropped, series end judged from the array, cash overspent)
+    and three panel issues; all confirmed in code. Recomputed with an independent share ledger on the same selections
+    and seeds, thresholds unchanged: grade stays '통과' (median gap +3.61 pp vs +3.63 published; +3.63 without trades on
+    no-volume days; +3.67 with last year's cost table; 1,000/1,000 each). Account levels fall by about 0.2 pp (H-D full
+    10.99 → 10.74 %) because three dates without any price made the registered simulator zero every holding's return
+    on the next day. The same dates switch the 21-day dollar-volume hygiene filter off for 21 trading days in
+    `eligible_daily` (shared by Stages C–U; not fixed here). The published record is kept; `hd_core.simulate` is not
+    changed so that it still reproduces it. Open: which calculation to quote, whether to rebuild the eligible list.
+
 ## Open decisions
 
 - final trend-filter definition;
@@ -1622,3 +1657,22 @@ and run on the lab computer via Google Drive. Review: docs/research/lab/2026-10-
 - result-retention limits and external artifact storage;
 - position-sizing and concentration-control design;
 - point-in-time universe remediation.
+
+103. H-D follow-up (user go-ahead 2026-12-18 16:06 KST, slot decision 16:11 KST): does the H-D result hold at the
+    user's order size (1 to 10 million won per stock) and under other trading filters? Same 1994-2023 sample, so
+    a condition check and not new validation evidence; signals, calipers, seeds and grade thresholds are the
+    registered ones. Spec agreed with ChatGPT's review (G54-G89) and frozen in
+    docs/research/lab/2026-12-18_hd_followup_design.md before any return was computed. Steps: F0-0 reproduces the
+    audit ledger's +3.6116 pp from the stored list (else stop); F0-1 repairs the eligible list (a date without
+    prices no longer switches the 21-day dollar-volume filter off; fewer than 15 priced days fail) and must keep
+    grade "pass" within 0.5 pp (else stop); F0-2..F0-4 move to a fixed-slot ledger (L dollars per stock, whole
+    shares at the raw price, fills capped at p x ADV21, fees on top, external flows, time-weighted return;
+    lab/hd_ledger.py); F1 lowers only the price floor ($3, $1); F2 replaces only the $1M floor by order / ADV21
+    <= p (L 690 / 6,900 dollars x p 0.5% / 1.0%), each with the market and industry means fixed (stage 1) and
+    recomputed (stage 2). Two matchings, the registered one (R) and "keep the pair" (K); a cell passes only if
+    both pass. Every account has as many slots as there are H-D picks before matching and an unmatched slot is
+    L of cash on both sides (user decision). Feasibility: unfilled order value U1 <= 5% on each side and a gap
+    <= 2 pp, else the grade is withheld. Filter effect: more than 1.0 pp against F0-4 with the same sign in both
+    halves. No best-cell picking, no variants from the result, 2024 holdout closed. Runner lab/hd_follow.py,
+    Colab colab/hd_follow.ipynb, results on Drive lab_crsp/hd_follow. Not counted in the trial log.
+   - 실행 중 정정(2026-12-18, 사용자 결정): P1의 목록 재계산 점검이 저장본에 없는 2024년 행까지 비교해 멈췄다(차이 560,151칸 전부 2024년, 1991–2023년 0칸). 비교를 저장본 기간(–2023-12)으로 한정하고 그 안의 양방향 차이 · 빠진 날짜 · 종목을 모두 센다. 문턱과 다른 중단 조건은 그대로, 2024년은 보류. F0-0 +3.6116%p 재현, F0-1 +3.951%p '정정 후 유지'. 상세는 설계 메모의 '실행 중 정정'.
