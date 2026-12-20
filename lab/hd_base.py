@@ -54,6 +54,7 @@ SIDES = ("d", "x")  # x = d′
 FIRST, LAST, END = "1993-12", "2023-09", "2023-12"
 TARGET, TOL, BASE_ROW = 0.1072882159677119, 1e-9, "F0-4·L1·0.01"  # stored H-D full account, cost × 1
 SPY_BP, MATCH_BP = 0.0005, 0.0033
+VERSION = 2  # 2: SPY closes carried over dates without one (line a and the risk-matched reference; nothing judged)
 MULTS = F.MULTS
 U_MAX, V_UP, V_DOWN, M_MIN, D_MIN, WIN = 0.05, 1.15, 0.85, 0.05, 0.01, 0.95
 CATEGORIES = ("판정 불가", "위험 부담 증가(판정 보류)", "수익 개선", "위험만 낮춤", "수익 악화", "구분 안 됨")
@@ -244,6 +245,18 @@ def account(B: dict, fr: dict, hold: list[np.ndarray], n_slots: list[int], trade
 
 
 # --------------------------------------------------------------------------- status
+def _current(f: Path) -> bool:
+    """Is the result file there and made by this version? An older one is kept beside it and computed again."""
+    if not f.exists():
+        return False
+    with open(f, "rb") as fh:  # this runner's own result file
+        v = pickle.load(fh).get("version", 1)
+    if v == VERSION:
+        return True
+    f.replace(f.with_name(f"{f.stem}_v{v}{f.suffix}"))
+    return False
+
+
 def status(a) -> dict:
     f = Path(a.out) / "status.json"
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
@@ -355,10 +368,16 @@ def load_slots(a) -> dict:
 
 # --------------------------------------------------------------------------- lines a, b, b′, c, c′
 def spy_growth(X: dict, off: int, end: int) -> np.ndarray:
-    """Line a: bought at the open of the first trade day (row off + 1) with 5 bp, held to the end."""
-    c = X["spy"][off:end]
-    g = c[1:] / np.r_[X["spy_open"][off + 1] / (1.0 - SPY_BP), c[1:-1]]
-    return g
+    """Line a: bought at the open of the first trade day (row off + 1) with 5 bp, held to the end. A date without a
+    SPY close (the panel has a few) carries the close before it; without an open the close before it is the price."""
+    c = pd.Series(X["spy"][off:end]).ffill().to_numpy()
+    o = X["spy_open"][off + 1]
+    o = float(o) if np.isfinite(o) and o > 0 else float(c[0])
+    return c[1:] / np.r_[o / (1.0 - SPY_BP), c[1:-1]]
+
+
+def spy_missing(X: dict, off: int, end: int) -> dict:
+    return {"close": int((~np.isfinite(X["spy"][off:end])).sum()), "first_open": bool(not np.isfinite(X["spy_open"][off + 1]))}
 
 
 def universe_line(B: dict, trade: np.ndarray, end_row: int, cand: np.ndarray, weight: np.ndarray | None, mult: float) -> tuple[np.ndarray, float]:
@@ -418,12 +437,13 @@ def universe_line(B: dict, trade: np.ndarray, end_row: int, cand: np.ndarray, we
 
 def stage_lines(a, X: dict, B: dict, fr: dict) -> None:
     f = Path(a.out) / "lines.pkl"
-    if f.exists() or not status(a).get("repro", {}).get("ok"):
+    if _current(f) or not status(a).get("repro", {}).get("ok"):
         return
     sl = load_slots(a)
     trade = sl["t"] + 1 - fr["off"]
     cap = X["cap"][sl["t"]]
-    res = {"labels": [str(x) for x in fr["dates"][1:][fr["month_end"]].to_period("M")], "cash_m": fr["cash_m"], "bench_m": fr["bench_m"], "lines": {}}
+    res = {"labels": [str(x) for x in fr["dates"][1:][fr["month_end"]].to_period("M")], "cash_m": fr["cash_m"], "bench_m": fr["bench_m"], "lines": {},
+           "version": VERSION, "spy_missing": spy_missing(X, fr["off"], fr["off"] + fr["end_row"])}
     g = spy_growth(X, fr["off"], fr["off"] + fr["end_row"])
     res["lines"]["a"] = {"growth": np.vstack([g] * len(MULTS)), "turnover": 0.0}
     for name, cand, w in (("b", sl["elig"], cap), ("b′", sl["elig"] & ~sl["x"], cap), ("c", sl["elig"], None), ("c′", sl["elig"] & ~sl["x"], None)):
@@ -481,12 +501,12 @@ def _stack(rows: list[dict]) -> dict:
 
 def stage_accounts(a, X: dict, B: dict, fr: dict) -> None:
     f = Path(a.out) / "accounts.pkl"
-    if f.exists():
+    if _current(f):
         return
     if not status(a).get("repro", {}).get("ok"):
         log("재현 점검(A7)을 통과하지 못해 계좌를 돌리지 않습니다.")
         return
-    pdir = Path(a.out) / "_parts"
+    pdir = Path(a.out) / f"_parts_v{VERSION}"
     pdir.mkdir(parents=True, exist_ok=True)
     _G.update(B=B, fr=fr, slots=load_slots(a), spy_g=spy_growth(X, fr["off"], fr["off"] + fr["end_row"]), parts=str(pdir))
     jobs = [(p, min(p + a.chunk, a.paths)) for p in range(0, a.paths, a.chunk)]
@@ -514,6 +534,7 @@ def stage_accounts(a, X: dict, B: dict, fr: dict) -> None:
     parts.sort(key=lambda r: r["p0"])
     rows = [r for q in parts for r in q["rows"]]
     res = {key: _stack([r[key] for r in rows]) for key in rows[0]}
+    res["version"] = VERSION
     with open(f.with_suffix(".tmp"), "wb") as fh:
         pickle.dump(res, fh)
     f.with_suffix(".tmp").replace(f)
@@ -549,10 +570,18 @@ def stage_report(a) -> None:
         summary["stopped"] = "A7: 새 실행기의 장부 호출이 저장된 기준 줄을 1e-9 안에서 재현하지 못했습니다."
     rows, monthly = [], {}
     fl, fa = out / "lines.pkl", out / "accounts.pkl"
+    prev = pub / "summary.json"
+    first = pub / "summary_v1.json"
+    if prev.exists() and not first.exists() and "version" not in json.loads(prev.read_text(encoding="utf-8")):
+        for n in ("summary.json", "table.csv", "paths.csv", "monthly.csv"):  # the first run, kept for the record
+            if (pub / n).exists():
+                shutil.copy(pub / n, pub / n.replace(".", "_v1."))
+    summary["version"] = VERSION
     if fl.exists():
         with open(fl, "rb") as fh:  # this runner's own results (stage_lines)
             ln = pickle.load(fh)
         monthly.update(month=ln["labels"], cash=ln["cash_m"], spy_close=ln["bench_m"])
+        summary["spy_missing"] = ln.get("spy_missing")
         names = {"a": "a SPY 보유", "b": "b 시총가중", "b′": "b′ 시총가중 (제외)", "c": "c 동일비중", "c′": "c′ 동일비중 (제외)"}
         for k, v in ln["lines"].items():
             rows.append({"line": names[k], "kind": "벤치마크" if k == "a" else "유니버스 진단", "cagr_x0": v["cagr"][0], "cagr": v["cagr"][1],
@@ -567,6 +596,10 @@ def stage_report(a) -> None:
         for s in SETTINGS:
             d, x = acc[(s["id"], "d")], acc[(s["id"], "x")]
             stats[s["id"]] = pair_stats(d, x, bool(rep.get("ok")))
+            if first.exists():  # the judged numbers do not depend on the correction: the difference from the first run
+                old = json.loads(first.read_text(encoding="utf-8")).get("stats", {}).get(s["id"], {})
+                stats[s["id"]]["max_abs_diff_from_first_run"] = max(
+                    (abs(stats[s["id"]][k] - old[k]) for k in ("delta", "wins", "h1", "h2", "m", "v", "u1_d", "u1_x") if k in old), default=None)
             for side, r in (("d", d), ("d′ (제외)", x)):
                 c1 = r["cagr"][:, 1]
                 rows.append({"line": f"{side} 실행 계좌 {s['id']}", "kind": "주 설정" if s["main"] else "확인용 설정", "cagr_x0": med(r["cagr"][:, 0]),

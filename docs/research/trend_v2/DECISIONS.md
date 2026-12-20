@@ -1695,3 +1695,8 @@ and run on the lab computer via Google Drive. Review: docs/research/lab/2026-10-
     Gate A7: the follow-up's monthly H-D picks through the new per-account slicing must give the stored base
     row (0.1072882159677119) to 1e-9, else nothing runs. Runner lab/hd_base.py, Colab colab/hd_base.ipynb,
     results on Drive lab_crsp/hd_base. The H-D lifetime diagnostic (5-B) waits for its own spec fix (G112).
+    Correction during the run (2026-12-21): the first Colab run passed A7 but line a (SPY) and the SPY side of
+    the risk-matched reference came out NaN (missing SPY closes or first open not handled in `spy_growth`;
+    cause inferred). Neither is judged and the d' - d statistics do not read SPY. Fixed as `VERSION = 2`
+    (missing closes carried, count logged); ledger, slots, thresholds and seeds unchanged; the first run's
+    publish files are kept as `*_v1.*` and the rerun records the largest change in the judged statistics.

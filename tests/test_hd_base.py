@@ -170,7 +170,7 @@ def test_accounts_resume_from_chunks(dry, tmp_path):
     off, end = int(sl["t"][0]), int(sl["end"])
     Bq, fr = Bm.base_arrays(X, adv, off, end), Bm.frame(X, off, end)
     import pathlib
-    pdir = pathlib.Path(o2) / "_parts"
+    pdir = pathlib.Path(o2) / f"_parts_v{Bm.VERSION}"
     pdir.mkdir()
     Bm._G.update(B=Bq, fr=fr, slots=sl, spy_g=Bm.spy_growth(X, off, end), parts=str(pdir))
     Bm._chunk((2, 4))  # as if an earlier run had been cut off after this chunk
@@ -179,3 +179,13 @@ def test_accounts_resume_from_chunks(dry, tmp_path):
     Bm.main(args + ["--paths", "6", "--stage", "report"])
     t1, t2 = pd.read_csv(f"{out}/publish/paths.csv"), pd.read_csv(f"{o2}/publish/paths.csv")
     pd.testing.assert_frame_equal(t1, t2)
+
+
+def test_spy_line_carries_missing_closes():
+    spy = np.array([100.0, 101.0, np.nan, 103.0, 104.0])
+    X = {"spy": spy, "spy_open": np.array([np.nan, 100.5, np.nan, 102.0, 103.0])}
+    g = Bm.spy_growth(X, 0, 5)
+    assert np.isfinite(g).all() and g[1] == 1.0 and np.prod(g) == pytest.approx(104.0 / 100.5 * (1 - Bm.SPY_BP))
+    X["spy_open"][1] = np.nan  # no open on the first trade day: the close before it
+    assert np.prod(Bm.spy_growth(X, 0, 5)) == pytest.approx(104.0 / 100.0 * (1 - Bm.SPY_BP))
+    assert Bm.spy_missing(X, 0, 5) == {"close": 1, "first_open": True}
