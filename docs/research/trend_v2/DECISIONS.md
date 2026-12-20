@@ -1677,3 +1677,21 @@ and run on the lab computer via Google Drive. Review: docs/research/lab/2026-10-
     Colab colab/hd_follow.ipynb, results on Drive lab_crsp/hd_follow. Not counted in the trial log.
    - 실행 중 정정(2026-12-18, 사용자 결정): P1의 목록 재계산 점검이 저장본에 없는 2024년 행까지 비교해 멈췄다(차이 560,151칸 전부 2024년, 1991–2023년 0칸). 비교를 저장본 기간(–2023-12)으로 한정하고 그 안의 양방향 차이 · 빠진 날짜 · 종목을 모두 센다. 문턱과 다른 중단 조건은 그대로, 2024년은 보류. F0-0 +3.6116%p 재현, F0-1 +3.951%p '정정 후 유지'. 상세는 설계 메모의 '실행 중 정정'.
    - 결과(2026-12-21, 메모 2026-12-21_hd_followup_results.md): 점검을 기간에 맞춘 뒤 차이 0칸으로 통과. 실제 돈 장부 기준 줄(F0-4) +3.81(100만 원) · +3.86 – +3.90%p(1,000만 원), 짝 유지 +3.87 – +3.95, 31칸 모두 미체결 1% 미만. 주가 하한 $3 구분 안 됨, $1 2단계 +1.94 / +1.80 통과 아님, 거래대금 하한 완화는 100만 원 주문에서 약 −1%p(통과), 1,000만 원 주문 구분 안 됨. '커짐' 0 / 24칸 → 기준 필터 $5 · $100만을 바꿀 근거 없음(최적이라는 뜻 아님, ChatGPT 검토 G90–G94로 해석 문장을 좁힘). 새 증거 아님(같은 표본), 시험 횟수 +0, 2024년 보류.
+
+104. Control-account table (redesign round 1, R8 5-A; user go-ahead 2026-12-21 01:41 KST for the code and the
+    reproduction check): what a plain account earned after costs in the same ledger and cost table, and whether
+    leaving out the top 30% of idiosyncratic volatility (`screens._ivol`, ranked inside the eligible list)
+    changes it. Same 1994-2023 sample and a rule already seen in Stage M, so a condition check and not new
+    validation evidence; not counted in the trial log; no 2024 prices. Spec agreed with ChatGPT's review
+    (G95-G111) and frozen in docs/research/lab/2026-12-21_hd_base_design.md before any return was computed.
+    Lines: a SPY held; b/b' cap-weighted and c/c' equal-weighted over every candidate (fractional, quarterly
+    restore, diagnostics only); d/d' executable accounts of N slots of L (30 x 1M won main; 30 x 10M and
+    100 x 1M confirm only) in the fixed-slot ledger of decision 103, quarterly decisions, 1,000 paths, one
+    time-invariant priority order per path shared by d and d' (seed 20261221 + p), d' also sells a held name
+    that enters the excluded set; e the stored monthly H-D accounts as reference. Ordered verdict on d' - d
+    (first match): not gradable (reproduction fails or unfilled U1 > 5%) -> more risk (vol ratio > 1.15 or MDD
+    5 pp deeper) -> return improved (delta >= +1.0 pp, >= 950 wins, both halves > 0) -> risk only lowered
+    (delta > -1.0 pp and MDD 5 pp shallower or vol ratio <= 0.85) -> return worse -> not distinguishable.
+    Gate A7: the follow-up's monthly H-D picks through the new per-account slicing must give the stored base
+    row (0.1072882159677119) to 1e-9, else nothing runs. Runner lab/hd_base.py, Colab colab/hd_base.ipynb,
+    results on Drive lab_crsp/hd_base. The H-D lifetime diagnostic (5-B) waits for its own spec fix (G112).
