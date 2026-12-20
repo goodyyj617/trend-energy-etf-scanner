@@ -1700,3 +1700,11 @@ and run on the lab computer via Google Drive. Review: docs/research/lab/2026-10-
     cause inferred). Neither is judged and the d' - d statistics do not read SPY. Fixed as `VERSION = 2`
     (missing closes carried, count logged); ledger, slots, thresholds and seeds unchanged; the first run's
     publish files are kept as `*_v1.*` and the rerun records the largest change in the judged statistics.
+    Result (2026-12-21, 1,000 paths, memo docs/research/lab/2026-12-21_hd_base_results.md): A7 passed (4e-10).
+    Main setting (30 x 1M won): category 3 'risk only lowered' - delta +1.13 pp (826 wins, halves +2.09 /
+    +0.11), MDD 5.31 pp shallower (threshold 5.0), vol ratio 0.849 (threshold 0.85), d 9.91% / -58.9% vs d'
+    11.01% / -53.5%. Confirm settings split (30 x 10M same category; 100 x 1M not distinguishable at 948 wins,
+    4.99 pp, 0.856), so 'depends on size'; both risk thresholds were cleared narrowly. Same-ledger lines: SPY
+    10.04% / -55.2%, cap-weight 10.17% / -54.3% (excluded 10.50% / -50.3%), equal-weight 9.18% / -59.8%
+    (excluded 11.02% / -54.3%), stored monthly H-D full account 10.73% / -56.0%. Rerun changed the judged
+    statistics by at most 1.1e-8. Not new evidence; no setting or threshold is to be chosen from this.
