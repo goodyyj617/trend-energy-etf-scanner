@@ -1,0 +1,3 @@
+﻿event,name,raw_first_day_signals,episodes,merged_share,no_entry,ended_within_60,per_day_mean,per_day_median,per_day_q90,per_day_max,days,overlap_with_V6_within_5d,stage_g2_signals_1993_2023,overlap_with_V2_within_5d
+V2,5일 급등,129995,107520,0.1728912650486557,159,2002,14.347477982385909,9.0,31.0,488,7494,0.3113653273809524,127856,
+V6,수축 뒤 돌파,254199,175540,0.309438668130087,209,3983,23.424072591406457,16.0,53.0,403,7494,,250509,0.1573544491284038

@@ -1611,6 +1611,85 @@ and run on the lab computer via Google Drive. Review: docs/research/lab/2026-10-
     search) is a new decision for the user. Holdout closed, no DSR / PSR, trials +0 (74,174). Table
     workers 4 (about 22 GB each), not 6. Record: docs/research/lab/2026-11-11_stage_u_results.md.
 
+106. Event chartbook 01: observation, not a test (user direction reset 2026-12-21; user go 2026-12-21
+    15:48 KST; numbers 102-105 belong to the open PR #137). The user redefined the aggressive study
+    (basis document on Drive, "투자 연구 | 연구 방향 재정립 및 AI 협업 기준 (2026-12-21)"): start from looking
+    at price behaviour, no strategy / universe / threshold / backtest specification yet, and the old gates
+    (SPY-relative risk, MDD limits, 1% rule accounts) are not applied automatically. This entry records
+    what the first observation fixes before any output is seen. It adds no trial (trials +0), opens no
+    holdout (2024 is never loaded: rows after 2023-12-31 are dropped at read), and judges nothing.
+    - Trend Energy returns as an observation coordinate only. Decision 5 (the score and score breakout
+      are retired as signals) stands: r, ER and TE = r x ER (src/features.py formulas, windows 20 and 63)
+      are attached to events and drawn under the price so the shape of a path can be read; no entry,
+      exit or ranking rule uses them.
+    - Events are Stage G-2's, unchanged (decision 85): V2 `g_ret_z5` z 2.5 and V6
+      `g_contraction_break` q 20, first day, on the stored raw-basis `eligible_daily.parquet`
+      (decision 98; its known 21-day dollar-volume gap after three empty dates is not fixed). Event
+      days 1994-01-01 to the last day with 60 sessions of room before 2023-12-31. Stage G-2 answered
+      "buy the first day, sell by a registered rule"; this looks at what G-2 did not record: the gap to
+      the next open, the path after it, repeated signals, the daily number of candidates, and charts.
+    - Reference point = open of the session after the event (a measuring point, not a rule). Horizons
+      5 / 20 / 60 sessions: return, highest high, lowest low, day of the high, lowest low before the
+      high, series ended. First touch: +20% / -10% within 60 and +10% / -5% within 20. When both
+      levels are reached on the same day the day's open decides if it is already beyond a level;
+      otherwise the class is `same_day` (order unknown), reported on its own (user, 2026-12-21).
+    - Episodes: an event within 20 sessions of the same symbol's last kept event of that kind is merged.
+      Baseline: one random eligible name on the same day per episode (seed 20261221), measured the
+      same way. Cards per event: 8 random, 6 from the top 10% of the 60-day return each paired with
+      the bottom-10% episode nearest on (r20, ER20) (year within one, same size third when possible).
+      Blind cards draw nothing after the event day: no name or date, price indexed to 100 at the event
+      close, volume to its prior 50-day mean, x range ending at day 0, shuffled card numbers (user,
+      2026-12-21); a test changes the future and requires the same pixels.
+    - Per-stock rows and price charts stay in `private/` on the user's Drive (CRSP licence; the
+      repository is public). Only `public/` (counts, shares, quantiles, figures of aggregates) may be
+      committed. Runner lab/chartbook_study.py, notebook colab/chartbook_01.ipynb, memo
+      docs/research/lab/2026-12-21_chartbook_01_design.md. Exploratory: what is seen may change the
+      next question, and any such change is logged in the results memo.
+    - Result (user's Colab run on the real panel, 2026-12-21; memo
+      docs/research/lab/2026-12-21_chartbook_01_results.md, aggregate tables in
+      docs/research/lab/2026-12-21_chartbook_01/). Observation only, nothing judged. Episodes: V2
+      107,520 (129,995 first-day signals; median 9 a day), V6 175,540 (254,199; median 16 a day).
+      Gap to the next open: median 0.0%, 10-90% range -1.4% to +1.4% (V2), about the same as a random
+      eligible name that day. From the next open, 60-day return mean V2 +2.5% vs +2.9% for the
+      same-day random name, V6 +2.0% vs +1.8%; highest high within 60 sessions median +12.4% vs
+      +12.5% (V2). First touch +20% / -10% / 60: V2 22.9% / 48.4%, random 23.9% / 47.2%; V6 21.6% /
+      44.7%, random 22.2% / 46.2%; same-day (order unknown) 0.03% and 0.01% (0.38% and 0.08% for
+      +10% / -5% / 20). Of the events that reached a level, the upper one came first in about one
+      third everywhere (32.1%, 32.6%; random 33.6%, 32.5%; 28-35% across deciles of r20, ER20, TE20,
+      TE63), the value a driftless path gives for these levels (inference). r and TE sort how far a
+      name moves, not which way; the top r20 decile has the lowest 60-day median (V2 -0.3%, V6
+      -0.8%). At the same r20, higher ER20 means fewer touches both ways and a slightly higher median;
+      whether that is ER or recent volatility is not separated. Same direction as Stage G-2. One
+      figure (`direction.png`, drawn from the public tables by `direction_figure`) was added after
+      seeing the tables; no definition changed.
+    - Reading narrowed (user and ChatGPT review, 2026-12-22; numbers unchanged). (1) "One third" is
+      the value of a driftless model under specific conditions (continuous path, no time limit,
+      exits exactly at +20% / -10%) and the break-even of that fixed 2:1 payoff; it is not a proof
+      that trading these events has zero expected value (29-34% of events reach neither level,
+      and gap fills and costs are not in it). (2) The same-day random baseline is drawn with
+      replacement from all names eligible that day, so event names can be drawn; it is neither an
+      index nor a no-event baseline. (3) "r and TE did not sort direction" holds for V2 / V6 event
+      days, 20- and 63-day windows and the 60-day first touch; it is not extended to Trend Energy
+      as a whole. (4) Low ER means a large sum of absolute daily changes for the same net change;
+      that is not the same statement as a high standard deviation of returns, which was not
+      measured. (5) V6's small differences are kept as observations: 60-day mean +0.21pp [+0.06,
+      +0.36], lower level first -1.48pp [-1.82, -1.12] versus the same-day random name.
+    - Ended series and delisting (checked 2026-12-22 from code and stored aggregates, no rerun).
+      `measure` records the return to the last valid close when the series stops inside 60 sessions
+      and counts an event that stops before either level as `neither`. The panel adds one bar after
+      the last CRSP row at last close x (1 + DLRET) (missing DLRET: -30% for performance codes, else
+      0; lab/crsp.py), so that return includes the delisting return. Shares with no close on day
+      60: V2 1.86%, V6 2.27%, random 1.45% / 1.47%. Whatever class those events are given, the
+      share of upper-first among touched stays within 30-34% for events and random alike, so the
+      main reading holds; the small event-minus-random differences are of the same size as these
+      shares and cannot be confirmed for complete 60-day windows from the public tables alone
+      (recorded as a limit). `--stage report` now also writes the split (`paths_by_window`,
+      `touch_by_window`, `vs_baseline_complete`, `summary_window.md`) from the stored event table;
+      running it is optional.
+    - User, 2026-12-22: no further tuning of V2 / V6, no new event definition, no further backtest
+      for now; the user's judgement of the blind cards stays optional and is not a precondition of
+      later work; next is a side-by-side reading with the outcome-based observation (Gemini).
+
 ## Open decisions
 
 - final trend-filter definition;

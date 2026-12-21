@@ -90,6 +90,7 @@ CI(`.github/workflows/tests.yml`)는 PR마다 **Python 3.11**, pandas 2.2와 3.x
   `missed_study.py`(DECISIONS 82, Stage D): 20종목 계좌가 놓친 중소형 신호. 신호일 시총 순위 범위 {전체, 501–3000, 1001–3000} × 우선순위 {거래대금, 작은 종목 먼저, 무작위} × 비용 {20, 40bp}를 v2 신호표 replay로 계산(‘전체·거래대금·20bp’가 Stage C를 재현하는지 먼저 확인). 산 신호/놓친 신호, 10만·100만 달러 계좌의 주문 크기 대비 거래대금도 남긴다.
   `tail_study.py`(DECISIONS 85, Stage G-1): v2 신호표 전체의 꼬리 집중도(상위 1·2·5% 몫, 큰 승자 B50·B5R·B2S), 같은 구간 SPY·동일비중 대비 초과, 큰 승자의 신호일 특징 40개(AUC·십분위·신호/월 블록 위약). 서술 분석이라 시험 수에 넣지 않는다. 엔진을 다시 돌리지 않고 10분 안팎.
   `event_study.py`(DECISIONS 85, Stage G-2): 극단 이벤트 매수 V1–V6(`blocks.STAGE_G_ENTRIES`)의 신호표를 Stage C 방식으로 만들고 `tail_study`의 신호 단위 측정으로 E1–E9와 비교한다.
+  `chartbook_study.py`(DECISIONS 106, 사건 차트북 1호): 시험이 아니라 관찰 자료. G-2의 V2 · V6 첫날 신호를 1994–2023(2024년은 읽지 않음)에서 다시 찾아 20거래일 안의 반복을 묶고, 사건 다음 날 시가를 기준으로 갭 · 5/20/60일 경로 · '무엇이 먼저 왔나'(`first_touch`: 같은 날 두 기준에 닿아 순서를 알 수 없으면 `same_day`로 따로 셈)를 재고, 사건일의 r · ER · TE(`trend_energy` = `src/features.py` 공식, 관찰 좌표로만 씀 — 신호로 되살리지 않는다)를 붙인다. 같은 날 무작위 적격 종목이 기준선. 단계 `--stage detect,measure,report,cards`(종목 400개씩 조각, `_work/`에 중간 저장), `--dry`. `--stage report`만 주면 패널 없이 저장된 사건 표로 집계만 다시 낸다(60일을 다 관찰한 사건과 중간에 끝난 사건을 나눈 `*_by_window.csv` · `summary_window.md` 포함; 상장폐지 수익은 패널의 상장폐지 봉으로 이미 들어 있음). 결과 `private/`(종목별 표, 가린 차트북 · 결과가 보이는 차트북 PDF: 드라이브에만, **커밋 금지**)와 `public/`(집계표 · 그림 · summary.md). 가린 카드는 `card_window`의 `past`만 그린다(미래를 바꿔도 픽셀이 같다는 테스트). 실행은 Colab `colab/chartbook_01.ipynb`, 결과 드라이브 `lab_crsp/chartbook_01`. 실제 자료 결과(2026-12-21)는 `docs/research/lab/2026-12-21_chartbook_01_results.md`, 집계표 사본은 `docs/research/lab/2026-12-21_chartbook_01/`(`direction_figure`가 이 표만으로 방향 그림을 다시 그림).
   `pick_study.py`(DECISIONS 86, Stage H): E1–E9·V1–V6 대표 신호를 종목·날짜로 합쳐 1% 룰 비중(min(1% ÷ 손절폭, 10%))·거래 기여·특징 55개를 붙이고, 걷기식(해마다 1월, 청산 끝난 거래만) 로지스틱·순위 평균으로 고른 뒤 10종목 계좌(`replay_risk`: 위험 기준 크기, 20일 재진입 금지)와 종목 수 제한 없는 달력 시간 포트폴리오(`calendar_weighted`)로 평가한다. Stage C 매도에 고정 추가 블록을 붙일 때는 `stage_c_study.EXIT_EXTRA`·`EXIT_BREAKEVEN`을 쓴다.
   `h_diag.py`(Stage H 진단, 서술): H1 10종목 계좌를 다시 맞춰 날마다 기록(`replay_risk(log=)`)하고 비중·시총·베타·큰 승자·청산 사유를 기간별로 본다.
   `entry_study.py`(DECISIONS 87, Stage I): 매수 전략 15개를 각각 따로 1% 룰 10종목 계좌(무작위 순 100번)·종목 수 제한 없음으로 돌려 무작위 매수 E0(`blocks.ALL_BLOCKS["g_random"]`, 앱 메뉴에는 없음, 종목·일 1%, 씨앗 5개)와 SPY에 견준다.
@@ -197,6 +198,8 @@ CI(`.github/workflows/tests.yml`)는 PR마다 **Python 3.11**, pandas 2.2와 3.x
 
 ## 확정된 연구 방법론 (상세: `docs/research/trend_v2/DECISIONS.md` 19번 이후, 목표: `CHARTER.md`)
 
+**2026-12-21 방향 재정립(사용자):** 아래 기준(SPY 대비 Gate, 낙폭 15% 맞춤, 1% 룰 계좌 등)은 그때까지의 연구에 쓴 것이고 과거 실험의 재현 · 비교용으로 남긴다. 새 공격적 투자 연구(미국 주식, 가격 움직임 관찰에서 출발)에는 **자동으로 적용하지 않는다.** 전략 · 유니버스 · 성과 문턱은 아직 정하지 않았다. 기준 문서는 Drive 「투자 연구 | 연구 방향 재정립 및 AI 협업 기준 (2026-12-21)」, 첫 작업은 DECISIONS 106(사건 차트북 1호). 보류 구간(2024년 이후)을 쓰지 않는 것과 CRSP 원자료를 저장소에 올리지 않는 것은 그대로다.
+
 - 2026-10-22부터 탐색의 주 기준은 **종목별 단독 시험**(`lab/single.py`, DECISIONS 67)이다: 종목마다 전략 vs 그 종목 보유, 그리고 매매 기록 포트폴리오 vs SPY(+국채 혼합). 포트폴리오 단위 결과는 비교용으로 함께 본다. 거래 단위 지표는 보조.
 - 개별 종목 유니버스는 CRSP 시점별 시총 상위 1,000(DECISIONS 70)이다. 현재 지수 구성 종목만 쓰면 생존 편향이 커지므로 쓰지 않는다.
 - 강건성 판정에 **가중 합산 점수를 쓰지 않는다.** 판정은 Gate(통과/탈락)와 구조적 기준(영역, 이웃, LOYO), 사전식 정렬로만 한다.
@@ -210,5 +213,5 @@ CI(`.github/workflows/tests.yml`)는 PR마다 **Python 3.11**, pandas 2.2와 3.x
 - 사용자 목표는 "레버리지 없이 수익 최대·낙폭 최소"다. 탐색 기준은 낙폭 15% 맞춤 수익이 SPY+국채 혼합보다 높은지(`lab/target.py`, DECISIONS 64)와 3년 롤링 구간 승률(65)이다.
 - 고정 보유기간 청산과 전량 고정 목표가 청산은 쓰지 않는다(CHARTER). 단, 사용자 결정으로 조건부 시간 손절(`time_stop`: N일 뒤 진입가 이하일 때만)과 1회 부분 익절(`take_profit_pct`: +X%에 50% 매도)은 허용한다(DECISIONS 73).
 - 블록은 가격·거래량과 최소한의 파생 지표로 시작한다. ETF 우선, 개별 종목은 yfinance 경로로(생존 편향 경고 유지).
-- 기존 trend-energy score(0.65·TE63 + 0.35·TE126)와 score breakout은 연구 경로에서 폐기됐다. 되살리지 않는다.
+- 기존 trend-energy score(0.65·TE63 + 0.35·TE126)와 score breakout은 연구 경로에서 폐기됐다. 되살리지 않는다. 단, r · ER · TE를 가격 경로의 모양을 읽는 **관찰 좌표**로 쓰는 것은 한다(DECISIONS 106, 신호 · 순위 규칙으로는 쓰지 않음).
 - 결과는 표본 내(in-sample) 연구다. 스냅샷 유니버스가 현재 AUM 기준이라 생존 편향이 있다. 결과를 "승인"이나 "실거래 가능"으로 표현하지 않는다.
