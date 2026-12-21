@@ -1662,6 +1662,33 @@ and run on the lab computer via Google Drive. Review: docs/research/lab/2026-10-
       whether that is ER or recent volatility is not separated. Same direction as Stage G-2. One
       figure (`direction.png`, drawn from the public tables by `direction_figure`) was added after
       seeing the tables; no definition changed.
+    - Reading narrowed (user and ChatGPT review, 2026-12-22; numbers unchanged). (1) "One third" is
+      the value of a driftless model under specific conditions (continuous path, no time limit,
+      exits exactly at +20% / -10%) and the break-even of that fixed 2:1 payoff; it is not a proof
+      that trading these events has zero expected value (29-34% of events reach neither level,
+      and gap fills and costs are not in it). (2) The same-day random baseline is drawn with
+      replacement from all names eligible that day, so event names can be drawn; it is neither an
+      index nor a no-event baseline. (3) "r and TE did not sort direction" holds for V2 / V6 event
+      days, 20- and 63-day windows and the 60-day first touch; it is not extended to Trend Energy
+      as a whole. (4) Low ER means a large sum of absolute daily changes for the same net change;
+      that is not the same statement as a high standard deviation of returns, which was not
+      measured. (5) V6's small differences are kept as observations: 60-day mean +0.21pp [+0.06,
+      +0.36], lower level first -1.48pp [-1.82, -1.12] versus the same-day random name.
+    - Ended series and delisting (checked 2026-12-22 from code and stored aggregates, no rerun).
+      `measure` records the return to the last valid close when the series stops inside 60 sessions
+      and counts an event that stops before either level as `neither`. The panel adds one bar after
+      the last CRSP row at last close x (1 + DLRET) (missing DLRET: -30% for performance codes, else
+      0; lab/crsp.py), so that return includes the delisting return. Shares with no close on day
+      60: V2 1.86%, V6 2.27%, random 1.45% / 1.47%. Whatever class those events are given, the
+      share of upper-first among touched stays within 30-34% for events and random alike, so the
+      main reading holds; the small event-minus-random differences are of the same size as these
+      shares and cannot be confirmed for complete 60-day windows from the public tables alone
+      (recorded as a limit). `--stage report` now also writes the split (`paths_by_window`,
+      `touch_by_window`, `vs_baseline_complete`, `summary_window.md`) from the stored event table;
+      running it is optional.
+    - User, 2026-12-22: no further tuning of V2 / V6, no new event definition, no further backtest
+      for now; the user's judgement of the blind cards stays optional and is not a precondition of
+      later work; next is a side-by-side reading with the outcome-based observation (Gemini).
 
 ## Open decisions
 

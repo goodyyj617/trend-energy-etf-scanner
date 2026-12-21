@@ -443,6 +443,51 @@ def table_er_within_r(ev: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+WINDOW_FULL, WINDOW_ENDED = "60일 다 관찰", "60일째 종가 없음"
+
+
+def table_window(ev: pd.DataFrame) -> pd.DataFrame:
+    """Path measures split by whether the 60th day has a close (2026-12-22 check, same events, nothing re-measured).
+
+    'ended60' is "no close on day 60": almost always a series that ended (the panel's delisting bar is its last
+    close, so ret60 of such an event already holds the delisting return), rarely a single missing close."""
+    ok = ev[ev["entry_ok"]]
+    rows = []
+    for (kind, window), g in ok.groupby(["kind", "window"]):
+        rows.append({"kind": kind, "window": window, "n": len(g), "share_of_kind": len(g) / max((ok["kind"] == kind).sum(), 1),
+                     "ret20_mean": g["ret20"].mean(), "ret60_mean": g["ret60"].mean(), "ret60_median": g["ret60"].median(),
+                     "ret60_q10": g["ret60"].quantile(0.1), "ret60_q90": g["ret60"].quantile(0.9),
+                     "up60_median": g["up60"].median(), "down60_median": g["down60"].median()})
+    return pd.DataFrame(rows)
+
+
+def write_window_summary(tables: dict, path: Path) -> None:
+    w, tch, vs = tables["paths_by_window"], tables["touch_by_window"], tables["vs_baseline_complete"]
+    who = lambda k: f"{k} {EVENTS[k][2]}" if k in EVENTS else f"{k[2:]} 같은 날 무작위"
+    lines = ["# 60일을 다 관찰한 사건과 중간에 끝난 사건 (집계만)", "",
+             "'60일째 종가 없음'은 대부분 60거래일 안에 가격 시계열이 끝난 사건입니다. 패널은 마지막 거래일 다음 날에 "
+             "상장폐지 수익을 반영한 봉 하나를 두므로, 이 사건의 60일 수익률은 그 봉까지의 수익률입니다.", "",
+             "| 대상 | 구분 | 건수 | 비율 | 20일 평균 | 60일 평균 | 60일 중앙 | 60일 하위 10% | 60일 상위 10% |", "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
+    for _, r in w.iterrows():
+        lines.append(f"| {who(r['kind'])} | {r['window']} | {int(r['n']):,} | {_share(r['share_of_kind'])} | {_pct(r['ret20_mean'])} | "
+                     f"{_pct(r['ret60_mean'])} | {_pct(r['ret60_median'])} | {_pct(r['ret60_q10'])} | {_pct(r['ret60_q90'])} |")
+    lines += ["", "## 무엇이 먼저 왔나", "", "| 대상 | 구분 | 기준 | 건수 | 상승 기준 먼저 | 하락 기준 먼저 | 같은 날 (순서 불명) | 둘 다 닿지 않음 | 닿은 것 중 상승 먼저 |",
+              "|---|---|---|---:|---:|---:|---:|---:|---:|"]
+    for _, r in tch.iterrows():
+        touched = r["up_first"] + r["down_first"]
+        lines.append(f"| {who(r['kind'])} | {r['window']} | {r['rule']} | {int(r['n']):,} | {_share(r['up_first'])} | {_share(r['down_first'])} | "
+                     f"{_share(r['same_day'])} | {_share(r['neither'])} | {_share(r['up_first'] / touched if touched > 0 else np.nan)} |")
+    lines += ["", "## 60일을 다 관찰한 사건만: 같은 날 무작위와의 차이 (날짜 단위 부트스트랩 95% 구간)", "",
+              "| 사건 | 측정 | 사건 | 무작위 | 차이 | 95% 구간 |", "|---|---|---:|---:|---:|---|"]
+    name = {"ret20": "20일 뒤 수익률 평균", "ret60": "60일 뒤 수익률 평균", "up_first_t60": "+20% 먼저 비율", "down_first_t60": "−10% 먼저 비율"}
+    for _, r in vs.iterrows():
+        lines.append(f"| {r['event']} | {name[r['measure']]} | {_pct(r['event_mean'])} | {_pct(r['baseline_mean'])} | {_pct(r['difference'], 2)}p | "
+                     f"{_pct(r['ci_low'], 2)}p – {_pct(r['ci_high'], 2)}p |")
+    lines += ["", "사건과 무작위 종목을 각각 '60일 다 관찰'로 좁힌 비교입니다. 끝까지 남았는지는 나중에야 아는 정보이므로 "
+              "이 표는 민감도 확인용이고, 살 때 쓸 수 있는 조건이 아닙니다.", ""]
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
 def stage_report(out: Path, log=print) -> None:
     private, public = out / "private", out / "public"
     public.mkdir(parents=True, exist_ok=True)
@@ -459,6 +504,10 @@ def stage_report(out: Path, log=print) -> None:
               "er_within_r": table_er_within_r(ev)}
     if "size" in ev:
         tables["touch_by_size"] = table_touch(ev, "size")
+    ev["window"] = np.where(ev["ended60"].astype(bool), WINDOW_ENDED, WINDOW_FULL)
+    tables["paths_by_window"] = table_window(ev)
+    tables["touch_by_window"] = table_touch(ev, "window")
+    tables["vs_baseline_complete"] = bootstrap_vs_baseline(ev[~ev["ended60"].astype(bool)])
     per_year = ev[ev["kind"].isin(list(EVENTS))].assign(year=pd.DatetimeIndex(ev.loc[ev["kind"].isin(list(EVENTS)), "date"]).year)
     tables["counts_by_year"] = per_year.groupby(["kind", "year"]).size().unstack(0).fillna(0).astype(int).reset_index()
     for name, t in tables.items():
@@ -468,6 +517,7 @@ def stage_report(out: Path, log=print) -> None:
             "first_event_day": str(pd.Timestamp(ev["date"].min()).date()), "last_event_day": str(pd.Timestamp(ev["date"].max()).date())}
     (public / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     write_summary(tables, meta, public / "summary.md")
+    write_window_summary(tables, public / "summary_window.md")
     try:
         write_figures(ev, tables, public / "figures")
         direction_figure(public, public / "figures")
@@ -943,9 +993,12 @@ def main(argv: list[str] | None = None) -> None:
         panel_dir = synthetic_panel(out / "_synthetic")
         eligible, START, MIN_CELL = panel_dir / "eligible_daily.parquet", "2019-01-01", 3
     else:
-        if not a.panel or not a.eligible:
-            ap.error("--panel과 --eligible이 필요합니다 (--dry가 아니면).")
-        panel_dir, eligible = Path(a.panel), Path(a.eligible)
+        if set(a.stage.split(",")) == {"report"}:  # 집계만 다시: 저장된 사건 표만 읽는다
+            panel_dir = eligible = None
+        elif not a.panel or not a.eligible:
+            ap.error("--panel과 --eligible이 필요합니다 (--dry나 --stage report가 아니면).")
+        else:
+            panel_dir, eligible = Path(a.panel), Path(a.eligible)
     try:
         for stage in a.stage.split(","):
             t0 = time.time()

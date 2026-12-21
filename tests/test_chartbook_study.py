@@ -163,6 +163,18 @@ def test_dry_pipeline_public_outputs_have_no_stock_rows(tmp_path):
     ev = pd.read_parquet(out / "private" / "events.parquet")
     assert {"symbol", "t", "gap", "ret60", "t60", "te20", "er20"} <= set(ev.columns)
     assert pd.DatetimeIndex(ev["date"]).max() <= pd.Timestamp(cb.END)
+    # 60일을 다 관찰한 사건과 중간에 끝난 사건을 나눈 표: 두 구분의 건수 합 = 전체, 비율 합 = 1
+    win = pd.read_csv(out / "public" / "paths_by_window.csv", encoding="utf-8-sig")
+    assert set(win["window"]) <= {cb.WINDOW_FULL, cb.WINDOW_ENDED}
+    whole = touch[touch["rule"].str.contains("60일")].set_index("kind")["n"]
+    pd.testing.assert_series_equal(win.groupby("kind")["n"].sum(), whole, check_names=False)
+    tw = pd.read_csv(out / "public" / "touch_by_window.csv", encoding="utf-8-sig")
+    np.testing.assert_allclose(tw[["up_first", "down_first", "same_day", "neither"]].sum(axis=1), 1.0)
+    assert (out / "public" / "summary_window.md").exists()
+    # 집계만 다시 돌릴 때는 패널이 필요 없고(저장된 사건 표만 읽음) 같은 표가 나온다
+    before = (out / "public" / "touch.csv").read_bytes()
+    cb.main(["--out", str(out), "--stage", "report"])
+    assert (out / "public" / "touch.csv").read_bytes() == before
 
 
 def test_committed_public_tables_hold_aggregates_only():
