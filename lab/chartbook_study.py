@@ -470,6 +470,7 @@ def stage_report(out: Path, log=print) -> None:
     write_summary(tables, meta, public / "summary.md")
     try:
         write_figures(ev, tables, public / "figures")
+        direction_figure(public, public / "figures")
     except ImportError:  # 표와 요약은 matplotlib 없이도 나온다
         log("matplotlib이 없어 그림은 건너뜁니다.")
     log(f"집계표 {len(tables)}개, 그림, summary.md → {public}")
@@ -683,6 +684,39 @@ def write_figures(ev: pd.DataFrame, tables: dict, folder: Path) -> None:
             ax.set_title(f"{kind} {EVENTS[kind][2]}: {title} (60일)", loc="left")
         fig.tight_layout()
         _save(fig, folder / f"deciles_{kind}.png")
+
+
+def direction_figure(public: Path, folder: Path) -> None:
+    """Of the events that reached either level (t60), the share that reached the upper one first, by decile of
+    each event-day coordinate. Reads the public tables only, so it can be redrawn from the committed copies.
+    A path with no drift gives lower/(upper + lower) = 1/3 for +20% / -10%, drawn as the reference."""
+    plt = _plt()
+    dec = pd.read_csv(public / "deciles.csv", encoding="utf-8-sig")
+    touch = pd.read_csv(public / "touch.csv", encoding="utf-8-sig")
+    up, down = TOUCH["t60"][1], -TOUCH["t60"][2]
+    feat = [("r20", "수익률 r20", BLUE), ("er20", "효율 ER20", ORANGE), ("te20", "TE20", AQUA), ("te63", "TE63", YELLOW)]
+    kinds = list(EVENTS)
+    fig, axes = plt.subplots(1, len(kinds), figsize=(6.2 * len(kinds), 4.0), squeeze=False)
+    for ax, kind in zip(axes[0], kinds):
+        d = dec[dec["event"] == kind]
+        for f, name, color in feat:
+            s = d[d["feature"] == f].sort_values("decile")
+            if len(s):
+                ax.plot(s["decile"], 100 * s["up_first"] / (s["up_first"] + s["down_first"]), color=color, linewidth=2,
+                        marker="o", markersize=4, label=name)
+        ax.axhline(100 * down / (up + down), color=INK, linewidth=1, linestyle=(0, (4, 3)), label="흐름 없는 경로 (1/3)")
+        b = touch[(touch["kind"] == f"B_{kind}") & touch["rule"].str.contains("60")]
+        if len(b):
+            y = 100 * float(b["up_first"].iloc[0] / (b["up_first"].iloc[0] + b["down_first"].iloc[0]))
+            ax.axhline(y, color=NEUTRAL, linewidth=1.6, label=f"같은 날 무작위 ({y:.1f}%)")
+        ax.set_ylim(0, 50)
+        ax.set_xticks(range(1, 11))
+        ax.set_xlabel("사건일 값의 십분위 (1 = 가장 낮음, 10 = 가장 높음)")
+        ax.set_ylabel("기준에 닿은 사건 중 +20%가 먼저인 비율 %")
+        ax.set_title(f"{kind} {EVENTS[kind][2]}: 방향 (닿은 사건 중 상승 기준이 먼저, 60일)", loc="left")
+        ax.legend(frameon=False, loc="lower right", ncol=2, fontsize=8.5)
+    fig.tight_layout()
+    _save(fig, folder / "direction.png")
 
 
 # --------------------------------------------------------------------------- cards

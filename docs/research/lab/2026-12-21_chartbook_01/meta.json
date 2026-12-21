@@ -1,0 +1,33 @@
+{
+ "events": {
+  "V2": {
+   "block": "g_ret_z5",
+   "value": 2.5,
+   "name": "5일 급등"
+  },
+  "V6": {
+   "block": "g_contraction_break",
+   "value": 20,
+   "name": "수축 뒤 돌파"
+  }
+ },
+ "start": "1994-01-01",
+ "end": "2023-12-31",
+ "post": 60,
+ "touch": {
+  "t60": [
+   60,
+   0.2,
+   -0.1
+  ],
+  "t20": [
+   20,
+   0.1,
+   -0.05
+  ]
+ },
+ "episode_gap": 20,
+ "seed": 20261221,
+ "first_event_day": "1994-01-03",
+ "last_event_day": "2023-10-03"
+}

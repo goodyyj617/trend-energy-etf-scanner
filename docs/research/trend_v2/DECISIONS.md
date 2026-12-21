@@ -1645,6 +1645,23 @@ and run on the lab computer via Google Drive. Review: docs/research/lab/2026-10-
       committed. Runner lab/chartbook_study.py, notebook colab/chartbook_01.ipynb, memo
       docs/research/lab/2026-12-21_chartbook_01_design.md. Exploratory: what is seen may change the
       next question, and any such change is logged in the results memo.
+    - Result (user's Colab run on the real panel, 2026-12-21; memo
+      docs/research/lab/2026-12-21_chartbook_01_results.md, aggregate tables in
+      docs/research/lab/2026-12-21_chartbook_01/). Observation only, nothing judged. Episodes: V2
+      107,520 (129,995 first-day signals; median 9 a day), V6 175,540 (254,199; median 16 a day).
+      Gap to the next open: median 0.0%, 10-90% range -1.4% to +1.4% (V2), about the same as a random
+      eligible name that day. From the next open, 60-day return mean V2 +2.5% vs +2.9% for the
+      same-day random name, V6 +2.0% vs +1.8%; highest high within 60 sessions median +12.4% vs
+      +12.5% (V2). First touch +20% / -10% / 60: V2 22.9% / 48.4%, random 23.9% / 47.2%; V6 21.6% /
+      44.7%, random 22.2% / 46.2%; same-day (order unknown) 0.03% and 0.01% (0.38% and 0.08% for
+      +10% / -5% / 20). Of the events that reached a level, the upper one came first in about one
+      third everywhere (32.1%, 32.6%; random 33.6%, 32.5%; 28-35% across deciles of r20, ER20, TE20,
+      TE63), the value a driftless path gives for these levels (inference). r and TE sort how far a
+      name moves, not which way; the top r20 decile has the lowest 60-day median (V2 -0.3%, V6
+      -0.8%). At the same r20, higher ER20 means fewer touches both ways and a slightly higher median;
+      whether that is ER or recent volatility is not separated. Same direction as Stage G-2. One
+      figure (`direction.png`, drawn from the public tables by `direction_figure`) was added after
+      seeing the tables; no definition changed.
 
 ## Open decisions
 

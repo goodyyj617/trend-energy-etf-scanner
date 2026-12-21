@@ -1,6 +1,8 @@
 """사건 차트북 1호 (lab/chartbook_study.py, DECISIONS 106): 가짜 자료로만 확인한다."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -161,3 +163,25 @@ def test_dry_pipeline_public_outputs_have_no_stock_rows(tmp_path):
     ev = pd.read_parquet(out / "private" / "events.parquet")
     assert {"symbol", "t", "gap", "ret60", "t60", "te20", "er20"} <= set(ev.columns)
     assert pd.DatetimeIndex(ev["date"]).max() <= pd.Timestamp(cb.END)
+
+
+def test_committed_public_tables_hold_aggregates_only():
+    """The repository is public: the committed copy of the real-data run holds aggregate tables only, and the
+    direction figure can be redrawn from them."""
+    folder = Path(__file__).resolve().parents[1] / "docs" / "research" / "lab" / "2026-12-21_chartbook_01"
+    files = sorted(folder.glob("*.csv"))
+    assert {f.name for f in files} >= {"counts.csv", "paths.csv", "touch.csv", "deciles.csv", "rer_grid.csv"}
+    for f in files:
+        cols = set(pd.read_csv(f, nrows=1, encoding="utf-8-sig").columns)
+        assert not cols & {"symbol", "permno", "date", "t", "name_at_event", "card"}, f.name
+    touch = pd.read_csv(folder / "touch.csv", encoding="utf-8-sig")
+    np.testing.assert_allclose(touch[["up_first", "down_first", "same_day", "neither"]].sum(axis=1), 1.0)
+    assert touch["same_day"].max() < 0.01          # 순서 불명은 따로 세고, 전체의 1% 미만이다
+
+
+def test_direction_figure_from_public_tables(tmp_path):
+    pytest.importorskip("matplotlib")
+    folder = Path(__file__).resolve().parents[1] / "docs" / "research" / "lab" / "2026-12-21_chartbook_01"
+    cb.direction_figure(folder, tmp_path)
+    assert (tmp_path / "direction.png").stat().st_size > 10_000
+
