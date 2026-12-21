@@ -1611,6 +1611,41 @@ and run on the lab computer via Google Drive. Review: docs/research/lab/2026-10-
     search) is a new decision for the user. Holdout closed, no DSR / PSR, trials +0 (74,174). Table
     workers 4 (about 22 GB each), not 6. Record: docs/research/lab/2026-11-11_stage_u_results.md.
 
+106. Event chartbook 01: observation, not a test (user direction reset 2026-12-21; user go 2026-12-21
+    15:48 KST; numbers 102-105 belong to the open PR #137). The user redefined the aggressive study
+    (basis document on Drive, "투자 연구 | 연구 방향 재정립 및 AI 협업 기준 (2026-12-21)"): start from looking
+    at price behaviour, no strategy / universe / threshold / backtest specification yet, and the old gates
+    (SPY-relative risk, MDD limits, 1% rule accounts) are not applied automatically. This entry records
+    what the first observation fixes before any output is seen. It adds no trial (trials +0), opens no
+    holdout (2024 is never loaded: rows after 2023-12-31 are dropped at read), and judges nothing.
+    - Trend Energy returns as an observation coordinate only. Decision 5 (the score and score breakout
+      are retired as signals) stands: r, ER and TE = r x ER (src/features.py formulas, windows 20 and 63)
+      are attached to events and drawn under the price so the shape of a path can be read; no entry,
+      exit or ranking rule uses them.
+    - Events are Stage G-2's, unchanged (decision 85): V2 `g_ret_z5` z 2.5 and V6
+      `g_contraction_break` q 20, first day, on the stored raw-basis `eligible_daily.parquet`
+      (decision 98; its known 21-day dollar-volume gap after three empty dates is not fixed). Event
+      days 1994-01-01 to the last day with 60 sessions of room before 2023-12-31. Stage G-2 answered
+      "buy the first day, sell by a registered rule"; this looks at what G-2 did not record: the gap to
+      the next open, the path after it, repeated signals, the daily number of candidates, and charts.
+    - Reference point = open of the session after the event (a measuring point, not a rule). Horizons
+      5 / 20 / 60 sessions: return, highest high, lowest low, day of the high, lowest low before the
+      high, series ended. First touch: +20% / -10% within 60 and +10% / -5% within 20. When both
+      levels are reached on the same day the day's open decides if it is already beyond a level;
+      otherwise the class is `same_day` (order unknown), reported on its own (user, 2026-12-21).
+    - Episodes: an event within 20 sessions of the same symbol's last kept event of that kind is merged.
+      Baseline: one random eligible name on the same day per episode (seed 20261221), measured the
+      same way. Cards per event: 8 random, 6 from the top 10% of the 60-day return each paired with
+      the bottom-10% episode nearest on (r20, ER20) (year within one, same size third when possible).
+      Blind cards draw nothing after the event day: no name or date, price indexed to 100 at the event
+      close, volume to its prior 50-day mean, x range ending at day 0, shuffled card numbers (user,
+      2026-12-21); a test changes the future and requires the same pixels.
+    - Per-stock rows and price charts stay in `private/` on the user's Drive (CRSP licence; the
+      repository is public). Only `public/` (counts, shares, quantiles, figures of aggregates) may be
+      committed. Runner lab/chartbook_study.py, notebook colab/chartbook_01.ipynb, memo
+      docs/research/lab/2026-12-21_chartbook_01_design.md. Exploratory: what is seen may change the
+      next question, and any such change is logged in the results memo.
+
 ## Open decisions
 
 - final trend-filter definition;
