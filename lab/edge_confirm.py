@@ -302,7 +302,7 @@ def write_figures(public: Path, folder: Path, before: Path | None = None) -> Non
                 continue
             v, lo, hi = 100 * t.loc[k, ["difference", "low", "high"]].astype(float)
             ax.errorbar(v, i + dy, xerr=[[v - lo], [hi - v]], fmt="o", color=color, linewidth=2, markersize=6, label=label if i == 0 else None)
-            ax.annotate(f"{v:+.2f}", (hi, i + dy), xytext=(6, 0), textcoords="offset points", va="center", fontsize=9, color=color)
+            ax.annotate(f"{v:+.2f}", (hi, i + dy), xytext=(6, 0), textcoords="offset points", va="center", fontsize=9, color=color, bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
     ax.axvline(0, color=INK, linewidth=1)
     ax.set_yticks(range(3), names.values())
     ax.invert_yaxis()
@@ -314,21 +314,21 @@ def write_figures(public: Path, folder: Path, before: Path | None = None) -> Non
 
     e = read("effects")
     e = e[e["kind"] == "상대"]
-    looks = ["전체"] + [x[0] for x in ERAS] + [x[0] for x in CAPS]
-    fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.2), sharey=True)
+    looks = ["전체"] + [x[0] for x in ERAS] + [x[0] for x in CAPS] + [x[0] for x in MONEY]
+    fig, axes = plt.subplots(1, 3, figsize=(13.5, 5.4), sharey=True)
     for ax, k in zip(axes, QUESTIONS):
         for dy, h, color in ((-0.22, 5, LIGHT), (0, 20, BLUE), (0.22, 60, INK)):
             g = e[(e["question"] == k) & (e["h"] == h)].set_index("look").reindex(looks)
             v, lo, hi = (100 * g[c].to_numpy(float) for c in ("difference", "low", "high"))
             ax.errorbar(v, np.arange(len(g)) + dy, xerr=np.array([v - lo, hi - v]), fmt="o", color=color, linewidth=1.5, markersize=4, label=f"{h}거래일")
         ax.axvline(0, color=INK, linewidth=1)
-        ax.axhline(0.5, color=GREY, linewidth=0.6)
-        ax.axhline(3.5, color=GREY, linewidth=0.6)
+        for edge in (0.5, 3.5, 7.5):
+            ax.axhline(edge, color=GREY, linewidth=0.6)
         ax.set_title(names[k].replace("\n", " ") if k == "Q3" else names[k].replace("\n", ": "), loc="left", fontsize=9)
         ax.set_xlabel("%p (95% 구간)")
     axes[0].set_yticks(range(len(looks)), looks)
     axes[0].invert_yaxis()
-    axes[0].legend(frameon=False, fontsize=8)
+    axes[0].legend(frameon=False, fontsize=8, loc="upper right", bbox_to_anchor=(-0.02, 0))
     fig.tight_layout()
     fig.savefig(folder / "effects.png", dpi=130)
     plt.close(fig)
@@ -349,7 +349,7 @@ def write_figures(public: Path, folder: Path, before: Path | None = None) -> Non
         ax.set_title({"Q1": "Q1 초기 +20% 확인 뒤", "Q2": "Q2 첫 -10% 조정 뒤", "Q3": "Q3 +10% 날 뒤, 52주 고가까지 거리별"}[k], loc="left")
         ax.set_xlabel("이후 20거래일 절대 수익률 (%, 양 끝은 ±50% 밖)")
         ax.set_ylim(0, 1.45 * 100 * d["share"].max())
-        ax.legend(frameon=False, fontsize=7.5, loc="upper left")
+        ax.legend(framealpha=1, edgecolor="none", fontsize=7.5, loc="upper left")
     axes[0].set_ylabel("후보 중 비율 (%)")
     fig.tight_layout()
     fig.savefig(folder / "spread.png", dpi=130)
