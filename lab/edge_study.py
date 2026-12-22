@@ -21,8 +21,7 @@ One clock: entry = the normal open (volume above zero) of the next session, clos
 that ends keeps its last close (delisting return included). `rel` = minus the mean of all eligible names of the same
 day and the same fifth of 60-day volatility on the same clock.
 
-`--confirm` asks three pre-written questions (`questions`) of the other nine groups. It is the single confirmation
-described in docs/research/lab/2026-12-22_edge_01.md and needs the user's approval first. `--rehearse` = group 0.
+The three questions this left were asked once of the other nine groups by lab/edge_confirm.py (C-06).
 
 Output: out/public = counts, means, intervals (no symbol). Nothing per stock is written.
 """
@@ -72,7 +71,7 @@ def lag(x: np.ndarray, n: int) -> np.ndarray:
 class Board:
     """Everything that is needed as sessions x symbols, float32."""
 
-    def __init__(self, p: Prices, high: np.ndarray, low: np.ndarray, vol: np.ndarray, fifth: np.ndarray):
+    def __init__(self, p: Prices, high: np.ndarray, low: np.ndarray, vol: np.ndarray, fifth: np.ndarray, hindsight: bool = False):
         self.p, self.high, self.low, self.vol, self.fifth = p, high, low, vol, fifth
         T = len(p.dates)
         self.T = T
@@ -91,8 +90,13 @@ class Board:
                 self.up[h] = lag(roll(self.c, h, "max"), -h) / entry - 1
                 self.dn[h] = lag(roll(self.c, h, "min"), -h) / entry - 1
         self.start = int(np.searchsorted(p.dates, pd.Timestamp(bm.START)))
-        self.live = p.eligible & (fifth > 0) & np.isfinite(self.fwd[60])     # one common sample for the three windows
-        self.live[:self.start] = False
+        # signal = what could be known at the close of the day: events, their spacing and every ranking are decided on it.
+        # live = signal with an outcome (normal open next session, 60 sessions left): only averages use it (G134).
+        self.signal = p.eligible & (fifth > 0)
+        self.signal[:self.start] = False
+        self.live = self.signal & np.isfinite(self.fwd[60])                  # one common sample for the three windows
+        if hindsight:                                                        # the rule before G134, to count what it changed
+            self.signal = self.live
         self.mean = {h: self.cell_mean(self.fwd[h]) for h in H}
         d = p.dates
         self.quarter, self.year = np.asarray(d.year * 4 + d.quarter), np.asarray(d.year)
@@ -115,6 +119,12 @@ class Board:
             d |= {f"ret{h}": self.fwd[h][t, col], f"rel{h}": self.rel(h, t, col), f"up{h}": self.up[h][t, col], f"dn{h}": self.dn[h][t, col]}
         d["gone"] = (self.last[col] < self.T - 1) & (self.last[col] - t <= GONE)
         return pd.DataFrame(d)
+
+    def why_not(self, t: np.ndarray, col: np.ndarray) -> np.ndarray:
+        """Why a signal has no outcome ("" = it has one)."""
+        nxt = np.minimum(t + 1, self.T - 1)
+        return np.select([self.live[t, col], t + 60 > self.T - 1, self.last[col] <= t + 1, ~self.normal[nxt, col]],
+                         ["", "2023년 말까지 60거래일이 안 남음", "다음 거래일 전에 시계열이 끝남", "다음 거래일에 거래 또는 시가 없음"], "기타")
 
 
 def spaced_mask(hit: np.ndarray, gap: int = GAP) -> np.ndarray:
@@ -332,16 +342,17 @@ def table_touch(b: Board, x: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataF
 
 def beside(b: Board, x: np.ndarray, t: np.ndarray, col: np.ndarray, k: int = 3) -> dict:
     """Return minus the mean of the eligible names of the same day, volatility fifth and third of `x`: what an event adds
-    to the position it is in."""
-    tt, cc = np.nonzero(b.live)
+    to the position it is in. Thirds are ranks among all signals of the day, the mean needs an outcome. The name itself
+    and other names with an event that day belong to the mean."""
+    tt, cc = np.nonzero(b.signal)
     cell = tt.astype("int64") * 10 + b.fifth[tt, cc]
-    part = np.zeros(b.live.shape, "int8")
+    part = np.zeros(b.signal.shape, "int8")
     part[tt, cc] = thirds_in(x[tt, cc], cell, k)
     out, mine = {}, part[t, col]
     key = cell * 10 + part[tt, cc]
     want = (t.astype("int64") * 10 + b.fifth[t, col]) * 10 + mine
     for h in H:
-        g = pd.Series(b.fwd[h][tt, cc].astype("float64")).groupby(key).agg(["mean", "count"])
+        g = pd.Series(np.where(b.live[tt, cc], b.fwd[h][tt, cc], np.nan).astype("float64")).groupby(key).agg(["mean", "count"])
         m = g["mean"].where(g["count"] >= 5).reindex(want).to_numpy()
         out[h] = np.where(mine > 0, b.fwd[h][t, col] - m, np.nan)
     return out
@@ -371,12 +382,14 @@ DAY_FEATURES = {"size": "그날 상승폭 / 평소 변동성", "clv": "종가 �
                 "high": "종가의 52주 고가까지 거리", "market": "그날 SPY 수익률"}
 
 
-def first_days(b: Board) -> tuple[np.ndarray, np.ndarray]:
-    """First day of +10% in 20 sessions."""
+def first_days(b: Board, signals: bool = False) -> tuple[np.ndarray, np.ndarray]:
+    """Days of +10% (close to close), more than 20 sessions after the last such day that was kept (not: no such day in
+    the last 20 sessions). `signals` = also those without an outcome."""
     with np.errstate(invalid="ignore"):
-        hit = (b.g >= np.log(1 + DAY)) & b.normal & b.live
+        hit = (b.g >= np.log(1 + DAY)) & b.normal & b.signal
     t, col = np.nonzero(spaced_mask(hit))
-    return t[t > 0], col[t > 0]
+    keep = (t > 0) & (signals | b.live[t, col])
+    return t[keep], col[keep]
 
 
 def distance(b: Board) -> np.ndarray:
@@ -459,15 +472,14 @@ def pullbacks(b: Board, rise: float = 0.30, depth: float = 0.10, wait: int = 20)
     p, c = b.p, b.c
     rows = []
     for j in range(c.shape[1]):
-        ok = np.flatnonzero(b.live[:, j])
-        if not len(ok):
+        if not b.signal[:, j].any():
             continue
         x = c[:, j].astype("float64")
         top = pd.Series(x).rolling(60, min_periods=60).max().to_numpy()
         five = pd.Series(b.high[:, j].astype("float64")).rolling(5, min_periods=4).max().shift(1).to_numpy()
         with np.errstate(invalid="ignore"):
             deep = x <= (1 - depth) * top
-        cross = np.flatnonzero(deep & ~np.r_[True, deep[:-1]] & b.live[:, j])
+        cross = np.flatnonzero(deep & ~np.r_[True, deep[:-1]] & b.signal[:, j])
         seen = -1
         for t in cross:
             a = t - 59 + int(np.nanargmax(x[t - 59:t + 1])) if t >= 120 else -1
@@ -482,7 +494,7 @@ def pullbacks(b: Board, rise: float = 0.30, depth: float = 0.10, wait: int = 20)
                 if x[k] <= x[lo] or x[k] > x[a]:
                     break
                 if x[k] > five[k]:
-                    if b.live[k, j]:
+                    if b.signal[k, j]:
                         rows.append(("돌아섬", j, k, a, lo, x[a], x[lo], t))
                     break
     return pd.DataFrame(rows, columns=["state", "col", "t", "top", "low", "high", "base", "seen"])
@@ -490,6 +502,7 @@ def pullbacks(b: Board, rise: float = 0.30, depth: float = 0.10, wait: int = 20)
 
 def pullback_events(b: Board) -> pd.DataFrame:
     e = pullbacks(b)
+    e = e[b.live[e["t"].to_numpy(int), e["col"].to_numpy(int)]].reset_index(drop=True)
     if e.empty:
         return e
     t, col = e["t"].to_numpy(), e["col"].to_numpy()
@@ -590,7 +603,7 @@ def rises(b: Board, ev: pd.DataFrame | None = None, least: int = 40) -> pd.DataF
     for name, n in (("5일", 5), ("60일", 60)):
         with np.errstate(invalid="ignore"):
             hit = b.c / lag(b.c, n) - 1 >= BASE[name]
-        t, col = np.nonzero(spaced_mask(hit & ~np.r_[np.ones((1, hit.shape[1]), bool), hit[:-1]] & b.live))
+        t, col = np.nonzero(spaced_mask(hit & ~np.r_[np.ones((1, hit.shape[1]), bool), hit[:-1]] & b.signal))
         out.append((name, t, col, t - n))
     rows = []
     for name, t, col, low in out:
@@ -896,51 +909,6 @@ def run(p: Prices, high: np.ndarray, low: np.ndarray, out: Path, label: dict, lo
     say(f"끝: {public}")
 
 
-MAIN, LEVEL = 20, 1 - 0.05 / 3    # the confirmation: one window, three questions, so 98.3% intervals
-
-
-def questions(kept: pd.DataFrame, pulled: pd.DataFrame, jumped: pd.DataFrame) -> pd.DataFrame:
-    """The three pre-written questions, each one number: return over 20 sessions, day and volatility removed."""
-    h = MAIN
-    e = kept[kept["event"] == "초기"]
-    p = pulled[pulled["state"] == "조정"]
-    j = jumped[jumped["high"] >= -0.02]
-    rows = [{"question": "Q1 초기 +20%: 하루 집중(50% 이상) - 나머지", **direct(e[f"rel{h}"].to_numpy(), e["one"].to_numpy(), cells_of(e), block_of(e, h), 5000, LEVEL)},
-            {"question": "Q2 상승 중 첫 -10%: 최대 하루 몫 25% 이상 - 미만", **direct(p[f"rel{h}"].to_numpy(), p["share"].to_numpy() >= PULL_SHARE, pullback_cells(p), block_of(p, h), 5000, LEVEL)}]
-    v, lo, hi = interval(j[f"beside{h}"], block_of(j, h), 5000, LEVEL)
-    rows.append({"question": "Q3 52주 고가 2% 안의 첫 +10% 날 - 같은 위치의 종목", "difference": v, "low": lo, "high": hi, "n_one": len(j)})
-    return pd.DataFrame(rows)
-
-
-def confirm(panel: Path, eligible: Path, out: Path, groups=range(1, 10), log=print) -> None:
-    """The questions on the groups that were kept aside, read one group at a time (each with its own day x volatility
-    baseline). `rehearse` = the same code on group 0, whose answer is already known."""
-    began, public = time.time(), Path(out) / "public"
-    (public / "figures").mkdir(parents=True, exist_ok=True)
-    kept, pulled, jumped, names = [], [], [], 0
-    for k in groups:
-        p = load_group(panel, eligible, k)
-        none = np.full(p.close.shape, np.nan, "float32")
-        b = Board(p, none, none, *bm.volatility(p))
-        kept.append(rises(b, least=bm.LOW_WINDOW))                # G132: the low is taken over 60 observed closes
-        pulled.append(pullback_events(b))
-        t, col = first_days(b)
-        far = distance(b)
-        jumped.append(add_looks(b, b.outcome(t, col).assign(high=far[t, col]), far, t, col))
-        names += len(p.symbols)
-        log(f"[{time.time() - began:5.0f}초] 묶음 {k}: 종목 {len(p.symbols):,}개, 사건 {len(kept[-1]):,}개")
-    kept, pulled, jumped = (pd.concat(z, ignore_index=True) for z in (kept, pulled, jumped))
-    questions(kept, pulled, jumped).to_csv(public / "questions.csv", index=False)
-    write_rises(kept, public)
-    for name, t in zip(("pullback_share", "pullback_direct"), table_pullback_share(pulled)):
-        t.to_csv(public / f"{name}.csv", index=False)
-    table_near(jumped).to_csv(public / "day_near.csv", index=False)
-    (public / "meta.json").write_text(json.dumps({"source": "CRSP panel_daily3000", "sample": f"groups {min(groups)}-{max(groups)} of 10", "symbols": names,
-                                                 "seconds": round(time.time() - began), "seed": SEED}, ensure_ascii=False, indent=2), encoding="utf-8")
-    if find_spec("matplotlib"):
-        concentration_figure(public, public / "figures")
-
-
 def load_group(panel: Path, eligible: Path, group: int) -> Prices:
     """One hash group, without the daily top-1% line (rises do not use it)."""
     symbols = [s for s in bm.columns_of(panel / "close.parquet") if s != bm.BENCHMARK and bm.group_of(s) == group]
@@ -959,8 +927,6 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--etf", action="store_true")
     ap.add_argument("--dry", action="store_true")
-    ap.add_argument("--confirm", action="store_true", help="나머지 아홉 묶음에서 N만 한 번 (사용자 승인 뒤에만)")
-    ap.add_argument("--rehearse", action="store_true", help="--confirm과 같은 코드를 이미 읽은 0번 묶음에서")
     a = ap.parse_args(argv)
     if a.dry:
         p = bm.dry_prices()
@@ -974,8 +940,6 @@ def main(argv: list[str] | None = None) -> None:
         return run(p, s.high.loc[cut, p.symbols].to_numpy("float32"), s.low.loc[cut, p.symbols].to_numpy("float32"), a.out, {"source": "ETF snapshot (survivors)"})
     if not a.panel or not a.eligible:
         ap.error("--panel 과 --eligible 이 필요합니다 (또는 --etf, --dry)")
-    if a.confirm or a.rehearse:
-        return confirm(a.panel, a.eligible, a.out, range(1, 10) if a.confirm else range(1))
     p = bm.load_crsp(a.panel, a.eligible, 0)
     need = lambda f: bm.read_wide(a.panel / f"{f}.parquet", list(p.symbols))[list(p.symbols)].to_numpy("float32")
     run(p, need("high"), need("low"), a.out, {"source": "CRSP panel_daily3000", "sample": "group 0 of 10"})
