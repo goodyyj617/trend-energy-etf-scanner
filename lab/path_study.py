@@ -489,6 +489,26 @@ def write_figures(public: Path, folder: Path | None = None) -> None:
     fig.savefig(folder / "progress.png", dpi=130)
     plt.close(fig)
 
+    w = read("waves")
+    w = w[(w["lens"] == "both") & (w["group"] == "전체")].set_index(["h", "measure"])["mean"]
+    fig, axes = plt.subplots(1, 3, figsize=(11, 3.1))
+    for ax, (real, mixed, title) in zip(axes, (("any_dd", "shuffle_any", "중간에 10% 넘는 조정이 있던 파동 (%)"), ("max_dd", "shuffle_dd", "파동 안 최대 낙폭의 평균 (%)"),
+                                               ("under", "shuffle_under", "직전 고점보다 5% 넘게 낮던 날 (%)"))):
+        for i, h in enumerate((20, 60)):
+            for dx, key, color, name in ((-0.18, real, bm.BLUE, "실제 순서"), (0.18, mixed, bm.GREY, "같은 날들의 순서를 섞음")):
+                v = abs(100 * w.get((h, key), np.nan))
+                ax.bar(i + dx, v, width=0.34, color=color, label=name if i == 0 else None)
+                if np.isfinite(v):
+                    ax.annotate(f"{v:.1f}", (i + dx, v), xytext=(0, 2), textcoords="offset points", ha="center", fontsize=8.5)
+        ax.set_xticks([0, 1], ["20거래일 큰 상승", "60거래일 큰 상승"])
+        ax.set_title(title, loc="left", fontsize=9.5)
+        ax.margins(y=0.15)
+        ax.grid(axis="x", visible=False)
+    axes[0].legend(frameon=False, fontsize=8, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(folder / "order.png", dpi=130)
+    plt.close(fig)
+
     r = read("clock")
     r = r[(r["state"] == "초기") & r["measure"].str.match(r"(up|down|ret)\d")]
     groups = [("성공 (나중에 +30%)", "성공", bm.BLUE), ("평범", "평범", "#888888"), ("실패 (저점 복귀)", "실패", bm.ORANGE), ("60일 큰 상승 도중", "60일 파동 안", "#0b3d78"),
@@ -507,15 +527,16 @@ def write_figures(public: Path, folder: Path | None = None) -> None:
         ax.set_title(f"다음 정상 시가부터 {h}거래일", loc="left")
         ax.set_xlabel("최고 종가(▲) · 최저 종가(▼), % (선 = 10–90%)")
     axes[0].set_yticks(range(len(groups)), [x[0] for x in groups])
-    axes[0].invert_yaxis()
+    axes[0].set_ylim(len(groups) - 0.3, -0.7)
     fig.tight_layout()
     fig.savefig(folder / "clock.png", dpi=130)
     plt.close(fig)
 
     s = read("versus_random")
-    show = [("kind", "상승의 모양"), ("night_kind", "밤사이 갭의 몫"), ("rel_volume", "저점 뒤 거래량"), ("react", "확인 뒤 첫 10거래일")]
-    s = s[s["state"].isin(["초기", "첫 반응"]) & s["split"].isin([k for k, _ in show])]
-    fig, axes = plt.subplots(1, 3, figsize=(13, 5), sharey=True)
+    show = [("kind", "+20% 확인, 상승의 모양"), ("night_kind", "+20% 확인, 밤사이 갭의 몫"), ("rel_volume", "+20% 확인, 저점 뒤 거래량"), ("react", "확인 뒤 첫 10거래일"),
+            ("up_jump", "-10% 조정, 앞 상승의 최대 하루 몫")]
+    s = s[s["state"].isin(["초기", "조정", "첫 반응"]) & s["split"].isin([k for k, _ in show])]
+    fig, axes = plt.subplots(1, 3, figsize=(13, 5.8), sharey=True)
     ticks, y = [], 0
     for key, title in show:
         for _, d in s[s["split"] == key].iterrows():
@@ -546,7 +567,7 @@ def write_figures(public: Path, folder: Path | None = None) -> None:
             ax.plot(range(len(steps)), d[col], "o-", color=color, markersize=4, label=f"{name} ({int(d['n'].max()):,}건)")
     for ax, title in zip(axes, ("구간 끝의 가격 (확인일 종가 = 100)", "거래량 (저점 이전 50일 평균 = 1)", "하루 움직임의 크기 (저점 이전 60일 = 1)")):
         ax.set_title(title, loc="left")
-        ax.set_xticks(range(len(steps)), [x.replace("−", "-") for x in steps], fontsize=7.5)
+        ax.set_xticks(range(len(steps)), [x.replace("−20–−11", "11–20일\n전").replace("−10–−1", "1–10일\n전") for x in steps], fontsize=7.5)
         ax.axvline(steps.index("확인일"), color=bm.GREY, linewidth=1)
         ax.set_xlabel("확인일로부터의 거래일")
     axes[0].legend(frameon=False, fontsize=8)
