@@ -78,6 +78,30 @@ def test_description_reads_nothing_after_the_day():
     assert (d["rise"] >= 0.2 - 1e-6).all() and (d["speed"] >= 1).all()
 
 
+def test_recovery_with_a_tie_at_the_old_high():
+    c = one(np.full(80, 100.0), 110, 121, 130, 110, 120, 130, 131, np.full(80, 131.0))   # back at 130 the day before 131
+    p = prices(c)
+    ev = bm.states(p)
+    d = ps.describe(p, ev)[ev["state"] == "회복"].iloc[0]
+    assert d["drop_days"] == 1 and d["back_days"] == 3 and d["depth"] == pytest.approx(110 / 130 - 1, abs=1e-5)
+
+
+def test_run_survives_ties_holes_and_untraded_days(tmp_path):
+    pytest.importorskip("pyarrow")
+    rng = np.random.default_rng(4)
+    p = bm.dry_prices(80, 900)
+    p.close, p.open = np.maximum(np.round(p.close * 2) / 2, 0.5).astype("float32"), np.maximum(np.round(p.open * 2) / 2, 0.5).astype("float32")
+    p.volume[rng.random(p.volume.shape) < 0.05] = 0
+    hole = rng.random(p.close.shape) < 0.01
+    p.close[hole] = p.open[hole] = p.volume[hole] = np.nan
+    p.open[rng.random(p.open.shape) < 0.01] = np.nan
+    p.volume[:, 3] = np.nan
+    p.eligible = p.eligible & np.isfinite(p.close)
+    ps.run(p, tmp_path, {"source": "synthetic"}, log=lambda *_: None, cases=0)
+    check = pd.read_csv(tmp_path / "public" / "check.csv").set_index("item")["n"]
+    assert check["초기: 다음 날이 정상 거래일이 아니어서 시가를 기다림"] > 0
+
+
 def test_compare_uses_only_complete_pairs():
     m = pd.DataFrame({"ret20": [0.1, np.nan, 0.3, 0.2], "ret20_b": [0.0, 0.5, 0.1, np.nan]})
     r = ps.compare(m, np.array([1, 1, 2, 2]), ("ret20",))

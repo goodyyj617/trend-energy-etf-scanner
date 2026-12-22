@@ -306,24 +306,26 @@ def states(p: Prices, rung: float = RUNG) -> pd.DataFrame:
             cross = (x >= rung) & ~(np.r_[np.nan, x[:-1]] >= rung) & p.eligible[:, j]
         for d in spaced(np.flatnonzero(cross & (np.arange(len(c)) >= first))):
             root += 1
-            base = float(np.nanmin(c[max(0, d - LOW_WINDOW + 1):d + 1]))
-            rows.append((root, "초기", j, d, base, c[d]))
-            high, stage, stop = c[d], "초기", min(d + HORIZON, len(c) - 1)
+            low = max(0, d - LOW_WINDOW + 1) + int(np.nanargmin(c[max(0, d - LOW_WINDOW + 1):d + 1]))
+            base = float(c[low])
+            rows.append((root, "초기", j, d, base, c[d], low, d))
+            high, top, stage, stop = c[d], d, "초기", min(d + HORIZON, len(c) - 1)
             t = d + 1
             while t <= stop:
                 if np.isfinite(c[t]):
                     if stage == "초기":
                         if c[t] <= (1 - PULLBACK) * high:
-                            rows.append((root, "조정", j, t, base, high))
+                            rows.append((root, "조정", j, t, base, high, low, top))
                             stage, stop = "조정", min(t + HORIZON, len(c) - 1)
-                        high = max(high, c[t])
+                        if c[t] > high:
+                            high, top = c[t], t
                     elif c[t] > high:
-                        rows.append((root, "회복", j, t, base, high))
+                        rows.append((root, "회복", j, t, base, high, low, top))
                         break
                     elif c[t] <= base:
                         break
                 t += 1
-    ev = pd.DataFrame(rows, columns=["root", "state", "col", "t", "base", "high"])
+    ev = pd.DataFrame(rows, columns=["root", "state", "col", "t", "base", "high", "low_day", "top_day"])
     ok = p.eligible[ev["t"].to_numpy(), ev["col"].to_numpy()]
     return ev[ok].reset_index(drop=True)
 

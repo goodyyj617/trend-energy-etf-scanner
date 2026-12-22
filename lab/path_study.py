@@ -167,6 +167,11 @@ def parts(p: Prices, col: int, a: int, b: int) -> tuple[np.ndarray, np.ndarray, 
     return g, night, p.volume[a + 1:b + 1, col].astype("float64")
 
 
+def mean_of(v: np.ndarray) -> float:
+    v = v[np.isfinite(v)]
+    return float(v.mean()) if len(v) else np.nan
+
+
 def usual_volume(p: Prices, col: int, day: int, n: int = 50) -> float:
     v = p.volume[max(0, day - n + 1):day + 1, col]
     v = v[np.isfinite(v)]
@@ -192,7 +197,7 @@ def anatomy(p: Prices, w: pd.DataFrame, rng, shuffle: bool = True) -> tuple[pd.D
         rec = {"days": k - s, "top1": g.max() / total, "half_days": half_days(g, total), "half_share": half_days(g, total) / len(g),
                "night": night.sum() / total, "night_top": night[order[0]] / g[order[0]], "up_days": (g > 0).mean(), "max_dd": dd.min(), "any_dd": dd.min() <= -PULLBACK,
                "under": (dd < -PULLBACK / 2).mean(), "first_half": np.log(path[len(path) // 2]) / total, "top_day_at": (order[0] + 1) / len(g),
-               "volume": np.nanmean(v) / vol0, "move": np.abs(g).mean() / move0}
+               "volume": mean_of(v) / vol0, "move": np.abs(g).mean() / move0}
         if shuffle and k - s >= 10:
             rec |= shuffled(g, rng)
         some = legs(path)
@@ -201,7 +206,7 @@ def anatomy(p: Prices, w: pd.DataFrame, rng, shuffle: bool = True) -> tuple[pd.D
         for n, (a, b, side) in enumerate(some):
             size, sessions = path[b] / path[a] - 1.0, b - a
             row = {"wave": i, "order": n // 2 + 1, "side": "상승" if side > 0 else "조정", "last": n == len(some) - 1, "size": size, "sessions": sessions,
-                   "speed": abs(np.log(path[b] / path[a])) / sessions, "volume": np.nanmean(v[a:b]) / vol0, "move": np.abs(g[a:b]).mean() / move0,
+                   "speed": abs(np.log(path[b] / path[a])) / sessions, "volume": mean_of(v[a:b]) / vol0, "move": np.abs(g[a:b]).mean() / move0,
                    "night": night[a:b].sum() / np.log(path[b] / path[a]), "top1": (g[a:b].max() if side > 0 else g[a:b].min()) / np.log(path[b] / path[a])}
             if side < 0:
                 over = np.flatnonzero(path[b:] > path[a])
@@ -235,7 +240,7 @@ def progress(p: Prices, w: pd.DataFrame, h: int, rng, steps: int = 10) -> pd.Dat
             if c > a:
                 x = g[a:c]
                 inside = s is not None and "%" in name
-                bins.setdefault(name, []).append((s[c - 20] - s[a - 20] if inside else np.nan, np.nanmean(v[a:c]) / vol0, np.nanmean(np.abs(x)) / move0, np.nansum(x) / total, np.nansum(night[a:c]) / total))
+                bins.setdefault(name, []).append((s[c - 20] - s[a - 20] if inside else np.nan, mean_of(v[a:c]) / vol0, np.nanmean(np.abs(x)) / move0, np.nansum(x) / total, np.nansum(night[a:c]) / total))
     for i, (name, v) in enumerate(bins.items()):
         d = pd.DataFrame(v, columns=["share_order", "volume", "move", "share", "night"]).replace([np.inf, -np.inf], np.nan)
         rows.append({"h": h, "step": name, "n": len(d), "volume_median": d["volume"].median(), "volume_q25": d["volume"].quantile(0.25), "volume_q75": d["volume"].quantile(0.75),
@@ -252,36 +257,29 @@ def progress(p: Prices, w: pd.DataFrame, h: int, rng, steps: int = 10) -> pd.Dat
 def describe(p: Prices, ev: pd.DataFrame) -> pd.DataFrame:
     """Path of each event up to its own close; nothing later is read. `base` and `high` come from the event itself."""
     rows = []
-    for st, col, t, base, high in ev[["state", "col", "t", "base", "high"]].itertuples(index=False):
-        a0 = max(0, t - 3 * HORIZON - 5)
-        c = p.close[a0:t + 1, col].astype("float64")
+    for st, col, t, base, high, low, top in ev[["state", "col", "t", "base", "high", "low_day", "top_day"]].itertuples(index=False):
         if st == "초기":
-            low = t - bm.LOW_WINDOW + 1
-            seg = p.close[max(0, low):t + 1, col].astype("float64")
-            low = max(0, low) + int(np.nanargmin(seg))
             g, night, v = parts(p, col, low, t)
             path = np.exp(np.r_[0.0, np.cumsum(g)])
             total, vol0, move0 = float(np.log(path[-1])), usual_volume(p, col, low), usual_move(p, col, low)
-            rows.append({"low_day": low, "rise": path[-1] - 1, "speed": t - low, "jump": g.max() / total, "half_days": half_days(g, total), "overnight": night.sum() / total,
+            rows.append({"rise": path[-1] - 1, "speed": t - low, "jump": g.max() / total, "half_days": half_days(g, total), "overnight": night.sum() / total,
                          "last_day": np.exp(g[-1]) - 1, "dip": (path / np.maximum.accumulate(path) - 1).min(), "vol_ratio": np.abs(g).mean() / move0,
-                         "rel_volume": np.nanmean(v) / vol0, "volume_day": v[-1] / vol0})
+                         "rel_volume": mean_of(v) / vol0, "volume_day": v[-1] / vol0})
             continue
-        top = a0 + int(np.flatnonzero(c == np.float32(high))[-1])
-        low = a0 + int(np.flatnonzero(c[:top - a0 + 1] == np.float32(base))[-1])
         g1, _, v1 = parts(p, col, low, top)
         g2, n2, v2 = parts(p, col, top, t)
-        rec = {"low_day": low, "rise": high / base - 1}
+        rec = {"rise": high / base - 1}
         if st == "조정":
             drop = g2.sum()
             rec |= {"retrace": -drop / np.log(high / base), "drop_days": t - top, "drop_jump": g2.min() / drop, "drop_night": n2.sum() / drop,
-                    "drop_volume": np.nanmean(v2) / np.nanmean(v1), "up_jump": g1.max() / np.log(high / base), "up_volume": np.nanmean(v1) / usual_volume(p, col, low),
-                    "even": (c[-1] - base) / (high - base)}
+                    "drop_volume": mean_of(v2) / (mean_of(v1) or np.nan), "up_jump": g1.max() / np.log(high / base), "up_volume": mean_of(v1) / usual_volume(p, col, low),
+                    "even": max(float(p.close[t, col]) - base, 0.0) / (high - base)}
         else:
             s = np.cumsum(g2)
             m = int(np.nanargmin(s))
             back = s[-1] - s[m]
             rec |= {"depth": np.exp(s[m]) - 1, "drop_days": m + 1, "back_days": len(s) - 1 - m, "back_speed": (back / (len(s) - 1 - m)) / (-s[m] / (m + 1)),
-                    "back_jump": g2[m + 1:].max() / back, "back_night": n2[m + 1:].sum() / back, "back_volume": np.nanmean(v2[m + 1:]) / np.nanmean(v2[:m + 1])}
+                    "back_jump": g2[m + 1:].max() / back, "back_night": n2[m + 1:].sum() / back, "back_volume": mean_of(v2[m + 1:]) / (mean_of(v2[:m + 1]) or np.nan)}
         rows.append(rec)
     return pd.DataFrame(rows).replace([np.inf, -np.inf], np.nan)
 
