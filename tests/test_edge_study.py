@@ -123,6 +123,27 @@ def test_pullback_events_are_what_they_say(board):
             assert r.t > r.seen and c[r.t, r.col] > board.high[r.t - 5:r.t, r.col].max()
 
 
+def test_the_stricter_baseline_is_the_mean_of_the_same_position(board):
+    x = es.before(board)["high"]
+    t, col = np.nonzero(board.live)
+    pick = np.random.default_rng(2).integers(0, len(t), 5)
+    got = es.beside(board, x, t[pick], col[pick])
+    for i, k in enumerate(pick):
+        day = np.flatnonzero(board.live[t[k]] & (board.fifth[t[k]] == board.fifth[t[k], col[k]]))
+        part = es.thirds_in(x[t[k], day], np.zeros(len(day)))
+        same = day[part == part[day == col[k]][0]]
+        assert got[20][i] == pytest.approx(board.fwd[20][t[k], col[k]] - board.fwd[20][t[k], same].mean(dtype="float64"), abs=1e-6)
+
+
+def test_pullback_share_is_the_largest_day_of_the_rise(board):
+    d = es.pullback_events(board)
+    for r in d.head(50).itertuples():
+        g = np.diff(np.log(board.c[r.low:r.top + 1, r.col].astype("float64")))
+        assert r.share == pytest.approx(g.max() / g.sum(), rel=1e-3) and r.length == len(g)
+    kinds, direct = es.table_pullback_share(d)
+    assert kinds["share"].sum() <= 1 + 1e-9 and len(direct)
+
+
 def test_run_writes_only_tables(tmp_path, monkeypatch):
     monkeypatch.setattr(es, "find_spec", lambda name: None)     # CI has no matplotlib; the tables must not need it
     monkeypatch.setitem(sys.modules, "matplotlib", None)

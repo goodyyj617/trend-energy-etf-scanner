@@ -49,6 +49,7 @@ GAP = 20                         # sessions between two events of one name
 ONE_DAY = 0.5                    # N: a rise is "one-day" when its largest day is at least this share of it
 RISE_EDGES = {"초기": (0.225, 0.25, 0.30, 0.40), "5일": (0.17, 0.20, 0.25, 0.35), "60일": (0.325, 0.35, 0.40, 0.50)}
 SPEED_EDGES = (5, 10, 20, 40)
+PULL_SHARE = 0.25                # B: the same question inside a trend; half of the rises before a pullback are below it
 GONE = 120                       # the series ends within this many sessions (known only later)
 BASE = {"초기": 0.20, "5일": 0.15, "60일": 0.30}
 
@@ -161,7 +162,7 @@ def thirds_in(x: np.ndarray, cell: np.ndarray, k: int = 3) -> np.ndarray:
 # --------------------------------------------------------------------------- A0. before a jump
 
 BEFORE = {"contraction": "변동성 수축 (10일 / 60일)", "narrow": "하루 폭 수축 (5일 / 60일)", "volume": "거래량 (5일 / 50일)", "updown": "오른 날 거래량의 몫 (20일)",
-          "r5": "5일 수익률", "r20": "20일 수익률", "r60": "60일 수익률", "er20": "ER20", "te20": "TE20", "high": "52주 고가까지 거리",
+          "r5": "5일 수익률", "r20": "20일 수익률", "r60": "60일 수익률", "er20": "ER20 (부호 있음)", "te20": "TE20 (부호 있음)", "high": "52주 고가까지 거리",
           "past_day": "최근 60일 최대 하루 상승", "clv": "종가 위치 (5일 평균)", "size": "시총 순위 (클수록 작은 회사)"}
 
 
@@ -173,10 +174,10 @@ def before(b: Board) -> dict:
         width = (b.high - b.low) / c
         v = np.where(p.volume > 0, p.volume, np.nan).astype("float32")
         moves = np.abs(c - lag(c, 1))
-        er = np.maximum(c - lag(c, 20), 0) / roll(moves, 20, "sum")
+        er = (c - lag(c, 20)) / roll(moves, 20, "sum")       # with its sign: the usual max(., 0) ties every falling name
         x = {"contraction": roll(g, 10, "std", 8) / b.vol, "narrow": roll(width, 5, "mean", 4) / roll(width, 60, "mean", 40),
              "volume": roll(v, 5, "mean", 4) / roll(v, 50, "mean", 40), "updown": roll(np.where(g > 0, v, 0), 20, "sum", 20) / roll(v, 20, "sum", 15),
-             "r5": r[5], "r20": r[20], "r60": r[60], "er20": er, "te20": r[20] * er, "high": c / roll(c, 252, "max", 120) - 1,
+             "r5": r[5], "r20": r[20], "r60": r[60], "er20": er, "te20": r[20] * np.abs(er), "high": c / roll(c, 252, "max", 120) - 1,
              "past_day": roll(g, 60, "max", 40), "clv": roll(np.where(b.high > b.low, (p.close - b.low) / (b.high - b.low), np.nan), 5, "mean", 3)}
     if p.cap_rank is not None:
         x["size"] = p.cap_rank
@@ -327,13 +328,50 @@ def table_touch(b: Board, x: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataF
     return pd.DataFrame(rows), pd.DataFrame(sub), pd.DataFrame(room)
 
 
+# --------------------------------------------------------------------------- a stricter baseline
+
+def beside(b: Board, x: np.ndarray, t: np.ndarray, col: np.ndarray, k: int = 3) -> dict:
+    """Return minus the mean of the eligible names of the same day, volatility fifth and third of `x`: what an event adds
+    to the position it is in."""
+    tt, cc = np.nonzero(b.live)
+    cell = tt.astype("int64") * 10 + b.fifth[tt, cc]
+    part = np.zeros(b.live.shape, "int8")
+    part[tt, cc] = thirds_in(x[tt, cc], cell, k)
+    out, mine = {}, part[t, col]
+    key = cell * 10 + part[tt, cc]
+    want = (t.astype("int64") * 10 + b.fifth[t, col]) * 10 + mine
+    for h in H:
+        g = pd.Series(b.fwd[h][tt, cc].astype("float64")).groupby(key).agg(["mean", "count"])
+        m = g["mean"].where(g["count"] >= 5).reindex(want).to_numpy()
+        out[h] = np.where(mine > 0, b.fwd[h][t, col] - m, np.nan)
+    return out
+
+
+def add_looks(b: Board, d: pd.DataFrame, x: np.ndarray, t: np.ndarray, col: np.ndarray) -> pd.DataFrame:
+    """beside{h}: against names in the same position; late{h}: entry one session later on the same clock."""
+    for h, v in beside(b, x, t, col).items():
+        d[f"beside{h}"] = v
+    nxt = np.minimum(t + 1, b.T - 1)
+    for h in H:
+        d[f"late{h}"] = np.where(b.live[nxt, col], b.rel(h, nxt, col), np.nan)
+    return d
+
+
+def looks_line(d: pd.DataFrame, **key) -> dict:
+    r = line(d, **key)
+    for k in ("beside", "late"):
+        for h in H:
+            r[f"{k}{h}"], r[f"{k}{h}_low"], r[f"{k}{h}_high"] = interval(d[f"{k}{h}"], block_of(d, h))
+    return r
+
+
 # --------------------------------------------------------------------------- A2. one day, or several
 
 DAY_FEATURES = {"size": "그날 상승폭 / 평소 변동성", "clv": "종가 위치 (고가 근처 = 1)", "gap": "밤사이 갭의 몫", "volume": "거래량 / 이전 50일", "r60": "직전 60일 수익률", "contraction": "직전 변동성 수축",
                 "high": "종가의 52주 고가까지 거리", "market": "그날 SPY 수익률"}
 
 
-def table_day(b: Board, x: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
+def table_day(b: Board, x: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """First day of +10% in 20 sessions: what followed, and by what the day looked like."""
     p = b.p
     with np.errstate(invalid="ignore"):
@@ -366,7 +404,15 @@ def table_day(b: Board, x: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
             g = d[part == i]
             rows.append(line(g, feature=k, label=label, third=third, median_value=float(np.nanmedian(np.asarray(f[k], float)[part == i])) if (part == i).any() else np.nan)
                         | {"goes_on": (g["kind"] == "이어짐").mean(), "undone": (g["kind"] == "되돌림").mean()})
-    return kinds, pd.DataFrame(rows)
+    d = add_looks(b, d, x["high"], t, col)
+    d["high"], d["heavy"] = f["high"], f["volume"] >= 3
+    near = []
+    for lo, hi, name in ((-0.02, 1, "52주 고가에서 2% 안"), (-0.10, -0.02, "2–10% 아래"), (-0.30, -0.10, "10–30% 아래"), (-1, -0.30, "30% 넘게 아래")):
+        e = d[(d["high"] >= lo) & (d["high"] < hi)]
+        looks = {"전체": e, "거래량 3배 이상": e[e["heavy"]], "거래량 3배 미만": e[~e["heavy"]], "1994–2003": e[e["y"] <= 2003],
+                 "2004–2013": e[(e["y"] > 2003) & (e["y"] <= 2013)], "2014–2023": e[e["y"] > 2013], "120일 안에 사라진 종목 제외 (사후)": e[~e["gone"]]}
+        near += [looks_line(g, place=name, look=k) for k, g in looks.items() if len(g) >= 30]
+    return kinds, pd.DataFrame(rows), pd.DataFrame(near)
 
 
 # --------------------------------------------------------------------------- B. inside a trend
@@ -427,10 +473,10 @@ def pullbacks(b: Board, rise: float = 0.30, depth: float = 0.10, wait: int = 20)
     return pd.DataFrame(rows, columns=["state", "col", "t", "top", "low", "high", "base", "seen"])
 
 
-def table_pullback(b: Board) -> tuple[pd.DataFrame, pd.DataFrame]:
+def pullback_events(b: Board) -> pd.DataFrame:
     e = pullbacks(b)
     if e.empty:
-        return pd.DataFrame(), pd.DataFrame()
+        return e
     t, col = e["t"].to_numpy(), e["col"].to_numpy()
     d = pd.concat([e[["state", "top", "low", "high", "base", "seen"]].reset_index(drop=True), b.outcome(t, col)], axis=1)
     spy = pd.Series(np.log(b.p.spy)).ffill().to_numpy()
@@ -446,17 +492,54 @@ def table_pullback(b: Board) -> tuple[pd.DataFrame, pd.DataFrame]:
     d["drop_day"] = [float(np.nanmin(b.g[a + 1:z + 1, j])) / f for a, z, j, f in zip(top, seen, col, fall)]
     d["retrace"] = -fall / np.log(d["high"] / d["base"])
     d["share"] = [float(np.nanmax(b.g[l + 1:a + 1, j])) / np.log(h / o) for l, a, j, h, o in zip(d["low"], top, col, d["high"], d["base"])]
-    rows = [line(g, state=st) | {"new_high": reach(b, g)} for st, g in d.groupby("state")]
+    d["length"], d["today"] = top - d["low"].to_numpy(), np.expm1(b.g[t, col])
+    d["cap"] = b.p.cap_rank[t, col] if b.p.cap_rank is not None else np.nan
+    d["money"] = roll(b.p.close * b.p.volume, 20, "mean", 10)[t, col]
+    with np.errstate(all="ignore"):
+        m = lag(b.c, 5) / lag(b.c, 60) - 1
+    return add_looks(b, d, m, t, col)
+
+
+def table_pullback(b: Board, d: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    if d.empty:
+        return pd.DataFrame(), pd.DataFrame()
+    rows = [looks_line(g, state=st) | {"new_high": reach(b, g)} for st, g in d.groupby("state")]
     parts = []
-    names = {"market": "하락 중 시장이 설명하는 몫", "days": "고점에서 −10%까지 일수", "drop_day": "하락 중 최대 하루의 몫", "rise": "앞 상승의 폭", "retrace": "오른 폭 중 되돌린 몫", "share": "앞 상승의 최대 하루 몫"}
+    names = {"market": "하락 중 시장이 설명하는 몫", "days": "고점에서 −10%까지 일수", "drop_day": "하락 중 최대 하루의 몫", "rise": "앞 상승의 폭", "retrace": "오른 폭 중 되돌린 몫", "share": "앞 상승의 최대 하루 몫",
+             "length": "앞 상승에 걸린 일수", "today": "오늘의 등락률", "cap": "시총 순위 (클수록 작은 회사)", "money": "하루 거래대금 (20일 평균)"}
     for st, g0 in d.groupby("state"):
         cell = g0["y"].to_numpy() * 10 + g0["fifth"].to_numpy()
         for k, label in names.items():
+            if not np.isfinite(g0[k].to_numpy(float)).any():
+                continue
             part = thirds_in(g0[k].to_numpy(float), cell)
             for i, third in ((1, "낮음"), (2, "가운데"), (3, "높음")):
                 g = g0[part == i]
-                parts.append(line(g, state=st, feature=k, label=label, third=third, median_value=g[k].median()) | {"new_high": reach(b, g)})
+                parts.append(looks_line(g, state=st, feature=k, label=label, third=third, median_value=g[k].median()) | {"new_high": reach(b, g)})
     return pd.DataFrame(rows), pd.DataFrame(parts)
+
+
+def table_pullback_share(d: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """G131 inside a trend: the first -10% after a rise, by the share of its largest day. The direct difference compares
+    rises of the same size, length and volatility; `one` = largest day at least PULL_SHARE of the rise."""
+    e = d[d["state"] == "조정"] if len(d) else d
+    if len(e) < 100:
+        return pd.DataFrame(), pd.DataFrame()
+    kinds = [looks_line(g, kind=f"몫 {lo:.2f}–{hi:.2f}" if hi < 9 else f"몫 {lo:.2f} 이상", share=len(g) / len(e), rise=g["rise"].median(), length=g["length"].median())
+             for lo, hi in ((0, .15), (.15, .20), (.20, .25), (.25, .30), (.30, .40), (.40, .50), (.50, 99)) if len(g := e[(e["share"] >= lo) & (e["share"] < hi)]) >= 50]
+    looks = {"주: 오른 폭 × 변동성 × 걸린 일수": (e, "rel"), "+ 되돌린 몫": (e, "rel"), "같은 60일 수익률의 종목 대비": (e, "beside"), "하루 늦게 진입": (e, "late"), "절대 수익률": (e, "ret"),
+             "120일 안에 사라진 종목 제외 (사후)": (e[~e["gone"]], "rel"), "시총 상위 1,000": (e[e["cap"] <= 1000], "rel"), "시총 1,001위 아래": (e[e["cap"] > 1000], "rel"),
+             "1994–2003": (e[e["y"] <= 2003], "rel"), "2004–2013": (e[(e["y"] > 2003) & (e["y"] <= 2013)], "rel"), "2014–2023": (e[e["y"] > 2013], "rel")}
+    rows = []
+    for look, (g, kind) in looks.items():
+        cell = (np.searchsorted((0.35, 0.45, 0.60, 0.90), g["rise"].to_numpy(), side="right") * 10 + g["fifth"].to_numpy()) * 10 + np.searchsorted((20, 40), g["length"].to_numpy())
+        if look.startswith("+"):
+            cell = cell * 10 + np.searchsorted((0.25, 0.35), g["retrace"].to_numpy())
+        one = g["share"].to_numpy() >= PULL_SHARE
+        if one.sum() < 30 or (~one).sum() < 30:
+            continue
+        rows += [{"look": look, "h": h, **direct(g[f"{kind}{h}"].to_numpy(), one, cell, block_of(g, h))} for h in H]
+    return pd.DataFrame(kinds), pd.DataFrame(rows)
 
 
 def reach(b: Board, d: pd.DataFrame) -> float:
@@ -729,12 +812,13 @@ def run(p: Prices, high: np.ndarray, low: np.ndarray, out: Path, label: dict, lo
     for name, t in zip(("touch", "touch_by", "room"), table_touch(b, x)):
         t.to_csv(public / f"{name}.csv", index=False)
     say("A1 움직이는 날의 매수")
-    for name, t in zip(("day_kinds", "day_features"), table_day(b, x)):
+    for name, t in zip(("day_kinds", "day_features", "day_near"), table_day(b, x)):
         t.to_csv(public / f"{name}.csv", index=False)
     del x
     say("A2 급등일 이후")
     table_trend(b).to_csv(public / "trend.csv", index=False)
-    for name, t in zip(("pullback", "pullback_features"), table_pullback(b)):
+    e = pullback_events(b)
+    for name, t in zip(("pullback", "pullback_features", "pullback_share", "pullback_direct"), table_pullback(b, e) + table_pullback_share(e)):
         t.to_csv(public / f"{name}.csv", index=False)
     say("B 추세와 조정")
     write_rises(rises(b), public)
@@ -750,14 +834,18 @@ def confirm(panel: Path, eligible: Path, out: Path, groups=range(1, 10), log=pri
     """N on the groups that were kept aside, read one group at a time (each with its own day x volatility baseline)."""
     began, public = time.time(), Path(out) / "public"
     (public / "figures").mkdir(parents=True, exist_ok=True)
-    kept, names = [], 0
+    kept, pulled, names = [], [], 0
     for k in groups:
         p = load_group(panel, eligible, k)
         none = np.full(p.close.shape, np.nan, "float32")
-        kept.append(rises(Board(p, none, none, *bm.volatility(p))))
+        b = Board(p, none, none, *bm.volatility(p))
+        kept.append(rises(b))
+        pulled.append(pullback_events(b))
         names += len(p.symbols)
         log(f"[{time.time() - began:5.0f}초] 묶음 {k}: 종목 {len(p.symbols):,}개, 사건 {len(kept[-1]):,}개")
     write_rises(pd.concat(kept, ignore_index=True), public)
+    for name, t in zip(("pullback_share", "pullback_direct"), table_pullback_share(pd.concat(pulled, ignore_index=True))):
+        t.to_csv(public / f"{name}.csv", index=False)
     (public / "meta.json").write_text(json.dumps({"source": "CRSP panel_daily3000", "sample": f"groups {min(groups)}-{max(groups)} of 10", "symbols": names,
                                                  "seconds": round(time.time() - began), "seed": SEED}, ensure_ascii=False, indent=2), encoding="utf-8")
     concentration_figure(public, public / "figures")
@@ -770,7 +858,8 @@ def load_group(panel: Path, eligible: Path, group: int) -> Prices:
     known = set(bm.columns_of(eligible))
     el = pd.read_parquet(eligible, columns=[s for s in symbols if s in known]).reindex(index=spy.index, columns=symbols, fill_value=False).to_numpy(dtype=bool)
     get = lambda f: bm.read_wide(panel / f"{f}.parquet", symbols)[symbols].to_numpy("float32")
-    return Prices(spy.index, np.array(symbols), get("open"), get("close"), get("volume"), el, {}, spy[bm.BENCHMARK].to_numpy("float64"))
+    return Prices(spy.index, np.array(symbols), get("open"), get("close"), get("volume"), el, {}, spy[bm.BENCHMARK].to_numpy("float64"),
+                  cap_rank=get("extra_cap_rank") if (panel / "extra_cap_rank.parquet").exists() else None)
 
 
 def main(argv: list[str] | None = None) -> None:
