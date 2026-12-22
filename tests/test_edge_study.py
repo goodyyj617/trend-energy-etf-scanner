@@ -154,3 +154,16 @@ def test_run_writes_only_tables(tmp_path, monkeypatch):
     for f in (tmp_path / "public").glob("*.csv"):
         assert "S00" not in f.read_text(encoding="utf-8")
     assert json.loads((tmp_path / "public" / "meta.json").read_text(encoding="utf-8"))["symbols"] == 160
+
+
+def test_the_confirmation_reads_only_the_groups_it_is_given(board, tmp_path, monkeypatch):
+    asked = []
+    monkeypatch.setattr(es, "load_group", lambda panel, eligible, k: asked.append(k) or board.p)
+    monkeypatch.setattr(es, "find_spec", lambda name: None)
+    es.main(["--rehearse", "--panel", "x", "--eligible", "y", "--out", str(tmp_path)])
+    assert asked == [0]
+    q = pd.read_csv(tmp_path / "public" / "questions.csv")
+    assert len(q) == 3 and (q["low"] < q["difference"]).all() and (q["difference"] < q["high"]).all()
+    monkeypatch.setattr(es, "confirm", lambda p, e, o, groups: asked.append(list(groups)))
+    es.main(["--confirm", "--panel", "x", "--eligible", "y", "--out", str(tmp_path)])
+    assert asked[-1] == list(range(1, 10))

@@ -21,8 +21,8 @@ One clock: entry = the normal open (volume above zero) of the next session, clos
 that ends keeps its last close (delisting return included). `rel` = minus the mean of all eligible names of the same
 day and the same fifth of 60-day volatility on the same clock.
 
-`--confirm` runs only N on the other nine groups. It is the single confirmation described in
-docs/research/lab/2026-12-22_edge_01.md and needs the user's approval first.
+`--confirm` asks three pre-written questions (`questions`) of the other nine groups. It is the single confirmation
+described in docs/research/lab/2026-12-22_edge_01.md and needs the user's approval first. `--rehearse` = group 0.
 
 Output: out/public = counts, means, intervals (no symbol). Nothing per stock is written.
 """
@@ -126,14 +126,14 @@ def spaced_mask(hit: np.ndarray, gap: int = GAP) -> np.ndarray:
 
 # --------------------------------------------------------------------------- statistics
 
-def interval(x: np.ndarray, block: np.ndarray, boot: int = 1000) -> tuple[float, float, float]:
+def interval(x: np.ndarray, block: np.ndarray, boot: int = 1000, level: float = 0.95) -> tuple[float, float, float]:
     """(mean, low, high): 95% from resampling whole blocks of time."""
     x, ok = np.asarray(x, "float64"), np.isfinite(x)
     if ok.sum() < 30:
         return (float(x[ok].mean()) if ok.any() else np.nan), np.nan, np.nan
     g = pd.DataFrame({"x": x[ok], "b": np.asarray(block)[ok]}).groupby("b")["x"].agg(["sum", "count"]).to_numpy()
     s = g[np.random.default_rng(SEED).integers(0, len(g), (boot, len(g)))].sum(axis=1)
-    lo, hi = np.quantile(s[:, 0] / s[:, 1], [0.025, 0.975])
+    lo, hi = np.quantile(s[:, 0] / s[:, 1], [(1 - level) / 2, (1 + level) / 2])
     return float(g[:, 0].sum() / g[:, 1].sum()), float(lo), float(hi)
 
 
@@ -177,7 +177,7 @@ def before(b: Board) -> dict:
         er = (c - lag(c, 20)) / roll(moves, 20, "sum")       # with its sign: the usual max(., 0) ties every falling name
         x = {"contraction": roll(g, 10, "std", 8) / b.vol, "narrow": roll(width, 5, "mean", 4) / roll(width, 60, "mean", 40),
              "volume": roll(v, 5, "mean", 4) / roll(v, 50, "mean", 40), "updown": roll(np.where(g > 0, v, 0), 20, "sum", 20) / roll(v, 20, "sum", 15),
-             "r5": r[5], "r20": r[20], "r60": r[60], "er20": er, "te20": r[20] * np.abs(er), "high": c / roll(c, 252, "max", 120) - 1,
+             "r5": r[5], "r20": r[20], "r60": r[60], "er20": er, "te20": r[20] * np.abs(er), "high": distance(b),
              "past_day": roll(g, 60, "max", 40), "clv": roll(np.where(b.high > b.low, (p.close - b.low) / (b.high - b.low), np.nan), 5, "mean", 3)}
     if p.cap_rank is not None:
         x["size"] = p.cap_rank
@@ -371,14 +371,23 @@ DAY_FEATURES = {"size": "그날 상승폭 / 평소 변동성", "clv": "종가 �
                 "high": "종가의 52주 고가까지 거리", "market": "그날 SPY 수익률"}
 
 
-def table_day(b: Board, x: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """First day of +10% in 20 sessions: what followed, and by what the day looked like."""
-    p = b.p
+def first_days(b: Board) -> tuple[np.ndarray, np.ndarray]:
+    """First day of +10% in 20 sessions."""
     with np.errstate(invalid="ignore"):
         hit = (b.g >= np.log(1 + DAY)) & b.normal & b.live
     t, col = np.nonzero(spaced_mask(hit))
-    keep = t > 0
-    t, col = t[keep], col[keep]
+    return t[t > 0], col[t > 0]
+
+
+def distance(b: Board) -> np.ndarray:
+    """Close against the highest close of 252 sessions."""
+    return b.c / roll(b.c, 252, "max", 120) - 1
+
+
+def table_day(b: Board, x: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """The first +10% day: what followed, and by what the day looked like."""
+    p = b.p
+    t, col = first_days(b)
     d = b.outcome(t, col)
     close = b.c[t, col]
     path = np.stack([b.c[np.minimum(t + i, b.T - 1), col] for i in range(1, 6)]) / close - 1
@@ -406,13 +415,19 @@ def table_day(b: Board, x: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFra
                         | {"goes_on": (g["kind"] == "이어짐").mean(), "undone": (g["kind"] == "되돌림").mean()})
     d = add_looks(b, d, x["high"], t, col)
     d["high"], d["heavy"] = f["high"], f["volume"] >= 3
+    return kinds, pd.DataFrame(rows), table_near(d)
+
+
+def table_near(d: pd.DataFrame) -> pd.DataFrame:
+    """The first +10% day by its distance to the 52-week high."""
     near = []
     for lo, hi, name in ((-0.02, 1, "52주 고가에서 2% 안"), (-0.10, -0.02, "2–10% 아래"), (-0.30, -0.10, "10–30% 아래"), (-1, -0.30, "30% 넘게 아래")):
         e = d[(d["high"] >= lo) & (d["high"] < hi)]
-        looks = {"전체": e, "거래량 3배 이상": e[e["heavy"]], "거래량 3배 미만": e[~e["heavy"]], "1994–2003": e[e["y"] <= 2003],
+        heavy = {"거래량 3배 이상": e[e["heavy"]], "거래량 3배 미만": e[~e["heavy"]]} if "heavy" in e else {}
+        looks = {"전체": e, **heavy, "1994–2003": e[e["y"] <= 2003],
                  "2004–2013": e[(e["y"] > 2003) & (e["y"] <= 2013)], "2014–2023": e[e["y"] > 2013], "120일 안에 사라진 종목 제외 (사후)": e[~e["gone"]]}
         near += [looks_line(g, place=name, look=k) for k, g in looks.items() if len(g) >= 30]
-    return kinds, pd.DataFrame(rows), pd.DataFrame(near)
+    return pd.DataFrame(near)
 
 
 # --------------------------------------------------------------------------- B. inside a trend
@@ -519,6 +534,11 @@ def table_pullback(b: Board, d: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFram
     return pd.DataFrame(rows), pd.DataFrame(parts)
 
 
+def pullback_cells(g: pd.DataFrame) -> np.ndarray:
+    """Size of the rise x volatility fifth x length of the rise."""
+    return (np.searchsorted((0.35, 0.45, 0.60, 0.90), g["rise"].to_numpy(), side="right") * 10 + g["fifth"].to_numpy()) * 10 + np.searchsorted((20, 40), g["length"].to_numpy())
+
+
 def table_pullback_share(d: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """G131 inside a trend: the first -10% after a rise, by the share of its largest day. The direct difference compares
     rises of the same size, length and volatility; `one` = largest day at least PULL_SHARE of the rise."""
@@ -532,7 +552,7 @@ def table_pullback_share(d: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
              "1994–2003": (e[e["y"] <= 2003], "rel"), "2004–2013": (e[(e["y"] > 2003) & (e["y"] <= 2013)], "rel"), "2014–2023": (e[e["y"] > 2013], "rel")}
     rows = []
     for look, (g, kind) in looks.items():
-        cell = (np.searchsorted((0.35, 0.45, 0.60, 0.90), g["rise"].to_numpy(), side="right") * 10 + g["fifth"].to_numpy()) * 10 + np.searchsorted((20, 40), g["length"].to_numpy())
+        cell = pullback_cells(g)
         if look.startswith("+"):
             cell = cell * 10 + np.searchsorted((0.25, 0.35), g["retrace"].to_numpy())
         one = g["share"].to_numpy() >= PULL_SHARE
@@ -556,14 +576,15 @@ def reach(b: Board, d: pd.DataFrame) -> float:
 
 # --------------------------------------------------------------------------- N. rises made in one day
 
-def rises(b: Board, ev: pd.DataFrame | None = None) -> pd.DataFrame:
+def rises(b: Board, ev: pd.DataFrame | None = None, least: int = 40) -> pd.DataFrame:
     """Three kinds of recognised rises with the share of the largest day.
 
     초기  first close 20% above its 60-session low (the common state of C-03/C-04)
     5일   first +15% over five sessions
     60일  first +30% over sixty sessions"""
     out = []
-    ev = bm.states(b.p) if ev is None else ev
+    ev = bm.states(b.p, least=least) if ev is None else ev
+    far = distance(b)
     e = ev[ev["state"] == "초기"]
     out.append(("초기", e["t"].to_numpy(), e["col"].to_numpy(), e["low_day"].to_numpy()))
     for name, n in (("5일", 5), ("60일", 60)):
@@ -581,7 +602,7 @@ def rises(b: Board, ev: pd.DataFrame | None = None) -> pd.DataFrame:
             g = np.nan_to_num(b.g[a + 1:z + 1, j])
             total[i], top[i], at[i] = np.log(b.c[z, j] / b.c[a, j]), g.max(), z - a - 1 - g.argmax()
         d["event"], d["rise"], d["share"], d["speed"], d["since"] = name, np.expm1(total), top / total, t - low, at
-        d["fifth_before"] = b.fifth[low, col]
+        d["fifth_before"], d["high"] = b.fifth[low, col], far[t, col]
         for h in H:
             d[f"prior{h}"] = b.rel(h, t, col, b.fifth[low, col])      # baseline = names that were as volatile BEFORE the rise
         d["one"] = d["share"] >= ONE_DAY
@@ -589,15 +610,17 @@ def rises(b: Board, ev: pd.DataFrame | None = None) -> pd.DataFrame:
     return pd.concat(rows, ignore_index=True)
 
 
-def cells_of(d: pd.DataFrame, by_speed: bool = True, prior: bool = False) -> np.ndarray:
+def cells_of(d: pd.DataFrame, by_speed: bool = True, prior: bool = False, by_place: bool = False) -> np.ndarray:
     edges = RISE_EDGES[d["event"].iloc[0]]
     k = np.searchsorted(edges, d["rise"].to_numpy(), side="right") * 10 + d["fifth_before" if prior else "fifth"].to_numpy()
     if by_speed:
         k = k * 10 + np.searchsorted(SPEED_EDGES, d["speed"].to_numpy())
+    if by_place:
+        k = k * 10 + np.searchsorted((-0.30, -0.10, -0.02), d["high"].to_numpy())
     return k
 
 
-def direct(y: np.ndarray, one: np.ndarray, cell: np.ndarray, block: np.ndarray, boot: int = 1000) -> dict:
+def direct(y: np.ndarray, one: np.ndarray, cell: np.ndarray, block: np.ndarray, boot: int = 1000, level: float = 0.95) -> dict:
     """one-day minus others inside each cell, cells weighted n1*n0/(n1+n0) so only cells holding both count."""
     y, ok = np.asarray(y, "float64"), np.isfinite(y)
     y, one, cell, block = y[ok], np.asarray(one)[ok].astype(bool), np.asarray(cell)[ok], np.asarray(block)[ok]
@@ -617,7 +640,7 @@ def direct(y: np.ndarray, one: np.ndarray, cell: np.ndarray, block: np.ndarray, 
     both = (a[:, 1] > 0) & (a[:, 3] > 0)
     rng = np.random.default_rng(SEED)
     draws = np.array([value(np.tensordot(np.bincount(rng.integers(0, B, B), minlength=B).astype(float), s, axes=1)) for _ in range(boot)])
-    lo, hi = np.quantile(draws, [0.025, 0.975])
+    lo, hi = np.quantile(draws, [(1 - level) / 2, (1 + level) / 2])
     return {"difference": float(value(a)), "low": float(lo), "high": float(hi), "se": float(draws.std()), "n_one": int(a[both, 1].sum()), "n_other": int(a[both, 3].sum()),
             "cells": int(both.sum())}
 
@@ -627,12 +650,13 @@ def table_direct(d: pd.DataFrame) -> pd.DataFrame:
     for name, e in d.groupby("event", sort=False):
         looks = {"주: 오른 폭 × 변동성 × 속도": (e, "rel", True, False), "속도는 맞추지 않음": (e, "rel", False, False), "오르기 전 변동성으로 맞춤": (e, "prior", True, True),
                  "120일 안에 사라진 종목 제외 (사후)": (e[~e["gone"]], "rel", True, False), "오늘이 그 하루가 아닌 경우": (e[e["since"] >= 1], "rel", True, False),
+                 "+ 52주 고가까지 거리": (e, "rel", True, False),
                  "절대 수익률": (e, "ret", True, False), "1994–2003": (e[e["y"] <= 2003], "rel", True, False), "2004–2013": (e[(e["y"] > 2003) & (e["y"] <= 2013)], "rel", True, False),
                  "2014–2023": (e[e["y"] > 2013], "rel", True, False)}
         for look, (g, kind, speed, prior) in looks.items():
             if g["one"].sum() < 30 or (~g["one"]).sum() < 30:
                 continue
-            cell = cells_of(g, speed, prior)
+            cell = cells_of(g, speed, prior, look.startswith("+"))
             for h in H:
                 rows.append({"event": name, "look": look, "h": h, **direct(g[f"{kind}{h}"].to_numpy(), g["one"].to_numpy(), cell, block_of(g, h))})
     return pd.DataFrame(rows)
@@ -706,7 +730,7 @@ def write_figures(public: Path, folder: Path | None = None) -> None:
     axes[0].plot(d["crash_lift"] / d["crash_lift_lo"], y, "o", color=ORANGE, label="5일 안 -20% 급락")
     axes[0].axvline(1, color=INK, linewidth=1)
     axes[0].set_xscale("log")
-    ticks = [0.4, 0.5, 0.7, 1, 1.4, 2, 2.8]
+    ticks = [0.5, 0.7, 1, 1.4, 2]
     axes[0].set_xticks(ticks, [f"{v:g}배" for v in ticks])
     axes[0].minorticks_off()
     axes[0].set_yticks(y, d["label"])
@@ -758,7 +782,48 @@ def write_figures(public: Path, folder: Path | None = None) -> None:
     fig.tight_layout()
     fig.savefig(folder / "trend.png", dpi=130)
     plt.close(fig)
+    if (public / "day_near.csv").exists():
+        lead_figures(public, folder)
     concentration_figure(public, folder)
+
+
+def lead_figures(public: Path, folder: Path) -> None:
+    """The two leads: the first +10% day by where it happens, and the pullback by how the rise before it was made."""
+    plt = bm.use_fonts()
+    shades = ("#86b9e3", bm.BLUE, bm.INK)
+
+    def dots(ax, g, prefix, labels):
+        for i, h in enumerate(H):
+            v, lo, hi = (100 * g[f"{prefix}{h}{e}"].to_numpy(float) for e in ("", "_low", "_high"))
+            ax.errorbar(np.arange(len(g)) + (i - 1) * 0.2, v, yerr=np.array([v - lo, hi - v]), fmt="o", color=shades[i], linewidth=1.6, markersize=4.5, label=f"이후 {h}거래일")
+        ax.axhline(0, color=bm.INK, linewidth=1)
+        ax.set_xticks(range(len(g)), labels, fontsize=8)
+
+    d = pd.read_csv(public / "day_near.csv")
+    g = d[d["look"] == "전체"]
+    fig, axes = plt.subplots(1, 2, figsize=(12.5, 3.9), sharey=True)
+    names = [f"{p}\n{int(n):,}건" for p, n in zip(g["place"], g["n"])]
+    dots(axes[0], g, "rel", names)
+    dots(axes[1], g, "beside", names)
+    axes[0].set_title("첫 +10% 날: 같은 날 · 같은 변동성 종목 대비 (%p, 95% 구간)", loc="left")
+    axes[1].set_title("고가까지 거리도 비슷한 종목 대비 (%p)", loc="left")
+    axes[0].legend(frameon=False, fontsize=8)
+    fig.tight_layout()
+    fig.savefig(folder / "day_near.png", dpi=130)
+    plt.close(fig)
+
+    p, k = pd.read_csv(public / "pullback.csv").set_index("state"), pd.read_csv(public / "pullback_share.csv")
+    rows = [("조정", "rel", "고점 대비 -10%\n(다음 날 시가)"), ("조정", "late", "고점 대비 -10%\n(하루 늦게)"), ("돌아섬", "rel", "돌아선 뒤\n(5일 고가 돌파)")]
+    g = pd.DataFrame([{f"v{h}{e}": p.loc[st, f"{pre}{h}{e}"] for h in H for e in ("", "_low", "_high")} for st, pre, _ in rows])
+    fig, axes = plt.subplots(1, 2, figsize=(12.5, 3.9), gridspec_kw={"width_ratios": [1, 1.7]})
+    dots(axes[0], g, "v", [r[2] for r in rows])
+    axes[0].set_title("상승 중 조정: 언제 사는가 (상대 수익률 %p)", loc="left")
+    axes[0].legend(frameon=False, fontsize=8)
+    dots(axes[1], k, "rel", [f"{a.removeprefix('몫 ')}\n{int(n):,}건" for a, n in zip(k["kind"], k["n"])])
+    axes[1].set_title("조정 직후: 앞 상승의 최대 하루가 차지한 몫별 (상대 수익률 %p, 95% 구간)", loc="left")
+    fig.tight_layout()
+    fig.savefig(folder / "pullback.png", dpi=130)
+    plt.close(fig)
 
 
 def concentration_figure(public: Path, folder: Path) -> None:
@@ -782,6 +847,7 @@ def concentration_figure(public: Path, folder: Path) -> None:
             axes[1].annotate(f"{v:.0f}", (j + dx, v), ha="center", va="bottom", fontsize=8)
     axes[1].set_xticks(range(len(events)), [title[e] for e in events])
     axes[1].set_title("하루 집중형을 빼면 함께 빠지는 비율 (%, 이후 60거래일)", loc="left")
+    axes[1].set_ylim(0, 1.3 * 100 * g[["removed", "losers_removed", "winners_removed"]].to_numpy().max())
     axes[1].legend(frameon=False, fontsize=8)
     fig.tight_layout()
     fig.savefig(folder / "concentration_direct.png", dpi=130)
@@ -830,25 +896,49 @@ def run(p: Prices, high: np.ndarray, low: np.ndarray, out: Path, label: dict, lo
     say(f"끝: {public}")
 
 
+MAIN, LEVEL = 20, 1 - 0.05 / 3    # the confirmation: one window, three questions, so 98.3% intervals
+
+
+def questions(kept: pd.DataFrame, pulled: pd.DataFrame, jumped: pd.DataFrame) -> pd.DataFrame:
+    """The three pre-written questions, each one number: return over 20 sessions, day and volatility removed."""
+    h = MAIN
+    e = kept[kept["event"] == "초기"]
+    p = pulled[pulled["state"] == "조정"]
+    j = jumped[jumped["high"] >= -0.02]
+    rows = [{"question": "Q1 초기 +20%: 하루 집중(50% 이상) - 나머지", **direct(e[f"rel{h}"].to_numpy(), e["one"].to_numpy(), cells_of(e), block_of(e, h), 5000, LEVEL)},
+            {"question": "Q2 상승 중 첫 -10%: 최대 하루 몫 25% 이상 - 미만", **direct(p[f"rel{h}"].to_numpy(), p["share"].to_numpy() >= PULL_SHARE, pullback_cells(p), block_of(p, h), 5000, LEVEL)}]
+    v, lo, hi = interval(j[f"beside{h}"], block_of(j, h), 5000, LEVEL)
+    rows.append({"question": "Q3 52주 고가 2% 안의 첫 +10% 날 - 같은 위치의 종목", "difference": v, "low": lo, "high": hi, "n_one": len(j)})
+    return pd.DataFrame(rows)
+
+
 def confirm(panel: Path, eligible: Path, out: Path, groups=range(1, 10), log=print) -> None:
-    """N on the groups that were kept aside, read one group at a time (each with its own day x volatility baseline)."""
+    """The questions on the groups that were kept aside, read one group at a time (each with its own day x volatility
+    baseline). `rehearse` = the same code on group 0, whose answer is already known."""
     began, public = time.time(), Path(out) / "public"
     (public / "figures").mkdir(parents=True, exist_ok=True)
-    kept, pulled, names = [], [], 0
+    kept, pulled, jumped, names = [], [], [], 0
     for k in groups:
         p = load_group(panel, eligible, k)
         none = np.full(p.close.shape, np.nan, "float32")
         b = Board(p, none, none, *bm.volatility(p))
-        kept.append(rises(b))
+        kept.append(rises(b, least=bm.LOW_WINDOW))                # G132: the low is taken over 60 observed closes
         pulled.append(pullback_events(b))
+        t, col = first_days(b)
+        far = distance(b)
+        jumped.append(add_looks(b, b.outcome(t, col).assign(high=far[t, col]), far, t, col))
         names += len(p.symbols)
         log(f"[{time.time() - began:5.0f}초] 묶음 {k}: 종목 {len(p.symbols):,}개, 사건 {len(kept[-1]):,}개")
-    write_rises(pd.concat(kept, ignore_index=True), public)
-    for name, t in zip(("pullback_share", "pullback_direct"), table_pullback_share(pd.concat(pulled, ignore_index=True))):
+    kept, pulled, jumped = (pd.concat(z, ignore_index=True) for z in (kept, pulled, jumped))
+    questions(kept, pulled, jumped).to_csv(public / "questions.csv", index=False)
+    write_rises(kept, public)
+    for name, t in zip(("pullback_share", "pullback_direct"), table_pullback_share(pulled)):
         t.to_csv(public / f"{name}.csv", index=False)
+    table_near(jumped).to_csv(public / "day_near.csv", index=False)
     (public / "meta.json").write_text(json.dumps({"source": "CRSP panel_daily3000", "sample": f"groups {min(groups)}-{max(groups)} of 10", "symbols": names,
                                                  "seconds": round(time.time() - began), "seed": SEED}, ensure_ascii=False, indent=2), encoding="utf-8")
-    concentration_figure(public, public / "figures")
+    if find_spec("matplotlib"):
+        concentration_figure(public, public / "figures")
 
 
 def load_group(panel: Path, eligible: Path, group: int) -> Prices:
@@ -870,6 +960,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--etf", action="store_true")
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--confirm", action="store_true", help="나머지 아홉 묶음에서 N만 한 번 (사용자 승인 뒤에만)")
+    ap.add_argument("--rehearse", action="store_true", help="--confirm과 같은 코드를 이미 읽은 0번 묶음에서")
     a = ap.parse_args(argv)
     if a.dry:
         p = bm.dry_prices()
@@ -883,8 +974,8 @@ def main(argv: list[str] | None = None) -> None:
         return run(p, s.high.loc[cut, p.symbols].to_numpy("float32"), s.low.loc[cut, p.symbols].to_numpy("float32"), a.out, {"source": "ETF snapshot (survivors)"})
     if not a.panel or not a.eligible:
         ap.error("--panel 과 --eligible 이 필요합니다 (또는 --etf, --dry)")
-    if a.confirm:
-        return confirm(a.panel, a.eligible, a.out)
+    if a.confirm or a.rehearse:
+        return confirm(a.panel, a.eligible, a.out, range(1, 10) if a.confirm else range(1))
     p = bm.load_crsp(a.panel, a.eligible, 0)
     need = lambda f: bm.read_wide(a.panel / f"{f}.parquet", list(p.symbols))[list(p.symbols)].to_numpy("float32")
     run(p, need("high"), need("low"), a.out, {"source": "CRSP panel_daily3000", "sample": "group 0 of 10"})

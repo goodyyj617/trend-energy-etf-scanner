@@ -292,7 +292,7 @@ def spaced(days: np.ndarray, gap: int = GAP) -> list[int]:
     return out
 
 
-def states(p: Prices, rung: float = RUNG) -> pd.DataFrame:
+def states(p: Prices, rung: float = RUNG, least: int = 40) -> pd.DataFrame:
     """Every 초기 event and the 조정 / 회복 that followed it (each its own row, linked by `root`)."""
     first = int(np.searchsorted(p.dates, pd.Timestamp(START)))
     rows, root = [], 0
@@ -302,7 +302,7 @@ def states(p: Prices, rung: float = RUNG) -> pd.DataFrame:
         c = p.close[:, j].astype("float64")
         s = pd.Series(c)
         with np.errstate(invalid="ignore"):
-            x = (s / s.rolling(LOW_WINDOW, min_periods=40).min() - 1.0).to_numpy()
+            x = (s / s.rolling(LOW_WINDOW, min_periods=least).min() - 1.0).to_numpy()
             cross = (x >= rung) & ~(np.r_[np.nan, x[:-1]] >= rung) & p.eligible[:, j]
         for d in spaced(np.flatnonzero(cross & (np.arange(len(c)) >= first))):
             root += 1
