@@ -151,3 +151,26 @@ def test_dry_run_writes_symbol_free_public_tables(tmp_path):
     for f in (tmp_path / "public").glob("*.csv"):
         assert "symbol" not in pd.read_csv(f).columns
     assert json.loads((tmp_path / "public" / "meta.json").read_text(encoding="utf-8"))["end"] == bm.END
+
+
+def test_auc_table_is_flat_on_a_random_walk_with_a_market():
+    """Two events of one month share the market move between them: the market's past return then looks informative
+    although nothing is. Same-day strata do not have that bias, so the table uses them."""
+    rng = np.random.default_rng(5)
+    T, n = 2500, 200
+    m = rng.normal(0, 0.012, T)
+    c = 50 * np.exp(np.cumsum(m[:, None] + rng.normal(0, 0.028, (T, n)), axis=0))
+    p = prices(c, np.vstack([c[:1], c[:-1]]))
+    p.spy = 100 * np.exp(np.cumsum(m))
+    vol, fifth = bm.volatility(p)
+    ev = bm.states(p)
+    e = pd.concat([ev, bm.forward(p, ev["t"].to_numpy(), ev["col"].to_numpy(), ev["base"].to_numpy()), bm.features(p, ev, vol)], axis=1)
+    e["fifth"] = fifth[e["t"], e["col"]]
+    e = e[e["ok"]].reset_index(drop=True)
+    e["year"], e["month"] = p.dates[e["t"]].year, p.dates[e["t"]].month
+    x = e[(e["state"] == "초기") & (e["up_first"] | e["down_first"])]
+    month = x["year"].astype(str) + "/" + x["month"].astype(str) + "/" + x["fifth"].astype(str)
+    assert bm.auc(x["spy20"], x["up_first"], month) < 0.46                      # the trap
+    a = bm.table_auc(e, by_era=False).set_index(["state", "feature"])
+    assert a.loc[("초기", "r20"), "direction_same"] == pytest.approx(0.5, abs=0.04)
+    assert np.isnan(a.loc[("초기", "spy20"), "direction_same"])

@@ -59,6 +59,7 @@ FEATURES = {"vol60": "60일 변동성", "r20": "20일 수익률 r", "er20": "ER2
             "pre120": "저점 이전 120일 수익률", "dist_high": "52주 고가까지 거리", "contraction": "저점 이전 변동성 수축(20일/60일)",
             "rel_volume": "저점 뒤 거래량 / 이전 50일", "breadth": "그날 같은 상태인 종목 비율", "spy20": "SPY 20일 수익률",
             "cap_rank": "시총 순위"}
+MARKET_LEVEL = ("breadth", "spy20")           # one value per day
 
 
 @dataclass
@@ -105,7 +106,8 @@ def top_lines(close_of, eligible: np.ndarray, n_symbols: int, horizons=tuple(FLO
         c, e = close_of(a, b), eligible[:, a:b]
         filled = pd.DataFrame(c).ffill().to_numpy()
         for h in horizons:
-            r = filled[h:] / c[:-h] - 1.0
+            with np.errstate(divide="ignore", invalid="ignore"):   # a delisting at -100% leaves a zero price
+                r = filled[h:] / c[:-h] - 1.0
             day, col = np.nonzero(e[:-h] & np.isfinite(r))
             store[h].append((day.astype("int32"), r[day, col].astype("float32")))
     out = {}
@@ -520,34 +522,35 @@ def difference(e: pd.DataFrame, b: pd.DataFrame, dates: pd.DatetimeIndex, boot: 
 
 
 def table_auc(e: pd.DataFrame, by_era: bool) -> pd.DataFrame:
+    """Which stock-level features separate the outcomes, inside the same day and volatility fifth.
+
+    Strata must not span days: two events of one month share the market move between them, which lowers the later one's
+    remaining return and raises its past return, so any feature that contains the market's past return looks
+    informative on a pure random walk (AUC about 0.43 for the market's 20-day return; see the test). Market-level
+    features are equal inside a day and only get the unstratified column."""
     rows = []
     for st in STATES:
         d = e[e["state"] == st]
         if d.empty:
             continue
         touched = d["up_first"] | d["down_first"]
-        year = d["year"].astype(str) + "/" + d["fifth"].astype(str)
-        same = year + "/" + d["month"].astype(str)          # same month and fifth: which name, not which market
+        w = d[touched]                                       # only events that moved far: which side came first
+        same = d["t"].astype(str) + "/" + d["fifth"].astype(str)
+        quarter = d["year"] * 10 + (d["month"] - 1) // 3
         for f in [k for k in FEATURES if k in d]:
             row = {"state": st, "feature": f, "label": FEATURES[f], "n": int(d[f].notna().sum()), "big_median": d.loc[d["big"], f].median(),
                    "other_median": d.loc[~d["big"], f].median()}
-            for y in ("big", "fall"):
-                row[f"{y}_raw"] = auc(d[f], d[y], pd.Series("all", index=d.index))
-                row[f"{y}_year"] = auc(d[f], d[y], year)
-                row[f"{y}_same"] = auc(d[f], d[y], same)
-            w = d[touched]                                   # only events that moved far: which side came first
-            row["direction_year"] = auc(w[f], w["up_first"], year[touched])
-            row["direction_same"], row["direction_n"] = auc(w[f], w["up_first"], same[touched]), len(w)
-            quarter = d["year"] * 10 + (d["month"] - 1) // 3
-            for y in ("big", "fall"):
-                row[f"{y}_low"], row[f"{y}_high"] = auc_interval(d[f], d[y], same, quarter)
-            row["direction_low"], row["direction_high"] = auc_interval(w[f], w["up_first"], same[touched], quarter[touched])
-            if by_era:
-                for name, g in d.groupby("era"):
-                    for y in ("big", "fall"):
-                        row[f"{y}_same {name}"] = auc(g[f], g[y], same[g.index])
-                    w = g[touched[g.index]]
-                    row[f"direction_same {name}"] = auc(w[f], w["up_first"], same[w.index])
+            for name, x in (("big", d), ("fall", d), ("direction", w)):
+                y = x["up_first" if name == "direction" else name]
+                row[f"{name}_raw"] = auc(x[f], y, pd.Series("all", index=x.index))
+                if f in MARKET_LEVEL:
+                    continue
+                row[f"{name}_pairs"] = pair_counts(x[f], y, same[x.index])["pairs"].sum()
+                row[f"{name}_same"] = auc(x[f], y, same[x.index])
+                row[f"{name}_low"], row[f"{name}_high"] = auc_interval(x[f], y, same[x.index], quarter[x.index])
+                if by_era:
+                    for label, g in x.groupby("era"):
+                        row[f"{name}_same {label}"] = auc(g[f], y[g.index], same[g.index])
             rows.append(row)
     return pd.DataFrame(rows)
 
@@ -666,7 +669,7 @@ def write_figures(public: Path, folder: Path | None = None) -> None:
     fig.savefig(folder / "lenses.png", dpi=130, bbox_inches="tight")
     plt.close(fig)
 
-    a = read("auc")
+    a = read("auc").dropna(subset=["big_same", "fall_same"])
     fig, axes = plt.subplots(1, len(STATES), figsize=(13, 5.2), sharey=True, sharex=True)
     order = a[a["state"] == STATES[0]].sort_values("direction_same")["label"].tolist()
     marks = (("fall_same", "-20% 하락을 겪었나", ORANGE, "o"), ("big_same", "+30% 상승이 나왔나", BLUE, "o"), ("direction_same", "크게 움직인 것 중 위가 먼저였나 (가는 선 = 95% 구간)", INK, "D"))
@@ -680,9 +683,32 @@ def write_figures(public: Path, folder: Path | None = None) -> None:
         ax.axvline(0.5, color=GREY, linewidth=1)
         ax.set_yticks(y, order)
         ax.set_title(st, loc="left")
-        ax.set_xlabel("같은 달 · 같은 변동성 구간 안 AUC (0.5 = 구분 못 함)")
+        ax.set_xlabel("같은 날 · 같은 변동성 구간 안 AUC (0.5 = 구분 못 함)")
     axes[1].legend(frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.12))
     fig.savefig(folder / "auc_updown.png", dpi=130, bbox_inches="tight")
+    plt.close(fig)
+
+    left, after = read("remaining"), read("after_state")
+    bars = [(f"{h}거래일 큰 상승으로 끝난 것만 골라 본 경우", left[(left["h"] == h) & (left["kind"] == "전체") & (left["measure"] == f"left{int(100 * RUNG)}")], ORANGE)
+            for h in sorted(left["h"].unique())]
+    bars += [("같은 '초기' 상태에 이른 모든 종목", after[(after["state"] == "초기") & (after["who"] == "상태") & (after["measure"] == "up")], BLUE),
+             ("같은 날 · 같은 변동성 무작위 종목", after[(after["state"] == "초기") & (after["who"] == "무작위") & (after["measure"] == "up")], GREY)]
+    fig, ax = plt.subplots(figsize=(10, 3.4))
+    for y, (name, d, color) in enumerate(bars):
+        if d.empty:
+            continue
+        r = 100 * d.iloc[0][["q10", "q25", "median", "q75", "q90"]].astype(float)
+        ax.hlines(y, r["q10"], r["q90"], color=color, linewidth=2)
+        ax.hlines(y, r["q25"], r["q75"], color=color, linewidth=9, alpha=0.45)
+        ax.plot(r["median"], y, "o", color=color, markersize=8, markeredgecolor="white")
+        ax.annotate(f"{r['median']:+.0f}%", (r["median"], y), xytext=(0, 9), textcoords="offset points", ha="center", fontsize=8.5)
+    ax.set_yticks(range(len(bars)), [b[0] for b in bars])
+    ax.invert_yaxis()
+    ax.margins(y=0.15)
+    ax.set_xlabel("다음 날 시가부터 (위: 파동 고점까지 / 아래: 60거래일 안 최고 종가까지) 상승률 (%). 점 = 중앙값, 굵은 띠 = 25-75%, 선 = 10-90%")
+    ax.set_title(f"저점 대비 +{int(100 * RUNG)}%를 확인한 뒤 남은 상승: 결과로 골라 보면 커 보인다", loc="left")
+    fig.tight_layout()
+    fig.savefig(folder / "hindsight.png", dpi=130)
     plt.close(fig)
 
     m = read("median_paths")
@@ -754,6 +780,7 @@ def run(p: Prices, out: Path, label: dict, log=print, cases: bool = True) -> Non
         for name, g in [("전체", w), *w.groupby("kind")]:
             q_rows += quantiles(g, measures, h=h, kind=name)
             q_rows.append({"h": h, "kind": name, "measure": "share", "n": len(g), "mean": len(g) / len(w)})
+            q_rows.append({"h": h, "kind": name, "measure": "any_pullback", "n": len(g), "mean": (g["pullbacks"] > 0).mean()})
             q_rows.append({"h": h, "kind": name, "measure": "ends_soon", "n": len(g), "mean": g["ends_soon"].mean()})
             for rung in RUNGS:
                 tag = int(100 * rung)
@@ -792,12 +819,13 @@ def run(p: Prices, out: Path, label: dict, log=print, cases: bool = True) -> Non
         d["vol_group"] = d["fifth"].map(lambda x: f"변동성 {int(x)}/5" if x == x else "없음")
     e["symbol"], e["date"] = p.symbols[e["col"]], p.dates[e["t"]]
     e.to_parquet(private / "states.parquet")
-    rows, diff = [], []
+    rows, diff, spread = [], [], []
     for st in STATES:
         for who, d in (("상태", e), ("무작위", b)):
             g = d[d["state"] == st]
             if g.empty:
                 continue
+            spread += quantiles(g, ["up", "down", "against", "peak_day", "ret20", "ret60"], state=st, who=who)
             rows.append(shares(g, {"state": st, "who": who, "split": "전체", "value": "전체"}))
             for split in ("era", "market", "vol_group"):
                 rows += [shares(x, {"state": st, "who": who, "split": split, "value": v}) for v, x in g.groupby(split)]
@@ -805,6 +833,7 @@ def run(p: Prices, out: Path, label: dict, log=print, cases: bool = True) -> Non
             diff += [{"state": st, **r} for r in difference(e[e["state"] == st], b[b["state"] == st], p.dates)]
     save(pd.DataFrame(rows), "states")
     save(pd.DataFrame(diff), "vs_random")
+    save(pd.DataFrame(spread), "after_state")
     per_day = e[e["state"] == "초기"].groupby("t").size().reindex(range(int(e["t"].min()), int(e["t"].max()) + 1), fill_value=0)
     save(table_auc(e, by_era=e["era"].nunique() > 1), "auc")
     save(mean_paths(p, e), "median_paths")
