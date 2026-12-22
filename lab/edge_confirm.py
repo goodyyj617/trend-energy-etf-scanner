@@ -16,7 +16,8 @@ A signal is decided on what the day's close shows; a signal without a normal ope
 than 60 sessions left before 2024, has no outcome and is counted in `funnel.csv` (G134).
 
 Everything else written here is read beside the three numbers and changes no answer.
-out/public = tables without symbols. out/private/events.parquet = one row per event (licensed: stays on the user's drive).
+out/public = tables without symbols. out/private = one row per event (licensed: stays on the user's drive), so that the
+readings never need the panel again.
 """
 from __future__ import annotations
 
@@ -408,6 +409,12 @@ def run(panel: Path, eligible: Path, out: Path, groups, compare: bool = False, b
     private.mkdir(parents=True, exist_ok=True)
     parts, others, funnels, old, names, sessions = [], [], [], [], 0, 0
     for k in groups:
+        done = private / f"group_{k}.json"
+        if done.exists() and not compare:                          # an interrupted run goes on where it stopped
+            e, other, f = (pd.read_parquet(private / f"{n}_{k}.parquet") for n in ("events", "rises", "funnel"))
+            m = json.loads(done.read_text(encoding="utf-8"))
+            parts, others, funnels, names, sessions = parts + [e], others + [other], funnels + [f], names + m["symbols"], m["sessions"]
+            continue
         p = es.load_group(panel, eligible, k)
         none, shape = np.full(p.close.shape, np.nan, "float32"), bm.volatility(p)
         b = Board(p, none, none, *shape)
@@ -418,10 +425,12 @@ def run(panel: Path, eligible: Path, out: Path, groups, compare: bool = False, b
         names, sessions = names + len(p.symbols), int(((p.dates >= bm.START)).sum())
         if compare:
             old.append(collect(Board(p, none, none, *shape, hindsight=True), k, coverage=False)[0])
+        for n, x in (("events", e), ("rises", other), ("funnel", f)):
+            x.to_parquet(private / f"{n}_{k}.parquet")
+        done.write_text(json.dumps({"symbols": len(p.symbols), "sessions": sessions}), encoding="utf-8")
         log(f"[{time.time() - began:5.0f}초] 묶음 {k}: 종목 {len(p.symbols):,}개, 사건 {len(e):,}개")
-        del b, p
+        del b, p, none, shape
     d, every = pd.concat(parts, ignore_index=True), pd.concat(others, ignore_index=True)
-    d.to_parquet(private / "events.parquet")                       # first: the reading below never needs the panel again
     tables(d, every, pd.concat(funnels), sessions, public)
     if compare:
         o = pd.concat(old, ignore_index=True)

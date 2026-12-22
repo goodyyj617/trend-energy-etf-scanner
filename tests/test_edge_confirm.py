@@ -154,3 +154,10 @@ def test_it_reads_the_groups_it_is_given_and_runs_once(made, tmp_path, monkeypat
     assert json.loads((tmp_path / "b" / "public" / "meta.json").read_text(encoding="utf-8"))["sample"] == "groups 1-9 of 10"
     with pytest.raises(SystemExit):
         call("--confirm", "b")
+    # an interrupted run reads only what is missing and gives the same numbers
+    first = (tmp_path / "b" / "public" / "questions.csv").read_text(encoding="utf-8")
+    (tmp_path / "b" / "public" / "questions.csv").unlink()
+    (tmp_path / "b" / "private" / "group_7.json").unlink()
+    asked.clear()
+    call("--confirm", "b")
+    assert asked == [7] and (tmp_path / "b" / "public" / "questions.csv").read_text(encoding="utf-8") == first
