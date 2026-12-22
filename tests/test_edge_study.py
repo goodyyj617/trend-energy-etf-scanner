@@ -1,5 +1,6 @@
 """lab/edge_study.py: the clock, the fills and the direct comparison, on prices whose answer is known."""
 import json
+import sys
 
 import numpy as np
 import pandas as pd
@@ -122,7 +123,9 @@ def test_pullback_events_are_what_they_say(board):
             assert r.t > r.seen and c[r.t, r.col] > board.high[r.t - 5:r.t, r.col].max()
 
 
-def test_run_writes_only_tables(tmp_path):
+def test_run_writes_only_tables(tmp_path, monkeypatch):
+    monkeypatch.setattr(es, "find_spec", lambda name: None)     # CI has no matplotlib; the tables must not need it
+    monkeypatch.setitem(sys.modules, "matplotlib", None)
     es.main(["--dry", "--out", str(tmp_path)])
     names = {f.name for f in (tmp_path / "public").glob("*.csv")}
     assert {"before.csv", "touch.csv", "trend.csv", "direct.csv", "exclusion.csv", "pullback.csv"} <= names

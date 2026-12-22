@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import json
 import time
+from importlib.util import find_spec
 from pathlib import Path
 
 import numpy as np
@@ -740,7 +741,8 @@ def run(p: Prices, high: np.ndarray, low: np.ndarray, out: Path, label: dict, lo
     say("N 하루 집중도")
     (public / "meta.json").write_text(json.dumps({**label, "symbols": len(p.symbols), "from": str(p.dates[b.start].date()), "to": str(p.dates[-1].date()),
                                                  "eligible_rows": int(b.live.sum()), "seconds": round(time.time() - began), "seed": SEED}, ensure_ascii=False, indent=2), encoding="utf-8")
-    write_figures(public)
+    if find_spec("matplotlib"):
+        write_figures(public)
     say(f"끝: {public}")
 
 
