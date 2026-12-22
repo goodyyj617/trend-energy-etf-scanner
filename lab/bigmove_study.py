@@ -24,6 +24,10 @@ Sampling: symbols are split into ten fixed groups by a hash of the identifier. T
 the other nine stay unread for a later check. (The daily top-1% line uses the closes of all symbols: it is one
 number per day.)
 
+Known limits of these tables, measured in lab/path_study.py (check.csv): an open the day after a state can be a
+no-trade midpoint or the delisting bar; ret20 is empty when the 20th close is missing; `left` is 0 both when the
+peak was the recognition day and when no open followed.
+
 Output: out/public = counts, shares, quantiles (no symbol). out/private = per-stock rows and price charts made
 from CRSP: they stay on the user's own drive and are never committed or pasted anywhere.
 """
@@ -288,7 +292,7 @@ def spaced(days: np.ndarray, gap: int = GAP) -> list[int]:
     return out
 
 
-def states(p: Prices) -> pd.DataFrame:
+def states(p: Prices, rung: float = RUNG) -> pd.DataFrame:
     """Every 초기 event and the 조정 / 회복 that followed it (each its own row, linked by `root`)."""
     first = int(np.searchsorted(p.dates, pd.Timestamp(START)))
     rows, root = [], 0
@@ -299,7 +303,7 @@ def states(p: Prices) -> pd.DataFrame:
         s = pd.Series(c)
         with np.errstate(invalid="ignore"):
             x = (s / s.rolling(LOW_WINDOW, min_periods=40).min() - 1.0).to_numpy()
-            cross = (x >= RUNG) & ~(np.r_[np.nan, x[:-1]] >= RUNG) & p.eligible[:, j]
+            cross = (x >= rung) & ~(np.r_[np.nan, x[:-1]] >= rung) & p.eligible[:, j]
         for d in spaced(np.flatnonzero(cross & (np.arange(len(c)) >= first))):
             root += 1
             base = float(np.nanmin(c[max(0, d - LOW_WINDOW + 1):d + 1]))
@@ -521,13 +525,14 @@ def difference(e: pd.DataFrame, b: pd.DataFrame, dates: pd.DatetimeIndex, boot: 
     return out
 
 
-def table_auc(e: pd.DataFrame, by_era: bool) -> pd.DataFrame:
+def table_auc(e: pd.DataFrame, by_era: bool, features: dict | None = None) -> pd.DataFrame:
     """Which stock-level features separate the outcomes, inside the same day and volatility fifth.
 
     Strata must not span days: two events of one month share the market move between them, which lowers the later one's
     remaining return and raises its past return, so any feature that contains the market's past return looks
     informative on a pure random walk (AUC about 0.43 for the market's 20-day return; see the test). Market-level
     features are equal inside a day and only get the unstratified column."""
+    features = features or FEATURES
     rows = []
     for st in STATES:
         d = e[e["state"] == st]
@@ -537,8 +542,8 @@ def table_auc(e: pd.DataFrame, by_era: bool) -> pd.DataFrame:
         w = d[touched]                                       # only events that moved far: which side came first
         same = d["t"].astype(str) + "/" + d["fifth"].astype(str)
         quarter = d["year"] * 10 + (d["month"] - 1) // 3
-        for f in [k for k in FEATURES if k in d]:
-            row = {"state": st, "feature": f, "label": FEATURES[f], "n": int(d[f].notna().sum()), "big_median": d.loc[d["big"], f].median(),
+        for f in [k for k in features if k in d]:
+            row = {"state": st, "feature": f, "label": features[f], "n": int(d[f].notna().sum()), "big_median": d.loc[d["big"], f].median(),
                    "other_median": d.loc[~d["big"], f].median()}
             for name, x in (("big", d), ("fall", d), ("direction", w)):
                 y = x["up_first" if name == "direction" else name]
