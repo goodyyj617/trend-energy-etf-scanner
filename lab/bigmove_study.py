@@ -644,6 +644,55 @@ def draw_cases(p: Prices, cases: pd.DataFrame, folder: Path, per_page: int = 3) 
         plt.close(fig)
 
 
+def draw_stages(p: Prices, e: pd.DataFrame, folder: Path, each: int = 3) -> pd.DataFrame:
+    """Random 초기 -> 조정 -> 회복 sequences, half that ended as a big rise and half that did not, with the days marked."""
+    plt = use_fonts()
+    from matplotlib.ticker import MaxNLocator, NullLocator
+    folder.mkdir(parents=True, exist_ok=True)
+    rng = np.random.default_rng(SEED + 1)
+    t = e.pivot_table(index="root", columns="state", values="t", aggfunc="first").reindex(columns=list(STATES)).dropna().astype(int)
+    d = e[e["state"] == "회복"].set_index("root").loc[lambda x: x.index.isin(t.index)]
+    picked = []
+    for big in (True, False):
+        g = d[(d["up_first"] if big else ~d["big"])]
+        g = g.loc[rng.permutation(g.index.to_numpy())]
+        g = g[~pd.Series(p.dates[g["t"]].to_period("Q"), index=g.index).duplicated()]
+        picked += [(r, "회복 뒤 +30% 도달" if big else "회복 뒤 +30% 미도달") for r in g.index[:each]]
+    if not picked:
+        return pd.DataFrame()
+    n = (len(picked) + 1) // 2
+    fig, axes = plt.subplots(n, 2, figsize=(12.5, 3.3 * n), squeeze=False)
+    order = [x for pair in zip(picked[:each], picked[each:]) for x in pair] if len(picked) == 2 * each else picked
+    for ax, (root, name) in zip(axes.ravel(), order):
+        r, days = d.loc[root], t.loc[root]
+        col, t0 = int(r["col"]), int(days["초기"])
+        a, b = max(t0 - 60, 0), min(int(days["회복"]) + HORIZON, len(p.dates) - 1)
+        y = 100 * p.close[a:b + 1, col] / p.close[t0, col]
+        x = np.arange(a, b + 1) - t0
+        seen = x <= days["회복"] - t0
+        color = BLUE if name == "회복 뒤 +30% 도달" else ORANGE
+        ax.plot(x[seen], y[seen], color=INK, linewidth=1.4)
+        ax.plot(x[x >= days["회복"] - t0], y[x >= days["회복"] - t0], color=color, linewidth=1.8)
+        for st in STATES:
+            k = int(days[st])
+            v = 100 * p.close[k, col] / p.close[t0, col]
+            ax.plot(k - t0, v, "o", color=INK, markersize=5)
+            ax.annotate(st, (k - t0, v), xytext=(0, -13 if st == "조정" else 8), textcoords="offset points", ha="center", fontsize=8.5)
+        ax.set_yscale("log")
+        ax.yaxis.set_major_locator(MaxNLocator(6, steps=[1, 2, 2.5, 5, 10]))
+        ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}")
+        ax.yaxis.set_minor_locator(NullLocator())
+        ax.margins(y=0.12)
+        ax.set_title(f"{name} · {p.symbols[col]} {str(p.names.get(p.symbols[col], '') or '')[:30]} · 초기 {p.dates[t0].date()}", loc="left")
+        ax.set_xlabel("'초기' 확인일로부터의 거래일 (그날 종가 = 100)")
+    for ax in axes.ravel()[len(order):]:
+        ax.set_visible(False)
+    fig.tight_layout()
+    fig.savefig(folder / "stages.png", dpi=110)
+    plt.close(fig)
+    return pd.DataFrame(order, columns=["root", "side"])
+
+
 # --------------------------------------------------------------------------- figures from the public tables only
 
 def write_figures(public: Path, folder: Path | None = None) -> None:
@@ -852,6 +901,7 @@ def run(p: Prices, out: Path, label: dict, log=print, cases: bool = True) -> Non
             chosen = choose_cases(p, e, 3 if e["era"].nunique() > 1 else 6)
             chosen.to_csv(private / "cases.csv", index=False, encoding="utf-8-sig")
             draw_cases(p, chosen, private / "cases")
+            draw_stages(p, e, private / "cases")
     except ImportError:
         log("matplotlib이 없어 그림은 건너뜁니다. 표는 모두 있습니다.")
     log(f"끝 {time.time() - t0:.0f}s → {public}")
