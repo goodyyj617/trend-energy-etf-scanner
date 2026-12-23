@@ -156,6 +156,10 @@ def test_runs_write_tables_without_symbols_and_only_once(tmp_path):
     a = pd.read_csv(tmp_path / "A" / "public" / "main.csv").iloc[0]
     parts = pd.read_csv(tmp_path / "A" / "public" / "groups.csv")
     assert a["n"] == parts["n"].sum() and a["diff_mean"] == pytest.approx((parts["diff_mean"] * parts["n"]).sum() / parts["n"].sum(), abs=1e-6)
+    room = pd.read_csv(tmp_path / "A" / "public" / "room.csv")
+    assert (room["dn60_mean"] <= room["dn20_mean"]).all() and (room["dn20_mean"] <= 0).all()          # lowest closes, not frequencies
+    share = room[["fell20", "peer_fell20", "fell30", "peer_fell30"]].to_numpy()
+    assert ((share >= 0) & (share <= 1)).all() and (room["fell30"] <= room["fell20"]).all()
     for f in tmp_path.glob("*/public/*.csv"):
         d = pd.read_csv(f)
         assert not {"symbol", "col", "t", "i", "date", "name"} & set(d.columns), f.name

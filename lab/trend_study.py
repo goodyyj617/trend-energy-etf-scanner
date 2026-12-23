@@ -124,7 +124,7 @@ def collect(b: Board, r: Rows, mv: dict, group: int) -> tuple[pd.DataFrame, pd.D
     for h in (5, 20, 60):
         d[f"up{h}"], d[f"dn{h}"] = r.x[f"up{h}"][i], r.x[f"dn{h}"][i]
     d["before60"] = r.x["before60"][i]
-    for k, hit in (("up30", r.x["up60"] >= .30), ("up50", r.x["up60"] >= .50), ("dn20", r.x["dn60"] <= -.20), ("dn30", r.x["dn60"] <= -.30), ("end_up50", r.x["ret60"] >= .5), ("end_dn20", r.x["ret60"] <= -.20)):
+    for k, hit in (("up30", r.x["up60"] >= .30), ("up50", r.x["up60"] >= .50), ("fell20", r.x["dn60"] <= -.20), ("fell30", r.x["dn60"] <= -.30), ("end_up50", r.x["ret60"] >= .5), ("end_dn20", r.x["ret60"] <= -.20)):
         d[k], d[f"peer_{k}"] = hit[i], (np.bincount(r.cell, hit) / r.count)[r.cell[i]]
     for h in (20, 60):
         d[f"peer_dn{h}"] = (np.bincount(r.cell, r.x[f"dn{h}"].astype("float64")) / r.count)[r.cell[i]]
@@ -219,7 +219,7 @@ def tables_a(d: pd.DataFrame, funnel: pd.DataFrame, notes: list[dict]) -> dict:
             if len(g) < LEAST:
                 continue
             w = g["before60"].dropna()
-            rows.append({"set": name, "look": look, "n": len(g), **{k: g[k].mean() for k in ("up30", "up50", "dn20", "dn30", "end_up50", "end_dn20")}, **{f"peer_{k}": g[f"peer_{k}"].mean() for k in ("up30", "up50", "dn20", "dn30", "end_up50", "end_dn20")},
+            rows.append({"set": name, "look": look, "n": len(g), **{k: g[k].mean() for k in ("up30", "up50", "fell20", "fell30", "end_up50", "end_dn20")}, **{f"peer_{k}": g[f"peer_{k}"].mean() for k in ("up30", "up50", "fell20", "fell30", "end_up50", "end_dn20")},
                          **{f"dn{h}_mean": g[f"dn{h}"].mean() for h in (5, 20, 60)}, **{f"dn{h}_mid": g[f"dn{h}"].median() for h in (5, 20, 60)}, "peer_dn20_mean": g["peer_dn20"].mean(), "peer_dn60_mean": g["peer_dn60"].mean(), "up60_mid": g["up60"].median(),
                          "winners": len(w), "before_mid": w.median(), "before_p25": w.quantile(.25), "before_p10": w.quantile(.10), "before_below10": (w <= -.10).mean(), "before_below20": (w <= -.20).mean(), "ended": (g["left"] < 60).mean()})
     out["room"] = pd.DataFrame(rows)
