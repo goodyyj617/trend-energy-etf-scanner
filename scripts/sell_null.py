@@ -1,6 +1,6 @@
 """C-10의 비교가 기억이 없는 가상 가격 30년에서 얼마나 벌어지는지 잽니다 (우연의 크기). 가격의 기대수익은 0입니다.
 
-    python -m scripts.exit_null SEED OUT_DIR
+    python -m scripts.sell_null SEED OUT_DIR
 """
 import sys
 import time
@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from lab import bigmove_study as bm
-from lab import exit_study as ex
+from lab import sell_study as ex
 
 seed, n, began = int(sys.argv[1]), 150, time.time()
 rng = np.random.default_rng(3000 + seed)
