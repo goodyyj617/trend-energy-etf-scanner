@@ -68,6 +68,8 @@ MARKS = {"r1": (.05, .10, .20, -.10), "z1": (1, 2, 3, 4, -2, -3), "r5": (.10, .1
 class Rows:
     """One entry per eligible name and day: identity, outcomes, first touches and the state after k sessions (float32)."""
 
+    stages = STAGES                                  # lab/trend_study.py reads the same rows without them
+
     def __init__(self, b: Board, money: np.ndarray | None = None, chunk: int = 60_000):
         self.b = b
         t, col = np.nonzero(b.live)
@@ -89,7 +91,7 @@ class Rows:
             s = slice(a, min(a + chunk, n))
             for k, v in self.follow(t[s], col[s]).items():
                 new(k, v.dtype)[s] = v
-        for h, k in STAGES:                          # against the mean of the same names bought at the same open
+        for h, k in self.stages:                          # against the mean of the same names bought at the same open
             c = self.x[f"cum_pct{h}_{k}"]
             mean = np.bincount(self.cell, c) / self.count
             self.x[f"rs{h}_{k}"] = ((c - mean[self.cell]) / (self.vol * np.sqrt(k))).astype("float32")
@@ -116,8 +118,8 @@ class Rows:
             f = out[f"u{up:g}"].astype(int)
             low = np.where(f > 1, m[np.arange(len(f)), np.maximum(f - 2, 0)], 0)
             out[f"before{h}"] = np.where(f <= h, np.minimum(low, 0), np.nan).astype("float32")
-        er = self.er()
-        for h, k in STAGES:
+        er = self.er() if self.stages else None
+        for h, k in self.stages:
             now, top = P[:, k - 1], np.maximum(M[:, k - 1], 0)
             unit = vol * np.sqrt(k)
             nxt = b.entry[t + k, col].astype("float64")
