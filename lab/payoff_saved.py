@@ -17,12 +17,14 @@ from __future__ import annotations
 
 import argparse
 import json
+from importlib.util import find_spec
 from math import erf, sqrt
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+from . import bigmove_study as bm
 from . import edge_confirm as ec
 from .edge_study import H, block_of, interval
 
@@ -162,6 +164,153 @@ def run(edge: Path, path: Path, out: Path) -> None:
         t.to_csv(public / f"{name}.csv", index=False)
     (public / "meta.json").write_text(json.dumps({"task": "C-07", "version": "v1", "source": "stored event rows of C-04 and C-06 (rehearsal), group 0 of 10, 1994-2023", "panel_opened": False, "rows": {"events": len(d), "states": len(e)},
                                                  "sigma_by_fifth": sigma[1:].tolist(), "smallest_group": LEAST, "holdout_2024_used": False}, ensure_ascii=False, indent=2), encoding="utf-8")
+    if find_spec("matplotlib"):
+        write_figures(public, public / "figures")
+
+
+# --------------------------------------------------------------------------- figures (from the tables alone)
+
+def write_figures(public: Path, folder: Path) -> None:
+    plt = bm.use_fonts()
+    folder.mkdir(parents=True, exist_ok=True)
+    read = lambda n: pd.read_csv(public / f"{n}.csv")
+    BLUE, ORANGE, GREY, INK = bm.BLUE, bm.ORANGE, bm.GREY, bm.INK
+    a, h = read("payoff"), 60
+    a = a[a["h"] == h]
+
+    def save(fig, name):
+        fig.tight_layout()
+        fig.savefig(folder / f"{name}.png", dpi=150)
+        plt.close(fig)
+
+    # 1. payoff against win rate, by volatility fifth
+    fig, axes = plt.subplots(1, 3, figsize=(11.5, 4.3), sharey=True, sharex=True)
+    w = np.linspace(0.42, 0.66, 50)
+    for ax, name in zip(axes, EVENTS):
+        g = a[(a["event"] == name) & (a["split"] == "변동성")]
+        ax.plot(w, (1 - w) / w, color=INK, linewidth=1.2, label="평균 수익률이 0이 되는 선")
+        ax.plot(g["noedge_win"], g["noedge_payoff"], "o", color=GREY, markersize=6, label="기대수익 0인 가상 가격 (같은 변동성)")
+        ax.plot(g["win"], g["payoff"], "o", color=BLUE, markersize=7, markeredgecolor="white", label="실제 사건")
+        for _, r in g.iterrows():
+            ax.annotate(r["value"], (r["win"], r["payoff"]), xytext=(6, -11 if r["value"] in ("2/5", "4/5") else 5), textcoords="offset points", fontsize=8, color=INK)
+        ax.set_title({"+10% 날": "하루 +10% 오른 날", "초기": "60일 저점보다 +20% 오른 첫날", "조정": "+30% 상승 뒤 첫 -10%"}[name], loc="left")
+        ax.set_xlabel("이긴 비율 (60거래일 수익률 > 0)")
+        ax.xaxis.set_major_formatter(lambda x, _: f"{100 * x:.0f}%")
+    axes[0].set_ylabel("손익비 = 평균 이익 ÷ 평균 손실")
+    axes[0].legend(frameon=False, fontsize=8, loc="lower left")
+    save(fig, "payoff_win")
+
+    # 2. the unit of the outcome decides who looks good
+    u = read("units")
+    u = u[(u["state"] == "초기") & (u["h"] == h)].set_index("fifth").reindex(range(1, 6))       # small groups are not reported
+    m = read("mix")
+    fig, axes = plt.subplots(1, 3, figsize=(11.5, 3.9))
+    x = np.arange(5)
+    g = m[m["event"] == "+10% 날"]
+    axes[0].bar(x, 100 * g["share"], color=BLUE, width=0.6)
+    axes[0].set_title("하루 +10% 사건의 구성 (%)", loc="left")
+    for ax, (up, dn, ku, kd, title) in zip(axes[1:], (("up30", "dn20", "+30% 도달", "-20% 도달", "%로 잰 도달 비율 (%)"), ("up1s", "dn1s", "+1σ 도달", "-1σ 도달", "종목 변동성(σ)으로 잰 도달 비율 (%)"))):
+        for d, k, c, lab in ((-0.19, up, BLUE, ku), (0.19, dn, ORANGE, kd)):
+            ax.bar(x + d, 100 * u[k], width=0.35, color=c, label=lab)
+        ax.set_title(title, loc="left")
+        ax.set_ylim(0, 52)
+        ax.legend(frameon=False, fontsize=8, loc="upper left")
+    for ax, v in ((axes[0], 100 * g["share"]), ):
+        for i, y in enumerate(v):
+            ax.annotate(f"{y:.0f}", (i, y), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8)
+    for ax in axes:
+        ax.set_xticks(x, [f"{i}/5" for i in range(1, 6)])
+        ax.set_xlabel("60일 변동성 5분위 (5/5 = 가장 큼)")
+        ax.grid(axis="x", visible=False)
+    save(fig, "units")
+
+    # 3. no cut-off: ten groups by strength, in both units
+    s = read("strength")
+    s = s[s["h"] == h]
+    fig, axes = plt.subplots(2, 2, figsize=(11, 6.2), sharex="col", sharey="row")
+    for j, (unit, title) in enumerate((("%", "오른 폭(%)으로 줄 세움"), ("σ", "종목 변동성 대비 크기(σ)로 줄 세움"))):
+        g = s[s["unit"] == unit]
+        ax = axes[0, j]
+        ax.plot(g["tenth"], 100 * g["gain"], "-o", color=BLUE, markersize=5, label="평균 이익")
+        ax.plot(g["tenth"], 100 * g["loss"], "-o", color=ORANGE, markersize=5, label="평균 손실")
+        ax.axhline(0, color=INK, linewidth=0.8)
+        ax.set_title(title, loc="left")
+        ax = axes[1, j]
+        ax.errorbar(g["tenth"], 100 * g["mean"], yerr=100 * np.array([g["mean"] - g["mean_low"], g["mean_high"] - g["mean"]]), fmt="o", color=BLUE, linewidth=1.5, markersize=5)
+        ax.axhline(0, color=INK, linewidth=0.8)
+        ax.set_xticks(range(1, 11), [f"{100 * np.expm1(v):.0f}%" if unit == "%" else f"{v:.1f}σ" for v in g["middle"]])
+        ax.set_xlabel("각 묶음의 가운데 값 (약 1,876건씩 10묶음)")
+    axes[0, 0].legend(frameon=False, fontsize=8, loc="center left", bbox_to_anchor=(0, 0.62))
+    axes[0, 0].set_ylabel("60거래일 수익률 (%)")
+    axes[1, 0].set_ylabel("평균 (%, 95% 구간)")
+    save(fig, "strength")
+
+    # 4. what the best 5% carry
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 3.9), width_ratios=(1.25, 1))
+    names = list(EVENTS)
+    t = a[a["split"] == "전체"].set_index("event").reindex(names)
+    ax = axes[0]
+    for d, k, c, lab in ((-0.27, "mean", BLUE, "전체 평균"), (0, "without5", ORANGE, "상위 5%를 뺀 평균"), (0.27, "trim5", GREY, "상위 · 하위 5%를 모두 뺀 평균")):
+        ax.bar(np.arange(3) + d, 100 * t[k], width=0.24, color=c, label=lab)
+        for i, v in enumerate(100 * t[k]):
+            ax.annotate(f"{v:+.1f}", (i + d, v), xytext=(0, 3 if v >= 0 else -11), textcoords="offset points", ha="center", fontsize=8)
+    ax.axhline(0, color=INK, linewidth=0.8)
+    ax.set_xticks(range(3), names)
+    ax.set_ylim(-4.2, 6.2)
+    ax.set_title("60거래일 평균 수익률 (%)", loc="left")
+    ax.legend(frameon=False, fontsize=8, loc="upper left", ncol=3)
+    ax.grid(axis="x", visible=False)
+    ax = axes[1]
+    e = a[(a["split"] == "시기")]
+    for i, (name, d) in enumerate(zip(names, (-0.27, 0, 0.27))):
+        g = e[e["event"] == name].set_index("value").reindex([k for k, _, _ in ec.ERAS])
+        ax.bar(np.arange(3) + d, 100 * g["top5_busiest_share"], width=0.24, color=(BLUE, ORANGE, GREY)[i], label=name)
+        for k, (v, y) in enumerate(zip(100 * g["top5_busiest_share"], g["top5_busiest_year"])):
+            if v == v:
+                ax.annotate(f"{y:.0f}", (k + d, v), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=7.5)
+    ax.set_xticks(range(3), [k for k, _, _ in ec.ERAS])
+    ax.set_ylim(0, 72)
+    ax.set_title("상위 5% 사건 중 한 해에 몰린 비율 (%)", loc="left")
+    ax.legend(frameon=False, fontsize=8, loc="upper left", ncol=3)
+    ax.grid(axis="x", visible=False)
+    save(fig, "tail")
+
+    # 5. the prior rise of a pullback
+    fig, ax = plt.subplots(figsize=(8.5, 3.9))
+    g = a[(a["event"] == "조정") & (a["split"] == "오른 폭")]
+    x = np.arange(len(g))
+    ax.errorbar(x, g["payoff"], yerr=np.array([g["payoff"] - g["payoff_low"], g["payoff_high"] - g["payoff"]]), fmt="o", color=BLUE, linewidth=1.8, markersize=7, label="실제 손익비 (95% 구간)")
+    ax.plot(x, g["noedge_payoff"], "o", color=GREY, markersize=6, label="기대수익 0인 가상 가격의 손익비")
+    ax.plot(x, g["even"], "_", color=INK, markersize=22, markeredgewidth=1.8, label="이 비율을 넘어야 평균이 플러스")
+    for i, (v, r) in enumerate(zip(g["payoff"], g["mean"])):
+        ax.annotate(f"평균 {100 * r:+.1f}%", (i, v), xytext=(9, 0), textcoords="offset points", va="center", fontsize=8)
+    ax.set_xticks(x, g["value"])
+    ax.set_xlim(-0.4, len(g) - 0.3)
+    ax.set_xlabel("첫 -10% 조정 전까지 오른 폭")
+    ax.set_ylabel("60거래일 손익비")
+    ax.legend(frameon=False, fontsize=8, loc="upper left")
+    save(fig, "pullback_rise")
+
+    # 6. the way to the best close
+    b = read("adverse")
+    b = b[(b["h"] == h) & (b["fifth"] == 0) & (b["best"] == "+30% 이상")]
+    cols = [f"below{int(-100 * d)}" for d in DEPTHS]
+    fig, ax = plt.subplots(figsize=(8.5, 3.7))
+    for (state, color), d in zip((("초기", BLUE), ("조정", ORANGE), ("회복", GREY)), (-0.27, 0, 0.27)):
+        g = b[b["state"] == state]
+        if g.empty:
+            continue
+        v = 100 * g[cols].iloc[0].to_numpy(float)
+        ax.bar(np.arange(len(cols)) + d, v, width=0.24, color=color, label=f"{state} (n={int(g['n_best'].iloc[0]):,})")
+        for i, y in enumerate(v):
+            ax.annotate(f"{y:.0f}", (i + d, y), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8)
+    ax.set_xticks(range(len(cols)), [f"{100 * d:.0f}% 이하" for d in DEPTHS])
+    ax.set_xlabel("최고 종가 전에 진입가 아래로 내려간 가장 낮은 종가")
+    ax.set_title("60거래일 안에 +30% 이상 오른 사건 중 그만큼 먼저 내려갔던 비율 (%)", loc="left")
+    ax.legend(frameon=False, fontsize=8)
+    ax.set_ylim(0, 44)
+    ax.grid(axis="x", visible=False)
+    save(fig, "adverse")
 
 
 def main(argv: list[str] | None = None) -> None:
