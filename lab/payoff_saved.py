@@ -2,7 +2,7 @@
 
     python -m lab.payoff_saved --edge DIR --path DIR --out DIR
 
-Reads the per-event rows that C-04 (`path_01/private/events.parquet`) and C-06 (`edge_02_rehearse/private/{events,rises}_0.parquet`)
+Reads the per-event rows that C-04 (`path_01/private/events.parquet`) and C-06 (`edge_02_rehearse/private/events.parquet`)
 already stored for group 0. The price panel is not opened. Writes tables without symbols to out/public.
 
 Every return is "next normal open -> close of session h" (h = 5, 20, 60): the position is assumed closed at a date fixed
@@ -28,7 +28,7 @@ from .edge_study import H, block_of, interval
 
 LEAST = 100                          # smallest group that is reported
 FIFTH_VOL = np.array([np.nan, 0.012243, 0.017077, 0.022229, 0.028905, 0.042790])      # median 60-day volatility of each fifth (base_rate.csv of C-05)
-RISE = {"초기": (0.20, 0.225, 0.25, 0.30, 0.40, 9), "5일": (0.15, 0.17, 0.20, 0.25, 0.35, 9), "60일": (0.30, 0.35, 0.40, 0.50, 0.75, 9), "조정": (0.30, 0.35, 0.45, 0.60, 0.90, 99)}
+RISE = {"초기": (0.20, 0.225, 0.25, 0.30, 0.40, 9), "조정": (0.30, 0.35, 0.45, 0.60, 0.90, 99)}
 DEPTHS = (-0.05, -0.10, -0.15, -0.20, -0.30)
 
 
@@ -73,29 +73,26 @@ def payoff_interval(x: np.ndarray, block: np.ndarray, boot: int = 1000) -> dict:
 
 def row(e: pd.DataFrame, h: int, sigma: np.ndarray, **key) -> dict:
     x = e[f"ret{h}"].to_numpy("float64")
-    cost = 2 * ec.one_way(e) if "cap" in e else np.full(len(e), np.nan)       # the two window rises were stored without their size
-    r = {**key, "h": h, "n": len(e), "names": e["symbol"].nunique() if "symbol" in e else e["col"].nunique(), **payoff(x), **payoff_interval(x, block_of(e, h)), **no_edge(sigma[e["fifth"].to_numpy(int)], h)}
+    cost = 2 * ec.one_way(e)
+    r = {**key, "h": h, "n": len(e), "names": e["symbol"].nunique(), **payoff(x), **payoff_interval(x, block_of(e, h)), **no_edge(sigma[e["fifth"].to_numpy(int)], h)}
     r["mean_low"], r["mean_high"] = interval(x, block_of(e, h))[1:]
     r["rel"], r["rel_low"], r["rel_high"] = interval(e[f"rel{h}"], block_of(e, h))
     r |= {"cost": cost.mean(), "net40bp_mean": r["mean"] - 0.004}
-    if np.isfinite(cost).all():
-        r |= {f"net_{k}": v for k, v in payoff(x - cost).items() if k in ("mean", "median", "win", "gain", "loss", "payoff", "even", "factor", "without5")}
+    r |= {f"net_{k}": v for k, v in payoff(x - cost).items() if k in ("mean", "median", "win", "gain", "loss", "payoff", "even", "factor", "without5")}
     best = e.iloc[np.argsort(x)[-max(int(round(len(x) * .05)), 1):]]
     years = best["y"].value_counts(normalize=True)
-    who = best["symbol"] if "symbol" in best else best["col"]
-    r |= {"top5_names": who.nunique(), "top5_years": len(years), "top5_busiest_year": int(years.index[0]), "top5_busiest_share": years.iloc[0], "top5_quarters": best["q"].nunique()}
+    r |= {"top5_names": best["symbol"].nunique(), "top5_years": len(years), "top5_busiest_year": int(years.index[0]), "top5_busiest_share": years.iloc[0], "top5_quarters": best["q"].nunique()}
     r |= {"up": e[f"up{h}"].median(), "dn": e[f"dn{h}"].median(), "hit50": (e[f"up{h}"] >= .5).mean(), "hit30": (e[f"up{h}"] >= .3).mean(), "hitdn20": (e[f"dn{h}"] <= -.2).mean(), "ret30": (x >= .3).mean(), "retdn20": (x <= -.2).mean()}
     return r
 
 
-def sets_of(d: pd.DataFrame, rises: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    j = d[d["question"] == "Q3"]
-    return {"+10% 날": j, "5일": rises[rises["event"] == "5일"], "초기": d[d["question"] == "Q1"], "60일": rises[rises["event"] == "60일"], "조정": d[d["question"] == "Q2"]}
+EVENTS = {"+10% 날": "Q3", "초기": "Q1", "조정": "Q2"}
 
 
-def tables(d: pd.DataFrame, rises: pd.DataFrame, sigma: np.ndarray) -> tuple[pd.DataFrame, pd.DataFrame]:
+def tables(d: pd.DataFrame, sigma: np.ndarray) -> tuple[pd.DataFrame, pd.DataFrame]:
     rows, mix = [], []
-    for name, e in sets_of(d, rises).items():
+    for name, q in EVENTS.items():
+        e = d[d["question"] == q]
         for f in range(1, 6):
             mix.append({"event": name, "fifth": f, "n": int((e["fifth"] == f).sum()), "share": (e["fifth"] == f).mean(), "winners30": (e.loc[e["up60"] >= .3, "fifth"] == f).mean(), "losers20": (e.loc[e["dn60"] <= -.2, "fifth"] == f).mean()})
         groups = {("전체", "전체"): e} | {("변동성", f"{f}/5"): e[e["fifth"] == f] for f in range(1, 6)} | {("시기", k): e[(e["y"] >= a) & (e["y"] <= z)] for k, a, z in ec.ERAS}
@@ -104,8 +101,7 @@ def tables(d: pd.DataFrame, rises: pd.DataFrame, sigma: np.ndarray) -> tuple[pd.
             groups |= {("오른 폭", f"{100 * a:g}–{100 * z:g}%" if z < 9 else f"{100 * a:g}% 이상"): e[(e["rise"] >= a - 1e-6) & (e["rise"] < z - 1e-6)] for a, z in zip(edges, edges[1:])}
         if name == "+10% 날":
             groups |= {("고가까지", k): e[(e["high"] >= a) & (e["high"] < z)] for a, z, k in ec.PLACES}
-        if "money" in e:
-            groups |= {("거래대금", k): e[(e["money"] >= a) & (e["money"] < z)] for k, a, z in ec.MONEY}
+        groups |= {("거래대금", k): e[(e["money"] >= a) & (e["money"] < z)] for k, a, z in ec.MONEY}
         for (split, value), g in groups.items():
             for h in H:
                 g1 = g[np.isfinite(g[f"ret{h}"]) & np.isfinite(g[f"rel{h}"])]
@@ -158,13 +154,13 @@ def run(edge: Path, path: Path, out: Path) -> None:
     public = Path(out) / "public"
     public.mkdir(parents=True, exist_ok=True)
     sigma = FIFTH_VOL
-    d, r = pd.read_parquet(edge / "events_0.parquet"), pd.read_parquet(edge / "rises_0.parquet")
+    d = pd.read_parquet(edge / "events.parquet")
     e = pd.read_parquet(path / "events.parquet")
-    a, m = tables(d, r, sigma)
+    a, m = tables(d, sigma)
     b, u = path_tables(e)
     for name, t in (("payoff", a), ("mix", m), ("adverse", b), ("units", u), ("strength", strength(e))):
         t.to_csv(public / f"{name}.csv", index=False)
-    (public / "meta.json").write_text(json.dumps({"task": "C-07", "version": "v1", "source": "stored event rows of C-04 and C-06 (rehearsal), group 0 of 10, 1994-2023", "panel_opened": False, "rows": {"events": len(d), "rises": len(r), "states": len(e)},
+    (public / "meta.json").write_text(json.dumps({"task": "C-07", "version": "v1", "source": "stored event rows of C-04 and C-06 (rehearsal), group 0 of 10, 1994-2023", "panel_opened": False, "rows": {"events": len(d), "states": len(e)},
                                                  "sigma_by_fifth": sigma[1:].tolist(), "smallest_group": LEAST, "holdout_2024_used": False}, ensure_ascii=False, indent=2), encoding="utf-8")
 
 

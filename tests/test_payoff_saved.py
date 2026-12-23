@@ -28,9 +28,9 @@ def test_no_edge_matches_a_simulation():
 
 def test_run_on_synthetic_rows(tmp_path):
     p = jumpy(n=260)
-    d, every, _ = ec.collect(board(p), 0)
+    d, _, _ = ec.collect(board(p), 0)
     (tmp_path / "e").mkdir(), (tmp_path / "p").mkdir()
-    d.to_parquet(tmp_path / "e/events_0.parquet"), every.to_parquet(tmp_path / "e/rises_0.parquet")
+    d.to_parquet(tmp_path / "e/events.parquet")
     ps.run(bm.dry_prices(), tmp_path / "path", {"source": "synthetic"}, log=lambda *_: None, cases=0)
     pf.run(tmp_path / "e", tmp_path / "path/private", tmp_path / "o")
     out = tmp_path / "o/public"
