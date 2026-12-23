@@ -115,7 +115,7 @@ def write_figures(public: Path, folder: Path) -> list[str]:
             ax.barh(y + dy, -100 * g[f"{k}down_first"], height=0.34, color=c, alpha=0.45, label=f"{lab}: 아래에 먼저")
         ax.axvline(0, color=INK, linewidth=0.8)
         ax.set_yticks(y, names)
-        ax.set_title(f"{pair if '%' in pair else '±1σ × √60'}, {h}거래일 안", fontsize=10, loc="left")
+        ax.set_title(f"{pair if '%' in pair else '±1σ (60일 변동성 단위)'}, {h}거래일 안", fontsize=10, loc="left")
         ax.set_xlabel("← 아래에 먼저 닿은 비율 (%) · 위에 먼저 닿은 비율 (%) →", fontsize=8.5)
         ax.xaxis.set_major_formatter(lambda v, _: f"{abs(v):.0f}")
     fig.legend(*axes[0].get_legend_handles_labels(), loc="lower right", bbox_to_anchor=(0.99, 0.9), ncol=4, fontsize=8, frameon=False)

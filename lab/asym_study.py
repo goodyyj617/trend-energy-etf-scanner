@@ -638,18 +638,28 @@ def judge(d: pd.DataFrame) -> pd.DataFrame:
 
 # --------------------------------------------------------------------------- run
 
-def peak_mb() -> float:
-    try:
-        import psutil
-        m = psutil.Process().memory_info()
-        return round(getattr(m, "peak_wset", m.rss) / 2 ** 20)
-    except ImportError:
-        pass
+def peak_mb() -> float | None:
+    """Largest memory this process has held so far (MB); None where it cannot be read."""
     try:
         import resource
         return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
     except ImportError:
-        return float("nan")
+        pass
+    try:                                             # Windows: GetProcessMemoryInfo, PeakWorkingSetSize
+        import ctypes
+        from ctypes import wintypes
+        size = ctypes.c_size_t
+
+        class Counters(ctypes.Structure):
+            _fields_ = [("cb", wintypes.DWORD), ("faults", wintypes.DWORD), ("peak", size), ("now", size), *((f"x{i}", size) for i in range(6))]
+
+        c, k = Counters(), ctypes.windll.kernel32
+        c.cb = ctypes.sizeof(c)
+        k.GetCurrentProcess.restype = wintypes.HANDLE
+        k.K32GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD]
+        return round(c.peak / 2 ** 20) if k.K32GetProcessMemoryInfo(k.GetCurrentProcess(), ctypes.byref(c), c.cb) else None
+    except (ImportError, AttributeError, OSError):
+        return None
 
 
 def run(p: bm.Prices, out: Path, label: dict, money: np.ndarray | None = None, log=print, began: float | None = None) -> None:
@@ -662,7 +672,7 @@ def run(p: bm.Prices, out: Path, label: dict, money: np.ndarray | None = None, l
     def done(what):
         nonlocal clock
         spent[what] = round(time.time() - clock, 1)
-        log(f"[{time.time() - began:5.0f}초] {what} ({peak_mb():,.0f} MB)")
+        log(f"[{time.time() - began:5.0f}초] {what} ({peak_mb() or 0:,.0f} MB)")
         clock = time.time()
 
     save = lambda d, n: d.to_csv(public / f"{n}.csv", index=False, float_format="%.6g")
