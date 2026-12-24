@@ -1,0 +1,16 @@
+names 9375 missing in csv 0 date differs 0
+numeric values equal to the parquet: 8983 of 8983
+col_0             문자 S  문자 T  실제 0
+row_0    how                      
+그 밖      add         0     4     3
+         normal     19    13     1
+         replace    85     7   681
+성과 부진 퇴출 add         1     5     3
+         none        0     1     1
+         normal     20   134    59
+         replace    28    75   112
+missing overall 392 RET nonnumeric on the coded row 0
+C-10 trades held to the end by assumed -30%: col_0  문자 S  문자 T
+row_0            
+강세        1     3
+일반        1    31

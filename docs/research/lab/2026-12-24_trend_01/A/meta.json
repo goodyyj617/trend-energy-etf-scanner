@@ -1,0 +1,19 @@
+{
+  "task": "C-09",
+  "version": "v1",
+  "source": "CRSP panel_daily3000",
+  "code": "d78b709",
+  "study": "A",
+  "sample": "groups 1-9 of 10",
+  "symbols": 11928,
+  "rows": 14234538,
+  "from": "1994-01-01",
+  "to": "2023-12-31",
+  "seconds": 867.6,
+  "peak_memory_mb": 2050,
+  "seed": 20261223,
+  "bootstrap": 1000,
+  "smallest_group": 100,
+  "holdout_2024_used": false,
+  "finished": "2026-12-24T01:25:54+0900"
+}
