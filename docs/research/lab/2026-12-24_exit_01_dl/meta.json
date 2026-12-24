@@ -1,0 +1,21 @@
+{
+  "task": "C-11",
+  "source": "CRSP panel_daily3000, corrected delisting bars",
+  "sample": "group 0 of 10",
+  "code": "668b214",
+  "scenarios": {
+    "main": "DLRET as in the source",
+    "low": "-30% for performance delistings with DLRET exactly 0"
+  },
+  "entries": {
+    "강세": 4252,
+    "일반": 21234
+  },
+  "from": "1994-01-01",
+  "to": "2023-12-31",
+  "seconds": 114.5,
+  "peak_memory_mb": 2455,
+  "seed": 20261223,
+  "holdout_2024_used": false,
+  "finished": "2026-12-24T15:43:18+0900"
+}
