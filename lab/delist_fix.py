@@ -4,7 +4,13 @@ The source has, for most delisted names, one empty row after the row that carrie
 the code from the last row only, so these names lost the code and their last bar pays 0% instead of DLRET.
 
     python -m lab.delist_fix extract --src DIR --panel DIR --work DIR     # tail rows of the coded names, private
+    python -m lab.delist_fix source  --src DIR --work DIR                 # DLRET as text from the csv files, private
     python -m lab.delist_fix table   --panel DIR --work DIR               # one row per coded name: what is corrected and why not
+
+Standard policy (scenario 'standard'), for every later use of a corrected panel: an observed DLRET is used as it is, a real 0%
+included; a missing one (letters such as S or T, or blank) is -30% for performance delistings (500, 520-584) and 0% for all
+others, the rule of crsp.adjust. The parquet files hold 0 where the csv has no number, so the csv decides which zeros are real.
+The rule covers the names that already had a code in the panel too. 'main' and 'low' are the two scenarios C-11 was run with.
 
 Nothing after 2023-12-31 is used. The panel is only read. Every file written holds single names: private.
 """
@@ -65,14 +71,49 @@ def extract(src: Path, panel: Path, work: Path, log=print) -> None:
     log(f"[{time.time() - t0:.0f}s] tail rows {sum(map(len, a)):,}, group 0 rows {sum(map(len, b)):,}")
 
 
+def scan(f: Path) -> pd.DataFrame:
+    """Rows with a delisting code (not 1xx) of one csv file, every value as text."""
+    import pyarrow as pa
+    import pyarrow.compute as c
+    import pyarrow.csv as pc
+    cols, out = ["PERMNO", "date", "DLSTCD", "DLRET", "RET", "RETX", "PRC"], []
+    options = pc.ConvertOptions(include_columns=cols, column_types={k: pa.string() for k in cols}, strings_can_be_null=False)
+    for b in pc.open_csv(f, read_options=pc.ReadOptions(block_size=16 << 20, use_threads=False), convert_options=options):
+        code = b.column(cols.index("DLSTCD"))
+        m = c.and_(c.not_equal(code, ""), c.not_equal(c.utf8_slice_codeunits(code, 0, 1), "1"))
+        if c.any(m).as_py():
+            out.append(b.filter(m).to_pandas())
+    return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=cols)
+
+
+def source(src: Path, work: Path, log=print) -> None:
+    files = sorted(Path(src).glob("CRSP_*.csv"), key=lambda f: -f.stat().st_size)
+    with ProcessPoolExecutor(3) as ex:
+        d = pd.concat(ex.map(scan, files), ignore_index=True)
+    d.to_parquet(work / "csv_coded.parquet")
+    log(f"rows {len(d):,}")
+
+
+def source_status(d: pd.DataFrame) -> pd.Series:
+    """(PERMNO, date) -> 'nonzero', 'zero', 'missing blank' or 'missing <letter>' from the text of the csv."""
+    text = d["DLRET"].fillna("").astype(str).str.strip()
+    v = pd.to_numeric(text, errors="coerce")
+    st = np.where(v.isna(), "missing " + text.where(text != "", "blank"), np.where(v == 0, "zero", "nonzero"))
+    key = pd.MultiIndex.from_arrays([d["PERMNO"].astype(str).str.replace(r"\.0$", "", regex=True), pd.to_datetime(d["date"])])
+    x = pd.Series(st, index=key)
+    return x[~x.index.duplicated(keep="last")]
+
+
 def performance(code: pd.Series) -> pd.Series:
     return (code == 500) | code.between(520, 584)
 
 
-def make_table(tails: pd.DataFrame, close: pd.DataFrame, open_: pd.DataFrame, volume: pd.DataFrame, codes: pd.Series) -> pd.DataFrame:
+def make_table(tails: pd.DataFrame, close: pd.DataFrame, open_: pd.DataFrame, volume: pd.DataFrame, codes: pd.Series,
+               status: pd.Series | None = None) -> pd.DataFrame:
     """One row per name with a delisting code up to CUT. `how`: normal (already right), replace (the bar of the next session
     gets the new price), add (there is no bar that day), or none (`why` says it). `clear` = later empty bars that are removed,
-    otherwise they would stand after the corrected bar and overwrite it. close/open/volume = the panel, cut at CUT."""
+    otherwise they would stand after the corrected bar and overwrite it. close/open/volume = the panel, cut at CUT.
+    status = source_status of the csv; without it the zeros cannot be told apart and there is no 'standard' price."""
     r = tails.copy()
     for c in ("PRC", "DLSTCD", "DLRET"):
         r[c] = pd.to_numeric(r[c], errors="coerce").astype("float64")
@@ -107,17 +148,34 @@ def make_table(tails: pd.DataFrame, close: pd.DataFrame, open_: pd.DataFrame, vo
     d = pd.DataFrame(rows)
     d["bad"] = performance(d["code"]) & (d["dlret"] == 0)     # 0 where the performance rule would use -30%
     d["main"], d["low"] = d["base"] * (1 + d["dlret"]), d["base"] * (1 + np.where(d["bad"], -.30, d["dlret"]))
+    d["status"] = "unknown"
+    if status is not None:
+        d["status"] = status.reindex(pd.MultiIndex.from_arrays([k.index, k["K"]])).fillna("unknown").to_numpy()
+        gap = d["status"].str.startswith("missing")
+        if (d["status"] == "unknown").any() or (gap & (d["dlret"].fillna(0) != 0)).any() or ((d["status"] == "nonzero") & ~(d["dlret"] != 0)).any():
+            raise ValueError("원본 CSV와 parquet의 상장폐지 행이 서로 맞지 않음")
+        d["assumed"] = gap & performance(d["code"])
+        d["standard"] = d["base"] * (1 + np.where(d["assumed"], crsp_missing(d["code"]), d["dlret"]))
     return d
+
+
+def crsp_missing(code: pd.Series) -> np.ndarray:
+    """DLRET used where the source has none: Shumway's -30% for performance delistings, 0 otherwise."""
+    return np.where(performance(code), -.30, 0.0)
 
 
 def patch(tables: dict, symbols, table: pd.DataFrame, scenario: str) -> tuple[dict, list]:
     """Copies of {field: sessions x symbols, float32} with the corrected bars, and [(session, column)] of the bars set.
-    scenario 'main' = DLRET as the source has it; 'low' = also -30% for performance delistings with exactly 0, normal names
-    included. The price comes from the last trading day, so patching twice changes nothing more."""
-    assert scenario in ("main", "low")
+    scenario 'standard' = the policy above, use this one; 'main' = DLRET as the parquet has it; 'low' = also -30% for every
+    performance delisting with exactly 0, real or missing. The last two are C-11's. Normal names are included where -30% applies. The price comes from the last trading day, so patching twice changes nothing more."""
+    if scenario not in ("main", "low", "standard"):
+        raise ValueError(scenario)
+    if scenario == "standard" and "standard" not in table:
+        raise ValueError("표준 정책에는 원본 CSV의 결측 표시가 필요함 (delist_fix source)")
+    assumed = {"main": False, "low": table["bad"], "standard": table.get("assumed")}[scenario]
     where = {s: j for j, s in enumerate(symbols)}
     out, done = {f: x.copy() for f, x in tables.items()}, []
-    use = table[table["how"].isin(["replace", "add"]) | ((scenario == "low") & (table["how"] == "normal") & table["bad"])]
+    use = table[table["how"].isin(["replace", "add"]) | ((table["how"] == "normal") & assumed)]
     for x in use.itertuples():
         j = where.get(x.symbol)
         if j is None:
@@ -135,7 +193,8 @@ def table(panel: Path, work: Path, log=print) -> pd.DataFrame:
     names = sorted(tails["PERMNO"].unique())
     get = lambda f: bm.read_wide(panel / f"{f}.parquet", names)
     codes = pd.read_csv(panel / "info.csv", dtype={"symbol": str}).set_index("symbol")["delist_code"]
-    d = make_table(tails, get("close"), get("open"), get("volume"), codes)
+    text = work / "csv_coded.parquet"
+    d = make_table(tails, get("close"), get("open"), get("volume"), codes, source_status(pd.read_parquet(text)) if text.exists() else None)
     d["group0"] = [bm.group_of(s) == 0 for s in d["symbol"]]
     d.to_parquet(work / "table.parquet")
     log(d.groupby(["how", "why"]).agg(names=("symbol", "size"), group0=("group0", "sum"), names_with_later_bars_removed=("clear", lambda x: int((x > 0).sum()))).to_string())
@@ -144,13 +203,18 @@ def table(panel: Path, work: Path, log=print) -> pd.DataFrame:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="상장폐지 막대 보정표 (G137)")
-    ap.add_argument("what", choices=("extract", "table"))
+    ap.add_argument("what", choices=("extract", "source", "table"))
     ap.add_argument("--src", type=Path)
-    ap.add_argument("--panel", type=Path, required=True)
+    ap.add_argument("--panel", type=Path)
     ap.add_argument("--work", type=Path, required=True)
     a = ap.parse_args(argv)
     a.work.mkdir(parents=True, exist_ok=True)
-    extract(a.src, a.panel, a.work) if a.what == "extract" else table(a.panel, a.work)
+    if a.what == "extract":
+        extract(a.src, a.panel, a.work)
+    elif a.what == "source":
+        source(a.src, a.work)
+    else:
+        table(a.panel, a.work)
 
 
 if __name__ == "__main__":

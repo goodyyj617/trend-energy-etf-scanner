@@ -32,7 +32,8 @@ at that price. A missing DLRET is -30% for performance delistings (codes 500, 52
 Shumway 1997) and 0 otherwise. The last two bars are never entry candidates. Empty rows after the
 delisting row are dropped first (drop_empty_tail, G137); panels built before 2026-12-24 miss most
 delisting returns and codes (lab/delist_fix.py corrects them). The user's parquet files hold 0 where
-the csv has no DLRET (blanks were filled when they were converted), so the -30% rule never fires on them.
+the csv has no DLRET (letters and blanks were filled when they were converted), so the -30% rule never fires
+on them: take the 'standard' prices of lab/delist_fix.py, which read from the csv which zeros are real.
 """
 from __future__ import annotations
 

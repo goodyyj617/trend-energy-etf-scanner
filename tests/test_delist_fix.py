@@ -106,3 +106,51 @@ def test_trades_read_the_corrected_end(made):
     np.testing.assert_array_equal(old.net[sold], new.net[sold])
     np.testing.assert_array_equal(old.path, new.path)
     assert new.net[2, 60] == pytest.approx(-1.01)
+
+
+def test_source_status_tells_a_real_zero_from_a_missing_return():
+    d = pd.DataFrame({"PERMNO": ["1", "2.0", "3", "4", "5"], "date": ["2001-03-01"] * 5, "DLRET": ["-0.5", "0.000000", "S", "T", ""]})
+    assert df.source_status(d).tolist() == ["nonzero", "zero", "missing S", "missing T", "missing blank"]
+
+
+@pytest.mark.parametrize("text", ["S", "T", ""])
+def test_standard_policy(tmp_path, text):
+    """-30% only where a performance delisting has no DLRET, names with a code in the panel included; a real 0% stays 0%."""
+    cases = {"1": (574., 0., text), "2": (574., 0., "0.0"), "3": (233., 0., text), "4": (580., 0., text), "5": (584., 0., "0"), "6": (500., -.6, "-0.6"), "7": (519., 0., text), "8": (585., 0., text)}
+    raw = pd.DataFrame(sum((rows(s, 60, code, x, empty=(1,)) for s, (code, x, _) in cases.items()), []))
+    days = DAYS[:61]
+    p = np.array([20 * 1.001 ** i for i in range(60)] + [20 * 1.001 ** 59])
+    close = pd.DataFrame({s: p.copy() for s in cases}, index=days)
+    volume = pd.DataFrame(100., index=days, columns=list(cases))
+    volume.iloc[-1] = 0
+    codes = pd.Series(np.nan, index=list(cases))
+    codes[["4", "5"]] = 580., 584.                               # already have a code: 'normal'
+    close.loc[days[-1], "6"] = p[-1]
+    st = df.source_status(pd.DataFrame({"PERMNO": list(cases), "date": DAYS[59], "DLRET": [x for *_, x in cases.values()]}))
+    t = df.make_table(raw, close, close, volume, codes, st)
+    new = df.patch({"close": close.to_numpy("float32")}, list(cases), t, "standard")[0]["close"]
+    np.testing.assert_allclose(new[60] / new[59] - 1, [-.3, 0, 0, -.3, 0, -.6, 0, 0], atol=1e-6)
+    low = df.patch({"close": close.to_numpy("float32")}, list(cases), t, "low")[0]["close"]
+    np.testing.assert_allclose(low[60] / low[59] - 1, [-.3, -.3, 0, -.3, -.3, -.6, 0, 0], atol=1e-6)
+    # the same rule as crsp.adjust when the missing value reaches it as missing
+    raw.loc[raw["DLSTCD"].notna() & raw["PERMNO"].map(lambda s: cases[s][2] == text), "DLRET"] = np.nan
+    adj = crsp.adjust(raw)
+    bar, last = adj[adj["date"].isna()].set_index("symbol")["close"], adj[adj["date"] == DAYS[59]].set_index("symbol")["close"]
+    np.testing.assert_allclose((bar / last - 1)[list(cases)], new[60] / new[59] - 1, atol=1e-6)
+
+
+def test_standard_needs_the_csv(made):
+    raw, wrong, _, codes, _, t = made
+    now, sym = {"close": wrong.close.to_numpy("float32")}, list(wrong.close.columns)
+    with pytest.raises(ValueError):
+        df.patch(now, sym, t, "standard")
+    names = raw[raw["PERMNO"].isin(CASES) & raw["PERMNO"].ne("8")]
+    st = df.source_status(pd.DataFrame({"PERMNO": ["1"], "date": [DAYS[59]], "DLRET": ["-0.5"]}))
+    with pytest.raises(ValueError):                             # a name without its row in the csv
+        df.make_table(names, wrong.close, wrong.open, wrong.volume, codes, st)
+
+
+def test_scan_keeps_the_text(tmp_path):
+    f = tmp_path / "CRSP_20010101_20051231.csv"
+    f.write_text("PERMNO,date,DLSTCD,DLRET,RET,RETX,PRC\n1,2001-01-02,,,0.01,0.01,20\n1,2001-01-03,574,S,0.01,0.01,20\n2,2001-01-03,100,,0.01,0.01,20\n3,2001-01-03,233,0.000000,0.01,0.01,20\n", encoding="utf-8")
+    assert df.scan(f)[["PERMNO", "DLRET"]].to_numpy().tolist() == [["1", "S"], ["3", "0.000000"]]
