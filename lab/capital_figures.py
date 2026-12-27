@@ -30,7 +30,7 @@ class Page:
         return pd.read_csv(self.public / f"{name}.csv")
 
     def save(self, fig, name: str, title: str, more: str = "") -> None:
-        fig.suptitle(f"{title}\n{self.note}{'. ' + more if more else ''}", fontsize=11, x=.01, ha="left", color=bm.INK)
+        fig.suptitle("\n".join(t for t in (title, self.note, more) if t), fontsize=11, x=.01, ha="left", color=bm.INK)
         for ax in fig.axes:
             ax.tick_params(labelsize=8.5)
         fig.tight_layout(rect=(0, 0, 1, .985))
@@ -121,8 +121,7 @@ def windows(o: Page) -> None:
         ax.plot([q(v, .25), q(v, .75)], [i, i], color=COLORS[k], linewidth=8, solid_capstyle="butt", alpha=.45)
         ax.plot(q(v, .5), i, "o", color=COLORS[k], markersize=9, markeredgecolor="white")
         r = a[(a["method"] == k) & a["setting"].isin(["기본", "참고선"]) & (a["kind"].fillna("").isin(["재사용", ""]))].iloc[0]
-        above, below = (v >= 2).mean(), (v <= .5).mean()
-        ax.annotate(f"2배 이상 {100 * above:.0f}%, 절반 이하 {100 * below:.0f}%", (1.01, i), xycoords=("axes fraction", "data"), fontsize=8.5, color=bm.INK, va="center")
+        ax.annotate(f"2배 이상 {100 * r['window_double']:.0f}%, 절반 이하 {100 * r['window_half']:.0f}%", (1.01, i), xycoords=("axes fraction", "data"), fontsize=8.5, color=bm.INK, va="center")
     ax.set_xscale("log")
     ax.set_xticks([.4, .5, .7, 1, 1.5, 2, 3, 4], ["0.4배", "0.5배", "0.7배", "1배", "1.5배", "2배", "3배", "4배"])
     ax.minorticks_off()
@@ -217,7 +216,7 @@ def chance(o: Page, null: Path) -> None:
     """The three main differences beside those of 20 worlds without information (costs as a flat 0.55% one way)."""
     c = o.read("compare")
     c = c[c["setting"] == "기본"].set_index("what")
-    n = pd.concat([pd.read_csv(f) for f in sorted(Path(null).glob("compare_*.csv"))])
+    n = pd.concat([pd.read_csv(f) for f in sorted(Path(null).glob("*compare*.csv"))])
     n = n[n["cost"] != "비용 0"]
     fig, axes = o.plt.subplots(1, 3, figsize=(12, 3.6), sharey=True, sharex=True)
     parts = [("{}", "합"), ("② {}", "② 다시 쓴 효과"), ("① {}", "① 일찍 판 효과")]
