@@ -39,7 +39,7 @@ def ledger(t: pd.DataFrame, h: pd.DataFrame, horizon: int, sample: str = "강세
 
 def leaves(o: Page) -> None:
     t, h = o.read("thirds"), o.read("hist")
-    fig, axes = o.plt.subplots(1, 2, figsize=(11.5, 4.3))
+    fig, axes = o.plt.subplots(1, 2, figsize=(9, 3.9))
     for ax, k in zip(axes, (60, 250)):
         r = ledger(t, h, k)
         rows = [("실패", r["fail_out"], r["fail"], GREY), ("큰 승자", r["win_out"], r["win"], bm.ORANGE)]
@@ -60,7 +60,7 @@ def leaves(o: Page) -> None:
 def years(o: Page) -> None:
     y = o.read("years")
     y = y[y["horizon"] == 60]
-    fig, ax = o.plt.subplots(figsize=(11.5, 4.6))
+    fig, ax = o.plt.subplots(figsize=(9, 4.2))
     x = np.arange(len(y))
     ax.bar(x - .2, 100 * y["signal_net"], .38, color=bm.ORANGE, label="60일 +50% 강세 신호")
     ax.bar(x + .2, 100 * y["pool_net"], .38, color=GREY, label="같은 날 · 같은 변동성의 다른 종목")
