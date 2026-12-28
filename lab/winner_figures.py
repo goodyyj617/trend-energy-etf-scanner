@@ -82,13 +82,13 @@ def levels(o: Page) -> None:
                     ax.plot(range(3), 100 * d[k], color=c, linestyle=dash, linewidth=2, marker="o", markersize=6, markeredgecolor="white")
             ax.set_xticks(range(3), ["하위", "가운데", "상위"])
             ax.set_xlim(-.3, 2.3)
-            ax.set_ylim(0)
             ax.set_title(SHORT[f].split("\n")[0], loc="left")
         for name, c, dash in ((f"실패 ({LINES[h][1]})", bm.ORANGE, "-"), (f"큰 승자 ({LINES[h][0]})", bm.BLUE, "-"), ("실선 = 강세 신호", bm.INK, "-"), ("점선 = 전체 적격", bm.INK, (0, (4, 2)))):
             axes[0, 0].plot([], [], color=c, linestyle=dash, linewidth=2, label=name)
         fig.legend(*axes[0, 0].get_legend_handles_labels(), frameon=False, fontsize=8.5, loc="upper right", ncols=2)
         for ax in axes[:, 0]:
             ax.set_ylabel("거래의 %", fontsize=9)
+        axes[0, 0].set_ylim(0, 108 * t.loc[(t["horizon"] == h) & t["feature"].notna() & t["third"].isin(order), ["fail", "win"]].max().max())
         o.save(fig, f"3_levels_{h}", f"특징의 1/3 구간마다 {h}거래일 뒤 큰 승자와 실패의 비율", "시장 상황을 빼지 않은 실제 비율")
 
 
@@ -123,10 +123,10 @@ def pairs(o: Page, null: pd.DataFrame | None) -> None:
     t = t[t.get("n", pd.Series(np.nan, t.index)).notna()]
     if not len(t):
         return
-    fig, axes = o.plt.subplots(1, 3, figsize=(13, 5), sharey=True)
     rows = [(s, r, p, h) for h in HORIZONS for s in ("전체 적격", "강세 신호") for r in (0.0, .3) for p in ("모든 짝", "ER 차이가 큰 1/3")]
     d = t.set_index(["sample", "r63_above", "part", "horizon"])
     rows = [k for k in rows if k in d.index]
+    fig, axes = o.plt.subplots(1, 3, figsize=(13, 1.6 + .5 * len(rows)), sharey=True)
     for ax, (k, name) in zip(axes, (("fail", "실패의 비율"), ("win", "큰 승자의 비율"), ("net", "평균 순수익"))):
         for i, key in enumerate(rows):
             r = d.loc[key]
