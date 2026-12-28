@@ -38,7 +38,7 @@ def exchange(o: Page) -> None:
             ax.set_ylabel("처음 거래 1건당 (%p)", fontsize=9)
             ax.set_xticks(x, [SHORT[k] for k in RULES])
             ax.grid(axis="x", visible=False)
-            ax.margins(y=.14)
+            ax.margins(y=.3 if not i and not j else .14)
             if not i and not j:
                 ax.legend(frameon=False, fontsize=8.5, loc="upper right")
             ax = axes[i, 2 * j + 1]

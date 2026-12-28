@@ -139,6 +139,13 @@ def test_small_cells_are_only_counted():
     assert hs.hide(t)["mean"].isna().tolist() == [True, False] and hs.hide(t)["days"].tolist() == [3, 4]
 
 
+def test_a_result_of_a_few_trades_has_no_mean(d, out):
+    t = out["turned"]
+    few = t[t["n"] < hs.SMALL]
+    assert len(few[few["n"] > 0]) and few[["net60", "net250"]].isna().all().all()
+    assert t[t["n"] >= hs.SMALL][["net60", "net250"]].notna().all().all() and t[t["n"] > 0]["of_at60"].notna().all()
+
+
 def test_the_run_stops_when_c13_does_not_come_out_again(rows, d, out, tmp_path, monkeypatch):
     stored = tmp_path / "stored"
     stored.mkdir()

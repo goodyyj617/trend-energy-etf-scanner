@@ -1,0 +1,34 @@
+{
+  "task": "C-15",
+  "code": "7d725e8",
+  "group": 0,
+  "prices_read": false,
+  "trades_calculated": false,
+  "accounts_run": false,
+  "counts": {
+    "rows": 204950,
+    "강세 신호": 4182,
+    "전체 적격": 75154
+  },
+  "input_sha256": "372aae764cf2e1662809cb1c5e0cc28577e7d25f516eb15a4065398ac4d7bc0a",
+  "input_equals_c13_rows": true,
+  "compared_with_c13": 768,
+  "equal": 768,
+  "distance_digits": 6,
+  "lines": [
+    0,
+    -0.1,
+    -0.3
+  ],
+  "resamples": 2000,
+  "block_months": {
+    "250": 24,
+    "60": 12
+  },
+  "seed": 20261228,
+  "only_counted_below": 5,
+  "read_from": 20,
+  "peak_memory_mb": 463,
+  "seconds": 37.7,
+  "finished": "2026-12-28T21:39:31+0900"
+}

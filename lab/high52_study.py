@@ -120,7 +120,7 @@ def table_turned(x: dict) -> pd.DataFrame:
                     for q in AT:
                         s = of[of["at_later"] == q]
                         rows.append({"sample": name, "rule": rule, "part": part, "at60": p, "at250": q, "n": len(s), "of_at60": len(s) / len(of) if len(of) else np.nan, "net60": s["net"].mean(), "net250": s["net_later"].mean()})
-    return pd.DataFrame(rows)
+    return hide(pd.DataFrame(rows), ("n", "of_at60"))
 
 
 # --------------------------------------------------------------------------- 2. when, 4. at which distance
