@@ -65,9 +65,7 @@ class World:
             self.silent[s] = np.where(since[s] == cs.BASE.quiet, s, self.silent[s + 1])
         self.cap = None if p.cap_rank is None else pd.DataFrame(p.cap_rank).ffill().to_numpy("float32")
         self.s0 = int(np.searchsorted(p.dates, pd.Timestamp(bm.START)))
-        self.last = int(np.searchsorted(p.dates, pd.Timestamp(LAST_SIGNAL), side="right")) - 1
-        if self.last + max(HORIZONS) + 1 > self.T - 1:
-            raise AssertionError("마지막 신호의 250일 결과가 자료 안에 없음")
+        self.last = min(int(np.searchsorted(p.dates, pd.Timestamp(LAST_SIGNAL), side="right")) - 1, self.T - 2 - max(HORIZONS))     # the sale on t + 251 must exist
         self.market = market_return(p, self.has, self.b.c)
 
     def cost(self, t: np.ndarray, col: np.ndarray) -> np.ndarray:

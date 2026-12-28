@@ -45,6 +45,16 @@ def test_a_trade_pays_what_the_account_study_pays(monkeypatch):
     assert {cs.SALE, cs.EVENT, cs.SILENT, ws.UNFILLED} <= kinds
 
 
+def test_the_last_signal_can_still_be_sold(w):
+    p = w.p
+    k = int(np.searchsorted(p.dates, pd.Timestamp("2022-12-31"))) + 250           # as many sessions of 2023 as the exchange had
+    q = bm.Prices(p.dates[:k], p.symbols, p.open[:k], p.close[:k], p.volume[:k], p.eligible[:k], {}, p.spy[:k], cap_rank=p.cap_rank[:k])
+    x = ws.World(q, np.where(w.event < k, w.event, cs.NEVER))
+    assert x.last + 251 == k - 1 and p.dates[x.last] < pd.Timestamp("2022-12-30") and w.p.dates[w.last] == pd.Timestamp("2022-12-30")
+    net, how = ws.paid(x, np.full(5, x.last), np.arange(5), 250)
+    assert len(net) == 5 and set(how) <= {cs.SALE, cs.EVENT, cs.SILENT, ws.UNFILLED, ws.UNFINISHED}
+
+
 def test_features_by_hand(w):
     b, t, j = w.b, 700, 1
     x = ws.features(w, np.array([t]), np.array([j])).iloc[0]
