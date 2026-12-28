@@ -1,0 +1,59 @@
+{
+  "task": "C-14",
+  "code": "ee423d0",
+  "group": 0,
+  "trades_calculated": false,
+  "accounts_run": false,
+  "counts": {
+    "rows": 204950,
+    "sessions": 8312,
+    "eligible_cells_1994_on": 1568030,
+    "signal_days_open": 7301,
+    "signals": 4182
+  },
+  "calendar": {
+    "moved": 2,
+    "repeats_dropped": 3,
+    "per_day": {
+      "1992-10-24": {
+        "last_bars_moved": 0,
+        "repeated_quotes_dropped": 0
+      },
+      "1996-02-19": {
+        "last_bars_moved": 1,
+        "repeated_quotes_dropped": 0
+      },
+      "2001-09-11": {
+        "last_bars_moved": 1,
+        "repeated_quotes_dropped": 0
+      },
+      "2012-10-29": {
+        "last_bars_moved": 0,
+        "repeated_quotes_dropped": 3
+      }
+    },
+    "events_on_closed_days": 2
+  },
+  "inputs": {
+    "trades_group0.parquet": "ef4f0aece228d8ab73c1d7e9d1560a7b1a8a2e88e73f51f0d5cf74b173661144",
+    "eligible.parquet": "ae8d344119989cdbda13094de6a9d88dce84c81c7f738e96ff2783080b1b982e",
+    "table_standard.parquet": "c90adc95469cafc2494d7dcd8407f852539ba98409c4c77ba9f3137ffb9c3a7e",
+    "eligible_daily.parquet": "5b1313f41092c1f8ecb06b40d93f6adaba956ead20f292e41002333137ed9b2d"
+  },
+  "panel_close": "f58b33e972084814ecfcdf74ce49fbdddfea4212aa7b900f0e14d9b219a52980",
+  "compared_with_c13": 448,
+  "equal": 448,
+  "resamples": 2000,
+  "block_months": {
+    "250": 24,
+    "60": 12
+  },
+  "shifts": 200,
+  "seed": 20261228,
+  "episode_gap_sessions": 60,
+  "only_counted_below": 5,
+  "read_from": 20,
+  "peak_memory_mb": 1019,
+  "seconds": 41.2,
+  "finished": "2026-12-28T19:45:56+0900"
+}
