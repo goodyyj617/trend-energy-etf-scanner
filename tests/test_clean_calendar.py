@@ -47,6 +47,7 @@ def panels(tmp_path, monkeypatch):
         if f.stem == "volume":
             y.loc[GHOSTS] = 0.0
         y.to_parquet(wrong / f.name)
+    (wrong / "info.csv").write_bytes((right / "info.csv").read_bytes())
     return right, wrong
 
 
@@ -135,3 +136,41 @@ def test_counts_of_what_was_touched():
     assert per["candidates_in_the_20_days"].tolist() == [2] and per["cancelled"].tolist() == [1] and cross["candidates"].sum() == 5
     top = counts.set_index("what").loc["거래대금 조건을 잘못 통과"]
     assert 0 <= top["orders_at_most_min"] <= top["orders_at_most_mean"] <= top["orders_at_most_max"] <= 2
+
+
+def test_the_whole_count_on_a_small_panel(panels, monkeypatch):
+    from lab import sell_fix_study as fx
+    from lab import sell_study as ss
+    monkeypatch.setattr(ss, "STRONG", .10)
+    _, wrong = panels
+    dates = pd.read_parquet(wrong / "close.parquet").index
+    g = dates.get_loc(GHOSTS[1])
+    table = pd.DataFrame({"symbol": ["10015"], "how": ["replace"], "at": [g - 1], "standard": [np.float32(3.0)], "assumed": [False], "bad": [False], "code": [574.0], "clear": [0]})
+    for f in ("open", "high", "low", "close", "volume"):             # one name dies the evening before a closed day: the corrected bar stands on it
+        x = pd.read_parquet(wrong / f"{f}.parquet")
+        x.loc[x.index >= GHOSTS[1], "10015"] = 0.0 if f == "volume" else np.nan
+        x.to_parquet(wrong / f"{f}.parquet")
+    fix, stored, c12 = (wrong.parent / f"{k}.parquet" for k in ("fix", "stored", "signals"))
+    table.to_parquet(fix)
+    lists, _ = cs.eligibility(wrong, 0, None, top=8, chunk=7, log=lambda m: None)
+    lists["known pool"].to_parquet(stored)
+    p = fx.corrected(fx.load(wrong, stored), table, "standard")
+    sig = cs.strong(cs.board_of(p), 0, len(dates) - 2)[0]
+    assert len(sig) > 5
+    sig.assign(symbol=p.symbols[sig["col"]]).to_parquet(c12)
+    whole = cc.eligibility
+    monkeypatch.setattr(cc, "eligibility", lambda *a: whole(*a, top=8))
+    cc.count(wrong, stored, fix, c12, wrong.parent / "out", "test", log=lambda m: None)
+    out = wrong.parent / "out" / "public" / "g140"
+    x = pd.read_csv(out / "counts.csv").set_index("what")["candidates"]
+    steps = pd.read_csv(out / "steps.csv").set_index("what")
+    assert x["기존 후보 (C-12)"] == len(sig) == steps["candidates"].iloc[0] and x["고친 뒤의 후보"] == steps["candidates"].iloc[2]
+    assert x["고친 뒤의 후보"] == len(sig) - x["고치면 없어지는 후보"] + x["고치면 새로 생기는 후보"]
+    assert steps["eligible_cells_1994_on"].is_monotonic_decreasing and (out / "DONE").exists()
+    import json
+    meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
+    assert meta["delisting_bars"]["events_on_closed_days"] == 1 and meta["delisting_bars"]["moved"] >= 1 and len(meta["calendar"]["closed_days_in_the_data"]) == 3
+    signals = pd.read_parquet(c12)
+    signals.iloc[1:].to_parquet(c12)
+    with pytest.raises(SystemExit):
+        cc.count(wrong, stored, fix, c12, wrong.parent / "out2", "test", log=lambda m: None)
