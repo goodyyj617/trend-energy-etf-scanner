@@ -173,3 +173,12 @@ def test_the_run_stops_when_c13_does_not_come_out_again(rows, d, out, tmp_path, 
     with pytest.raises(SystemExit):
         go(key, "y")
     assert not (tmp_path / "y").exists()
+
+
+def test_the_figures_come_from_the_tables(out, tmp_path):
+    pytest.importorskip("matplotlib")
+    from lab import high52_figures as hf
+    for k, t in out.items():
+        t.to_csv(tmp_path / f"{k}.csv", index=False)
+    hf.write_figures(tmp_path, tmp_path / "f", "가상 가격")
+    assert len(list((tmp_path / "f").glob("*.png"))) == 5
