@@ -39,9 +39,8 @@ def panels(tmp_path, monkeypatch):
     volume.to_parquet(right / "extra_raw_volume.parquet")
     for f in right.glob("*.parquet"):
         x = pd.read_parquet(f)
-        y = x.reindex(x.index.union(GHOSTS))
-        if f.stem == "eligible":
-            y = y.fillna(False).astype(bool)
+        rows = x.index.union(GHOSTS)
+        y = x.reindex(rows, fill_value=False) if f.stem == "eligible" else x.reindex(rows)
         if f.stem in ("open", "high", "low", "close"):                # a few repeated quotes, as in the real panel
             y.loc[GHOSTS[0], y.columns[:3]] = x["10004" if "10004" in x else x.columns[0]].iloc[0]
         if f.stem == "volume":
