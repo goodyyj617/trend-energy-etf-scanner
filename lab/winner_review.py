@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from . import bigmove_study as bm
+from . import capital_study as cs
 from . import winner_charts as wc
 from . import winner_study as ws
 
@@ -51,7 +52,7 @@ def after(w: ws.World, t: int, col: int, end: dict | None = None) -> dict:
     path = pd.DataFrame({"session": at - t, "price": price, "volume": volume, "quote": np.isfinite(price) & (v[at] == 0)})
     last = int(path["session"][path["price"].notna()].max())
     ended = closing is not None or not w.has[t + last + 1:, col].any() and t + last < w.T - 1
-    return {"path": path, "closing": closing, "last": last, "ended": bool(ended), "cut": stop < t + AHEAD, "sessions": stop - t}
+    return {"path": path, "closing": closing, "last": last, "ended": bool(ended), "silent": closing is None and not ended and t + last < stop, "cut": stop < t + AHEAD, "sessions": stop - t}
 
 
 def numbers(a: dict) -> dict:
@@ -120,6 +121,15 @@ def _side(ax, bx, tx, w, s: dict, y: tuple, v: float) -> None:
         ax.text((blank + AHEAD) / 2, .06, "가격 없음\n(시계열 종료)" if a["ended"] else "2024년 자료\n사용 안 함", transform=ax.get_xaxis_transform(), ha="center", fontsize=7.5, color=SOFT)
     if a["cut"] and not a["ended"]:
         notes.append(f"2024년 자료를 쓰지 않아 {a['sessions']}거래일({_date(w, s['t'], a['sessions'])})까지만 표시")
+    if a["silent"]:                                               # no price up to the end of the page, though the name is quoted again later
+        for k in (ax, bx):
+            k.axvspan(a["last"] + 1, a["sessions"], facecolor="#ebeae5", edgecolor="#d5d3cb", hatch="///", linewidth=0, zorder=0)
+        ax.text((a["last"] + 1 + a["sessions"]) / 2, .06, "가격 없음\n(자료에 종가가 없음)", transform=ax.get_xaxis_transform(), ha="center", fontsize=7.5, color=SOFT)
+        notes.append(f"{a['last'] + 1}거래일째({_date(w, s['t'], a['last'] + 1)})부터 {a['sessions']}거래일째까지 자료에 종가가 없어 비워 둠(상장폐지 기록은 아님)")
+    if s["how"] == cs.SILENT:
+        notes.append("위 판정값은 60거래일 동안 가격이 없으면 마지막 종가의 70%에 판 것으로 보는 기존 규칙의 값(실제 매도 아님)")
+    if s["how"] == cs.EVENT:
+        notes.append("위 판정값은 250거래일 전에 상장폐지되어 그때의 값으로 판정한 것")
     for at, k in s["adjusted"]:
         ax.plot([at], [.015], marker="^", markersize=6, color=bm.INK, transform=ax.get_xaxis_transform(), clip_on=False, linestyle="none", zorder=6)
     if s["adjusted"]:
@@ -143,7 +153,7 @@ def _side(ax, bx, tx, w, s: dict, y: tuple, v: float) -> None:
         tx.text(at, 1.0, head, transform=tx.transAxes, fontsize=7.6, ha="center", va="top", color=SOFT)
         tx.text(at, .87, value, transform=tx.transAxes, fontsize=9, ha="center", va="top", color=bm.INK, linespacing=1.25)
     lines = [f"기존 정답 판정값(다음 날 시가 매수, 비용 뒤 250거래일 순수익): {s['verdict']:+.1%}"] + notes
-    text = "\n".join("\n".join(textwrap.wrap(k, 74, subsequent_indent="   ")) for k in lines)
+    text = "\n".join("\n".join(textwrap.wrap(k, 60, subsequent_indent="   ")) for k in lines)
     tx.text(0, .53, text, transform=tx.transAxes, fontsize=7.2, va="top", color="#45433e", linespacing=1.4)
 
 
@@ -193,14 +203,14 @@ def book(w: ws.World, key: pd.DataFrame, answers: pd.DataFrame | None, names: di
                 lo, hi = t - wc.BACK + 1, t + a["sessions"] + 1
                 jumps = [] if raw is None else [(at + lo - t, k) for at, k in adjustments(raw[symbol].to_numpy()[lo:hi], np.where(w.has[lo:hi, col], w.p.close[lo:hi, col], np.nan))]
                 side = q.winner_side if what == "winner" else "AB".replace(q.winner_side, "")
-                sides[side] = {"side": side, "winner": what == "winner", "name": f"{names.get(symbol, '')} (PERMNO {symbol})", "t": t, "before": wc.before(w, t, col), "after": a, "numbers": numbers(a), "adjusted": jumps, "verdict": float(getattr(q, f"{what}_net250"))}
+                sides[side] = {"side": side, "winner": what == "winner", "name": f"{names.get(symbol, '')} (PERMNO {symbol})", "t": t, "before": wc.before(w, t, col), "after": a, "numbers": numbers(a), "adjusted": jumps, "verdict": float(getattr(q, f"{what}_net250")), "how": int(ws.paid(w, np.array([t]), np.array([col]), 250)[1][0])}
                 c = a["closing"]
                 count["delisted_in_2_years"] += c is not None
                 count["value_missing_in_crsp"] += c is not None and not c["observed"]
                 count["ended_without_value"] += a["ended"] and c is None
                 count["cut_by_2024"] += a["cut"] and not a["ended"]
                 count["sides_with_adjustments"] += bool(jumps)
-                count["sides_with_days_without_a_close"] += bool(a["path"]["price"][:a["last"] + 1].isna().any())
+                count["sides_with_days_without_a_close"] += bool(a["silent"] or a["path"]["price"][:a["last"] + 1].isna().any())
             answer = said.get(q.number)
             fig = page(plt, w, q.number, len(key), sides, answer)
             pdf.savefig(fig)

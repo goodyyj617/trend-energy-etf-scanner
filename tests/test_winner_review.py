@@ -63,6 +63,18 @@ def test_2024_is_named_and_not_drawn(made):
     assert a["cut"] and a["sessions"] == 260 and not a["ended"] and len(a["path"]) == 261 and n[504] == "2024년" and isinstance(n[250], float)
 
 
+def test_a_name_that_falls_silent_is_said_to_be_silent(made, monkeypatch):
+    w, _ = made
+    col, t = int(np.flatnonzero(w.event == cs.NEVER)[0]), 900
+    has = w.has.copy()
+    has[t + 150:t + 600, col] = False
+    monkeypatch.setattr(w, "has", has)
+    a = wr.after(w, t, col)
+    n = wr.numbers(a)
+    assert a["silent"] and a["last"] == 149 and not a["ended"] and not a["cut"] and n[250] == n[504] == "가격 없음"
+    assert not wr.after(w, t + 700, col)["silent"]
+
+
 def test_adjustments():
     close = np.full(10, 50.0)
     raw = np.r_[np.full(4, 100.0), np.nan, np.full(5, 50.0)]
