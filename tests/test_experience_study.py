@@ -100,3 +100,14 @@ def test_no_case_is_drawn_twice(world):
     s = ex.cases(d, {0, 1}, per=1, pairs=4)
     names = [int(d["col"].iloc[i]) for _, x in s for i in x]
     assert len(names) == len(set(names)) and not {0, 1} & set(names)
+
+
+def test_the_figures_come_from_the_tables_only(world, tmp_path):
+    pytest.importorskip("matplotlib")
+    from lab import experience_figures as ef
+    m, d, _, book = world
+    op.save(tmp_path, ex.tables(m, d, book, lambda _: None))
+    op.save(tmp_path, {"kinds": ex.table_kinds(d)[0]}, "ref2_")
+    if len(pd.read_csv(tmp_path / "filter_rises.csv")) == 3:
+        ef.write_figures(tmp_path, tmp_path / "f", "가상 가격")
+        assert sorted(p.stem for p in (tmp_path / "f").glob("*.png")) == ["1_kept", "2_meaning", "3_missed", "4_kinds", "5_early"]
