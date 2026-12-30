@@ -16,9 +16,9 @@ def world():
 
 def test_a_close_exactly_on_a_level_counts_on_the_same_day_as_in_c16():
     r, T = np.random.default_rng(3), 400
-    for k in (.1 - 1e-6, .3 - 1e-6, -.1 + 1e-6):                                  # closes a few float32 steps around the line
-        o = np.full(T, 7.13, "float32")
-        c = (o * (1 + k + r.integers(-5, 6, T) * 6e-8)).astype("float32")
+    for k in (.1 - 1e-6, .3 - 1e-6, -.1 + 1e-6):                                  # the first close is on the line, to the last digit
+        o = r.uniform(5, 90, T).astype("float32")
+        c = (o.astype(float) * (1 + k)).astype("float32")
         base = np.arange(70, T - 2)
         a, b = ex.follow(o, c, np.ones(T), np.full(T, .02), base), op.scan(o, c, c, c, base)
         assert all((a[x] == b[y]).all() for x, y in (("up0.1", "close_up0.1"), ("up0.3", "close_up0.3"), ("dn0.1", "close_dn0.1"), ("visits", "visits0.1")))
