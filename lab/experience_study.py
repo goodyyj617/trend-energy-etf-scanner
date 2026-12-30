@@ -47,7 +47,7 @@ def follow(o: np.ndarray, c: np.ndarray, v: np.ndarray, sigma: np.ndarray, base:
     """{measure: one value per base day} from the closes of sessions 1..250."""
     T = len(c)
     pad = np.full(SPAN + 1, np.nan)
-    C, V = np.concatenate([c.astype(float), pad]), np.concatenate([np.nan_to_num(v.astype(float)), pad * 0])
+    C, V = np.concatenate([c, pad]).astype("float32"), np.concatenate([np.nan_to_num(v.astype(float)), pad * 0])
     has = np.flatnonzero(np.isfinite(c))
     stops = has[-1] if len(has) else -1
     mean60 = pd.Series(np.nan_to_num(v.astype(float))).rolling(60, min_periods=40).mean().to_numpy()
@@ -55,7 +55,7 @@ def follow(o: np.ndarray, c: np.ndarray, v: np.ndarray, sigma: np.ndarray, base:
     for a in range(0, len(base), chunk):
         t = base[a:a + chunk]
         n, row = len(t), np.arange(len(t))
-        x = C[t[:, None] + step] / o[t + 1].astype(float)[:, None] - 1
+        x = C[t[:, None] + step] / o[t + 1].astype("float32")[:, None] - 1                          # float32 like C-16: a level touched to the last digit falls on the same day
         seen = np.isfinite(x)
         u, d = np.where(seen, x, -np.inf), np.where(seen, x, np.inf)
         f = pd.DataFrame(np.c_[np.zeros(n), x]).ffill(axis=1).to_numpy()          # the entry in front, gaps filled with the last close
@@ -77,7 +77,7 @@ def follow(o: np.ndarray, c: np.ndarray, v: np.ndarray, sigma: np.ndarray, base:
         later = lambda k: (k[:, None] > 0) & (step[None, :] > k[:, None])
         r["low_after_up0.1"], r["low_after_up0.2"] = (np.where(later(r[f"up{k:g}"]), d, np.inf).min(axis=1) for k in (.1, .2))
         r["high_after_dn0.2"] = np.where(later(r["dn0.2"]), u, -np.inf).max(axis=1)
-        over = f >= .1 - EDGE
+        over = f.astype("float32") >= .1 - EDGE
         r["visits"] = (over[:, 1:] & ~over[:, :-1] & seen).sum(axis=1)
         r["ends"] = (stops < T - 1) & (t + SPAN > stops)
         e = EARLY
