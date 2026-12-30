@@ -29,7 +29,11 @@ basis those files were made on.
 Delisting: on the trading day after a stock's last CRSP row with a delisting code, one
 synthetic bar is added at last close x (1 + DLRET), so the engine's forced "delist" exit sells
 at that price. A missing DLRET is -30% for performance delistings (codes 500, 520-584,
-Shumway 1997) and 0 otherwise. The last two bars are never entry candidates.
+Shumway 1997) and 0 otherwise. The last two bars are never entry candidates. Empty rows after the
+delisting row are dropped first (drop_empty_tail, G137); panels built before 2026-12-24 miss most
+delisting returns and codes (lab/delist_fix.py corrects them). The user's parquet files hold 0 where
+the csv has no DLRET (letters and blanks were filled when they were converted), so the -30% rule never fires
+on them: take the 'standard' prices of lab/delist_fix.py, which read from the csv which zeros are real.
 """
 from __future__ import annotations
 
@@ -111,9 +115,18 @@ def membership(caps: pd.DataFrame, top_n: int) -> dict[int, list[str]]:
     return out
 
 
+def drop_empty_tail(df: pd.DataFrame) -> pd.DataFrame:
+    """Without the rows after a name's delisting row (DLSTCD >= 200) when none of them has a price (G137): the export puts an
+    empty row there, and the code and DLRET were read from the last row only. Names that trade again keep every row."""
+    coded = df["date"].where(df["DLSTCD"] >= 200).groupby(df["PERMNO"]).transform("max")
+    after = df["date"] > coded                                 # False where a name has no code
+    again = (after & df["PRC"].notna()).groupby(df["PERMNO"]).transform("any")
+    return df[~after | again]
+
+
 def adjust(df: pd.DataFrame) -> pd.DataFrame:
     """Total-return adjusted OHLCV per PERMNO (long form) plus the delisting bar."""
-    df = df.sort_values(["PERMNO", "date"]).reset_index(drop=True)
+    df = drop_empty_tail(df).sort_values(["PERMNO", "date"]).reset_index(drop=True)
     price = df["PRC"].abs()
     split_close = price / df["CFACPR"]
     ret = df["RET"].fillna(0.0)
@@ -201,6 +214,7 @@ def build_panel(src: Path, top_n: int = TOP_N, years: tuple[int, int] | None = N
     long = pd.concat([read_block(f, wanted) for f in files], ignore_index=True)
     if years:
         long = long[(long["date"].dt.year >= years[0]) & (long["date"].dt.year <= years[1])]
+    long = drop_empty_tail(long)
     tickers = long.sort_values("date").groupby("PERMNO")["TICKER"].last()
     sic = (long.sort_values("date").groupby("PERMNO")["SICCD"].last() if "SICCD" in long
            else pd.Series(dtype=object))

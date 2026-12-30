@@ -1,0 +1,27 @@
+{
+ "source": "CRSP panel_daily3000",
+ "sample": "group 0 of 10",
+ "first": "1991-01-02",
+ "last": "2023-12-29",
+ "symbols_read": 1331,
+ "start": "1994-01-01",
+ "end": "2023-12-31",
+ "floors": {
+  "5": 0.2,
+  "20": 0.3,
+  "60": 0.5
+ },
+ "top_share": 0.01,
+ "low_window": 60,
+ "rung": 0.2,
+ "pullback": 0.1,
+ "horizon": 60,
+ "episode_gap": 20,
+ "up": 0.3,
+ "down": -0.2,
+ "seed": 20261222,
+ "eligible_per_day_median": 209.0,
+ "early_states_per_day_median": 2.0,
+ "early_states_per_day_max": 51,
+ "seconds": 116
+}

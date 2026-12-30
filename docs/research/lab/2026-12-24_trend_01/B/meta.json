@@ -1,0 +1,29 @@
+{
+  "task": "C-09",
+  "version": "v1",
+  "source": "CRSP panel_daily3000",
+  "code": "d78b709",
+  "study": "B",
+  "sample": "group 0 of 10",
+  "symbols": 1331,
+  "symbols_in_rows": 1030,
+  "rows": 1553698,
+  "grid_rows": 311001,
+  "from": "1994-01-01",
+  "to": "2023-12-31",
+  "seconds": 233.0,
+  "seconds_by_part": {
+    "행 1,553,698개": 63.0,
+    "B1 겹침과 최근 몫": 32.8,
+    "B1 · B2 비중복 교차표": 60.5,
+    "B2 단기 움직임과 가격 구조": 54.5,
+    "짝 비교와 역할": 17.8,
+    "표 저장": 4.3
+  },
+  "peak_memory_mb": 3636,
+  "seed": 20261223,
+  "bootstrap": 1000,
+  "smallest_group": 100,
+  "holdout_2024_used": false,
+  "finished": "2026-12-24T03:12:11+0900"
+}

@@ -1,0 +1,40 @@
+{
+  "task": "C-08",
+  "version": "v1",
+  "source": "CRSP panel_daily3000",
+  "sample": "group 0 of 10",
+  "code": "efb4035",
+  "symbols": 1331,
+  "symbols_in_rows": 1030,
+  "rows": 1553698,
+  "sessions": 7555,
+  "from": "1994-01-01",
+  "to": "2023-12-31",
+  "events": {
+    "하루 +10%": 8426,
+    "하루 3σ": 10770,
+    "저점 대비 첫 +20%": 18462,
+    "20일 2σ": 7322,
+    "+30% 뒤 첫 -10%": 10403,
+    "전고점 회복": 6165
+  },
+  "seconds": 794.6,
+  "seconds_by_part": {
+    "자료 읽기": 22.2,
+    "행 1,553,698개": 53.9,
+    "사건 찾기": 19.5,
+    "H1 반응 곡선": 254.6,
+    "H2 최초 도달과 역행": 94.1,
+    "H3 산 뒤의 갈림": 348.5
+  },
+  "peak_memory_mb": null,
+  "seed": 20261223,
+  "draws": 20,
+  "alike": 5,
+  "bootstrap": 1000,
+  "smallest_group": 100,
+  "holdout_2024_used": false,
+  "finished": "2026-12-23T22:31:29+0900",
+  "memory_note": "이 실행에서는 프로세스 최대 메모리가 기록되지 않음. PC 전체의 남은 메모리는 시작 직전 3.64 GB, 최저 0.60 GB (다른 프로그램 포함, 5초 간격)",
+  "wall_seconds_with_figures": 834
+}

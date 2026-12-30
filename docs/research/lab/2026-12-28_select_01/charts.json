@@ -1,0 +1,11 @@
+{
+  "pairs": {
+    "blind": 30,
+    "open": 20
+  },
+  "names": 100,
+  "years": 18,
+  "largest_year": 6,
+  "median_sessions_apart": 22.5,
+  "median_abs_ln_sigma_gap": 0.046885275840397894
+}

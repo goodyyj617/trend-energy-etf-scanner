@@ -1,0 +1,25 @@
+{
+ "source": "CRSP panel_daily3000",
+ "sample": "group 0 of 10",
+ "first": "1991-01-02",
+ "last": "2023-12-29",
+ "symbols_read": 1331,
+ "start": "1994-01-01",
+ "end": "2023-12-31",
+ "floors": {
+  "5": 0.2,
+  "20": 0.3,
+  "60": 0.5
+ },
+ "windows": [
+  5,
+  20,
+  60
+ ],
+ "wait": 5,
+ "leg": 0.1,
+ "react": 10,
+ "shuffles": 400,
+ "seed": 20261222,
+ "seconds": 263
+}

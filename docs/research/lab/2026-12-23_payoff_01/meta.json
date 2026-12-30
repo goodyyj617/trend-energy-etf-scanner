@@ -1,0 +1,20 @@
+{
+  "task": "C-07",
+  "version": "v1",
+  "source": "stored event rows of C-04 and C-06 (rehearsal), group 0 of 10, 1994-2023",
+  "panel_opened": false,
+  "rows": {
+    "events": 37291,
+    "states": 39250
+  },
+  "sigma_by_fifth": [
+    0.012243,
+    0.017077,
+    0.022229,
+    0.028905,
+    0.04279
+  ],
+  "smallest_group": 100,
+  "holdout_2024_used": false,
+  "code": "23522d7"
+}

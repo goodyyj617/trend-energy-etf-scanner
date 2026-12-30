@@ -1,0 +1,21 @@
+{
+  "task": "C-10",
+  "version": "v1",
+  "source": "CRSP panel_daily3000",
+  "sample": "group 0 of 10",
+  "code": "059f96f",
+  "symbols": 1331,
+  "entries": {
+    "강세": 4252,
+    "일반": 21234
+  },
+  "from": "1994-01-01",
+  "to": "2023-12-31",
+  "seconds": 171.6,
+  "peak_memory_mb": 1959,
+  "seed": 20261223,
+  "bootstrap": 1000,
+  "shuffles": 200,
+  "holdout_2024_used": false,
+  "finished": "2026-12-24T04:34:41+0900"
+}
