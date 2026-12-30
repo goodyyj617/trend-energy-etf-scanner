@@ -182,3 +182,16 @@ def test_quotes_and_spikes():
 
 def test_dips_are_counted_once_per_new_high():
     assert op.dips(np.array([10, 11, 9.8, 9.5, 10.5, 9.4, 12, 10.7]), .10) == 2
+
+
+def test_the_second_reference_keeps_eligible_moves_on_eligible_days(world, tmp_path):
+    m, _ = world
+    op.share_input(m, tmp_path)
+    back = op.read_input(tmp_path)
+    q = op.reorder(back, apart=True)
+    for j in (0, 1, 3):
+        at = np.flatnonzero(np.isfinite(m.close[:, j]))
+        state = m.eligible[at[:-1], j]
+        a, b = (np.diff(np.log(x[at, j].astype(float))) for x in (m.close, q.close))
+        for s in (state, ~state):
+            assert np.allclose(np.sort(a[s]), np.sort(b[s]), atol=1e-5)

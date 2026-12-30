@@ -1,6 +1,7 @@
 """What every buying day offered in the 250 sessions after it (C-16 step 1; definition: docs/research/lab/2026-12-30_opportunity_01_definition.md).
 
     python -m lab.opportunity_study check|run --panel DIR --stored FILE --fix FILE --eligible FILE --out DIR [--code HASH]
+    python -m lab.opportunity_study reference --share DIR --out DIR   # second reference, from the stored input
     python -m lab.opportunity_study dry --out DIR                 # made-up prices
 
 scan() takes the daily prices of one stock and any set of base days t (the evening the name was known to be eligible). Entry is
@@ -212,8 +213,10 @@ def dry_market(names: int = 60, sessions: int = 1800, seed: int = 0) -> Market:
     return Market(dates, np.array([f"X{j}" for j in range(names)]), f(o), h, l, f(c), f(v), el, fifth, f(vol), np.tile(np.arange(names) * 50 + 1, (sessions, 1)).astype("float32"))
 
 
-def reorder(m: Market, seed: int = 20261230) -> Market:
-    """The same daily moves of every stock in another order: a day's open, high, low, close (against the close before) and volume stay
+def reorder(m: Market, seed: int = 20261230, apart: bool = False) -> Market:
+    """apart: moves of the day after an eligible evening are only exchanged with each other, all other moves with each other. Without it
+    (the first reference of C-16) moves of a stock's cheap or tiny years land on its eligible days, and big rises become too frequent.
+    The same daily moves of every stock in another order: a day's open, high, low, close (against the close before) and volume stay
     together; the first close, days without a price and a last bar without trading stay where they are. Eligible days are not moved."""
     rng = np.random.default_rng(seed)
     x = {k: getattr(m, k).copy() for k in ("open", "high", "low", "close", "volume")}
@@ -225,7 +228,12 @@ def reorder(m: Market, seed: int = 20261230) -> Market:
         fixed = m.volume[at[-1], j] == 0
         move = np.arange(1, len(at) - fixed)
         order = np.arange(1, len(at))
-        order[:len(move)] = rng.permutation(move)
+        if apart:
+            state = m.eligible[at[move - 1], j]
+            for part in (move[state], move[~state]):
+                order[part - 1] = rng.permutation(part)
+        else:
+            order[:len(move)] = rng.permutation(move)
         with np.errstate(all="ignore"):
             step = c[1:] / c[:-1]
             new = c[0] * np.r_[1.0, np.cumprod(step[order - 1])]
@@ -583,6 +591,12 @@ def share_input(m: Market, folder: Path) -> None:
         pd.DataFrame(getattr(m, k), index=m.dates, columns=m.symbols).to_parquet(folder / f"{k}.parquet")
 
 
+def read_input(folder: Path) -> Market:
+    x = {k: pd.read_parquet(folder / f"{k}.parquet") for k in ("open", "high", "low", "close", "volume", "eligible", "fifth", "rank")}
+    c = x["close"]
+    return Market(c.index, np.array(c.columns.astype(str)), *(x[k].to_numpy() for k in ("open", "high", "low", "close", "volume", "eligible", "fifth")), np.empty(0), x["rank"].to_numpy())
+
+
 def recheck(m: Market, r: dict, n: int = 300, seed: int = 7) -> int:
     """Buying days taken at random and followed one session at a time: how many differ from the stored row."""
     wrong = 0
@@ -625,7 +639,7 @@ def save(folder: Path, t: dict, prefix: str = "") -> None:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="모든 매수일에서 본 수익 기회 (C-16 1단계)")
-    ap.add_argument("what", choices=("dry", "check", "run"))
+    ap.add_argument("what", choices=("dry", "check", "run", "reference"))
     for k in ("panel", "stored", "fix", "eligible", "share"):
         ap.add_argument(f"--{k}", type=Path)
     ap.add_argument("--out", type=Path, required=True)
@@ -634,6 +648,10 @@ def main(argv: list[str] | None = None) -> None:
     t0 = time.time()
     say = lambda what: print(f"[{time.time() - t0:5.0f}초, {a8.peak_mb() or 0:,.0f} MB] {what}", flush=True)
     public, private = a.out / "public", a.out / "private"
+    if a.what == "reference":                                      # made-up order only; the real tables are not touched
+        ref, _, _ = tables(reorder(read_input(a.share), apart=True), say)
+        save(public, ref, "ref2_")
+        return
     if (public / "DONE").exists():
         raise SystemExit("C-16 1단계의 결과가 이미 있음: 다시 돌리지 않음")
     m = dry_market() if a.what == "dry" else crsp_market(a.panel, a.stored, a.fix, a.eligible)
