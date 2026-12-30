@@ -65,6 +65,22 @@ def walk(o, h, l, c, t, span):
                     peak = max(peak, v)
                     dip = min(dip, v / peak - 1)
             out["dip_to_top"] = dip
+            for m in op.MARKS:
+                out[f"end{m}"] = [float(c[t + k]) / entry - 1 for k in range(1, m + 1) if t + k < len(c) and np.isfinite(c[t + k])][-1]
+            for x in op.SHAPE_UPS:
+                r = first.get(x, 0)
+                later = [(k, float(c[t + k]) / entry) for k in range(1, span + 1) if t + k < len(c) and np.isfinite(c[t + k])]
+                tail = [v for k, v in later if r and k > r]
+                out[f"after{x:g}"] = min(tail) - 1 if tail else np.nan
+                hi, floor, again = 0.0, None, False
+                for k, v in later:
+                    hi = max(hi, v)
+                    if r and k > r and floor is None and v <= .8 * hi:
+                        floor = v
+                    elif floor is not None:
+                        floor = min(floor, v)
+                        again |= v >= (1 + x) * floor
+                out[f"again{x:g}"] = again
             out["seen"] = int(np.isfinite(c[t + 1:t + 1 + span]).sum())
     return out
 
@@ -87,7 +103,7 @@ def test_chunks_do_not_matter_and_daily_curves_count_every_session():
     for k in a:
         assert np.array_equal(a[k], b[k], equal_nan=True), k
     curve = a["curve_above"]
-    assert curve.shape == (len(op.UPS), op.SPAN) and curve[2].sum() == a[f"above{op.UPS[2]:g}"].sum()
+    assert curve.shape == (op.ERAS, len(op.UPS), op.SPAN) and curve[0, 2].sum() == a[f"above{op.UPS[2]:g}"].sum()
 
 
 def test_a_spike_inside_the_day_is_not_a_close():
@@ -106,3 +122,63 @@ def test_rises_are_counted_once():
 def test_a_small_bounce_does_not_hide_the_real_low():
     c = np.array([10, 11, 9.5, 13, 14, np.nan, 11], "float32")
     assert op.rises(c, drop=.2, least=.3) == [(2, 4, True)]
+
+
+@pytest.fixture(scope="module")
+def world():
+    m = op.dry_market(names=14, sessions=900)
+    return m, op.tables(m, lambda _: None)
+
+
+def test_every_eligible_day_is_a_buying_day_and_a_daily_walk_agrees(world):
+    m, (t, r, _) = world
+    n = t["counts"].set_index("what")["n"]
+    assert n["적격 거래일"] == n["마지막 거래일이라 다음 날이 없음"] + n["다음 거래일에 정상 시가나 거래가 없음"] + n["매수일"] == m.eligible.sum()
+    assert op.recheck(m, r, 100) == 0
+
+
+def test_shares_agree_between_tables(world):
+    _, (t, r, _) = world
+    reach = t["reach"].query("look == '전체' and mark == 250 and kind == 'close' and level == 0.5").iloc[0]
+    path = t["paths"].query("look == '전체' and level == 0.5").iloc[0]
+    curve = t["curves"].query("look == '전체' and session == 250").iloc[0]
+    assert reach["reached"] == path["reached"] and reach["share"] == pytest.approx(curve["close_up0.5"])
+    s = t["shapes"].query("look == '전체' and level == 0.5").set_index("shape")["n"]
+    assert s["네 모양 중 하나 이상"] + s["어느 모양도 아님"] == s["도달"] == reach["reached"]
+
+
+def test_days_too_close_to_the_end_only_count_for_marks_they_can_fill(world):
+    m, (t, r, _) = world
+    n = t["reach"].query("look == '전체' and kind == 'close' and level == 0.5").set_index("mark")["n"]
+    assert all(n[k] == (len(m.dates) - 1 - r["t"] >= k).sum() for k in op.MARKS)
+
+
+def test_the_window_counts_the_days_with_thirty_percent_left(world):
+    m, (_, _, books) = world
+    d = books[.2]
+    d = d[d["eligible"] > 0]
+    for x in d.head(40).itertuples():
+        left = [m.close[x.top, x.col] / m.open[t + 1, x.col] - 1 for t in range(x.low, x.top) if m.eligible[t, x.col] and m.normal[t + 1, x.col]]
+        assert x.window == sum(v >= .3 - 1e-6 for v in left)
+
+
+def test_reordering_keeps_the_moves_and_the_last_price(world):
+    m, _ = world
+    q = op.reorder(m)
+    for j in (0, 1, 3):
+        a, b = (np.diff(np.log(x[np.isfinite(x[:, j]), j].astype(float))) for x in (m.close, q.close))
+        assert np.allclose(np.sort(a), np.sort(b), atol=1e-5) and not np.allclose(a, b, atol=1e-3)
+        ok = np.isfinite(q.close[:, j])
+        assert (q.high[ok, j] >= q.close[ok, j] * (1 - 1e-6)).all() and (q.low[ok, j] <= q.close[ok, j] * (1 + 1e-6)).all()
+
+
+def test_quotes_and_spikes():
+    f = lambda *x: np.array(x, "float32")
+    h, l = op.tidy(f(12, 12, np.nan), f(9, 9, 9), f(10, 10, 10), f(1, 0, 1))
+    assert list(h) == [12, 10, 10] and list(l) == [9, 10, 10]
+    h, l = op.spikes(f(10, 10), f(16, 11), f(9, 5), f(11, 10), f(1, 1))
+    assert list(h) == [11, 11] and list(l) == [9, 10]
+
+
+def test_dips_are_counted_once_per_new_high():
+    assert op.dips(np.array([10, 11, 9.8, 9.5, 10.5, 9.4, 12, 10.7]), .10) == 2
