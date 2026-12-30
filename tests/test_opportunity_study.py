@@ -195,3 +195,13 @@ def test_the_second_reference_keeps_eligible_moves_on_eligible_days(world, tmp_p
         a, b = (np.diff(np.log(x[at, j].astype(float))) for x in (m.close, q.close))
         for s in (state, ~state):
             assert np.allclose(np.sort(a[s]), np.sort(b[s]), atol=1e-5)
+
+
+def test_the_figures_come_from_the_tables_only(tmp_path):
+    pytest.importorskip("matplotlib")
+    from lab import opportunity_figures as of
+    t, _, _ = op.tables(op.dry_market(names=60, sessions=900), lambda _: None)
+    op.save(tmp_path, t)
+    op.save(tmp_path, t, "ref2_")
+    of.write_figures(tmp_path, tmp_path / "f", "가상 가격")
+    assert sorted(p.stem for p in (tmp_path / "f").glob("*.png")) == ["1_reach", "2_ends", "3_before", "4_book", "5_where"]
